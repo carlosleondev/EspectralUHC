@@ -1,18 +1,45 @@
+import net.minecrell.pluginyml.bukkit.BukkitPluginDescription
+import net.minecrell.pluginyml.paper.PaperPluginDescription
+
 plugins {
 	id("carlosdiamon.paper-conventions")
 	alias(libs.plugins.shadow)
+	alias(libs.plugins.paperdev)
 	alias(libs.plugins.pluginyml)
 }
 
-// https://github.com/Minecrell/plugin-yml
 paper {
-	name = "Template"
-	description = "A template for Paper plugins"
-	version = project.version.toString()
-	website = "https://example.com"
-	main = "io.github.carlosdiamon.Core"
-	apiVersion = "1.20"
+	name = "EspectralUHC"
 	author = "Carlosdiamon"
+	description = "Private uhc plugin for Espectral."
+	version = project.version.toString()
+	website = "https://github.com/carlosdiamon"
+	main = "${rootProject.group}.Core"
+	load = BukkitPluginDescription.PluginLoadOrder.POSTWORLD
+	apiVersion = "1.20"
+	foliaSupported = false
+	serverDependencies {
+		register("FastAsyncWorldEdit") {
+			required = true
+			joinClasspath = true
+			load = PaperPluginDescription.RelativeLoadOrder.BEFORE
+		}
+		register("MiniPlaceholders") {
+			required = true
+			joinClasspath = true
+			load = PaperPluginDescription.RelativeLoadOrder.BEFORE
+		}
+		register("PlaceholderAPI") {
+			required = false
+			joinClasspath = true
+			load = PaperPluginDescription.RelativeLoadOrder.OMIT
+		}
+		register("SkinsRestorer") {
+			required = false
+			joinClasspath = true
+			load = PaperPluginDescription.RelativeLoadOrder.OMIT
+		}
+	}
 }
 
 tasks {
@@ -20,16 +47,40 @@ tasks {
 		archiveBaseName.set(rootProject.name)
 		archiveVersion.set("${project.version}")
 		archiveClassifier.set("")
-		val path = "io.github.carlosdiamon.libs" // use relocate
+
+		val path = "io.github.carlosdiamon.libs"
+		relocate("me.fixeddev.commandflow", "$path.commandflow")
+		relocate("dev.triumphteam.gui", "$path.gui")
+		relocate("team.unnamed.inject", "$path.inject")
+		relocate("com.google.gson", "$path.gson")
 	}
-	/* If you use paperweight
-			assemble {
-					dependsOn(reobfJar)
-			}
-	 */
+
+	assemble {
+		dependsOn(reobfJar)
+	}
+
 }
 
 dependencies {
-	implementation(project(":PaperTemplate-common"))
-	compileOnly(libs.paper)
+	paperweight.paperDevBundle("1.20.4-R0.1-SNAPSHOT")
+	implementation(projects.espectralUHCApi)
+	compileOnlyApi(libs.paper)
+	compileOnly(libs.placeholderapi) // expansion
+
+	implementation(libs.gson)
+
+	runtimeOnly(libs.scoreboard.impl)
+	runtimeOnly(libs.scoreboard.packet)
+
+	api(libs.commandflow)
+
+	// TODO: mejorar implementación
+	implementation(platform("com.intellectualsites.bom:bom-newest:1.40"))
+	compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Core")
+	compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit") { isTransitive = false }
+
+	implementation(libs.inject)
+	implementation(libs.gui)
+	implementation(libs.cache)
+
 }

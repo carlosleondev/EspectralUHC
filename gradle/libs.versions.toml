@@ -3,12 +3,37 @@
 # Gradle Plugins
 shadow = "8.1.1"
 pluginyml = "0.6.0"
+paperdev = "1.5.3"
 
 # Utilities
 annotation = "24.1.0"
 
 # Paper
-paper = "1.20.2-R0.1-SNAPSHOT"
+paper = "1.20.4-R0.1-SNAPSHOT"
+
+configurate = "4.0.0"
+
+inject = "2.0.1"
+
+gui = "3.1.7"
+
+commandflow = "0.6.0"
+
+miniplaceholders = "2.2.3"
+
+placeholderapi = "2.11.5"
+
+skinrestorer = "15.0.4"
+
+adventure = "4.14.0"
+
+slf4j = "2.0.9"
+
+gson = "2.10.1"
+
+scoreboard = "2.0.1"
+
+cache = "3.1.8"
 
 [libraries]
 
@@ -16,7 +41,36 @@ annotation = { group = "org.jetbrains", name = "annotations", version.ref = "ann
 
 paper = { group = "io.papermc.paper", name = "paper-api", version.ref = "paper" }
 
+configurate = { group = "org.spongepowered", name = "configurate-hocon", version.ref = "configurate" }
+
+inject = { group = "team.unnamed", name = "inject", version.ref = "inject" }
+
+gui = { group = "dev.triumphteam", name= "triumph-gui", version.ref = "gui" }
+
+commandflow = { group = "me.fixeddev", name = "commandflow-bukkit", version.ref = "commandflow" }
+
+miniplaceholders = { group = "io.github.miniplaceholders", name = "miniplaceholders-api", version.ref = "miniplaceholders"}
+placeholderapi = { group = "me.clip", name = "placeholderapi", version.ref = "placeholderapi" }
+
+skinrestorer = { group = "net.skinsrestorer", name = "skinsrestorer-api", version.ref = "skinrestorer" }
+
+adventure-minimessage = { group = "net.kyori", name = "adventure-text-minimessage", version.ref = "adventure" }
+
+adventure-api = { group = "net.kyori", name = "adventure-api", version.ref = "adventure" }
+
+slf4j = { group = "org.slf4j", name = "slf4j-api", version.ref = "slf4j" }
+
+gson = {group = "com.google.code.gson", name = "gson", version.ref = "gson" }
+
+scoreboard-api = { group = "com.github.megavexnetwork.scoreboard-library", name = "scoreboard-library-api", version.ref = "scoreboard" }
+scoreboard-impl = { group = "com.github.megavexnetwork.scoreboard-library", name = "scoreboard-library-implementation", version.ref = "scoreboard" }
+scoreboard-packet = { group = "com.github.megavexnetwork.scoreboard-library", name = "scoreboard-library-modern", version.ref = "scoreboard" }
+
+cache = { group = "com.github.ben-manes.caffeine", name = "caffeine", version.ref = "cache" }
+
 [plugins]
 
 shadow = { id = "com.github.johnrengelman.shadow", version.ref = "shadow" }
 pluginyml = { id = "net.minecrell.plugin-yml.paper", version.ref = "pluginyml" }
+paperdev = {id = "io.papermc.paperweight.userdev", version.ref = "paperdev" }
+

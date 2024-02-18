@@ -1,0 +1,165 @@
+package io.github.carlosdiamon.team.invite;
+
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
+import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteData;
+import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteManager;
+import io.github.carlosdiamon.espectraluhc.team.monitor.TeamMonitor;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.util.ComponentUtil;
+import io.github.carlosdiamon.uhc.setting.TeamSetting;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import team.unnamed.inject.Inject;
+
+import java.util.Objects;
+import java.util.UUID;
+
+public class TeamInviteHandle {
+
+	@Inject private TeamInviteManager manager;
+	@Inject private MessageHandler messageHandler;
+	@Inject private TeamMonitor monitorService;
+	@Inject private TeamSetting setting;
+	@Inject private Logger logger;
+	@Inject private Uhc uhc;
+
+
+	public void invitePlayerToTeam(
+		@NotNull final UhcPlayer reference,
+		@NotNull final Player playerReference,
+		@NotNull final UhcPlayer invited,
+		@NotNull final UhcTeam team
+	) {
+		if (uhc.stage() != Stage.LOBBY) {
+			messageHandler.send(playerReference, "game.error.game-active", DecorationType.ERROR);
+			return;
+		}
+		final var teamSize = setting.teamSize().value();
+
+		final var resolver = TagResolver.resolver(
+			ComponentArgument.resolveObject(playerReference.name()),
+			Placeholder.styling("team_color", team.color()),
+			Placeholder.component("max_size", ComponentUtil.parserObject(teamSize)),
+			ComponentArgument.resolve(team)
+		);
+
+		if (reference.equals(invited)) {
+			messageHandler.send(playerReference, "command.error.no-self", DecorationType.ERROR, resolver);
+			return;
+		}
+
+		if (invited.hasTeam()) {
+			messageHandler.send(playerReference, "team.error.already", DecorationType.ERROR,
+			                    resolver
+			);
+			return;
+		}
+
+		if (team.members().size() >= teamSize) {
+			messageHandler.send(playerReference, "team.error.full", DecorationType.ERROR, resolver);
+			return;
+		}
+
+		if (!Objects.equals(team.captain(), reference) && !playerReference.hasPermission("uhc.team.bypass")) {
+			messageHandler.send(
+				playerReference,
+				"command.error.no-permission",
+				DecorationType.ERROR
+			);
+			return;
+		}
+
+		final var service = manager.get(team.uniqueId());
+
+		if (service == null) {
+			messageHandler.send(playerReference, "team.error.no-invite-service", DecorationType.INFO);
+			return;
+		}
+
+		service.addInvite(new TeamInviteData(reference.uniqueId(), invited.uniqueId(), team));
+
+		final var playerInvited = invited.player();
+
+		if (playerInvited == null) {
+			logger.error("[TeamInviteHandle] Player {} not found", invited.uniqueId());
+			return;
+		}
+
+
+		messageHandler.send(playerReference, "team.invite.sent", DecorationType.INFO, resolver);
+		messageHandler.send(playerInvited, "team.invite.received", DecorationType.INFO, resolver);
+	}
+
+	public void acceptInvite(
+		@NotNull final UhcPlayer invited,
+		@NotNull final Player player,
+		@NotNull final UhcTeam team
+	) {
+		final var invite = getInvite(invited.uniqueId(), team);
+		final var teamSize = setting.teamSize().value();
+
+		final var tagTeam = TagResolver.resolver(
+			ComponentArgument.resolveObject(player.name()),
+			ComponentArgument.resolve(team),
+			Placeholder.component("max_size", ComponentUtil.parserObject(teamSize)),
+			Placeholder.styling("team_color", team.color())
+		);
+
+		if (invite == null) {
+			messageHandler.send(player, "team.invite.unknown", DecorationType.ERROR, tagTeam);
+			return;
+		}
+
+		if (team.members().size() >= teamSize) {
+			messageHandler.send(player, "team.error.full", DecorationType.ERROR, tagTeam);
+			return;
+		}
+
+		messageHandler.send(player, "team.invite.accepted", DecorationType.INFO, tagTeam);
+		monitorService.addPlayer(invited, player, team);
+	}
+
+	private @Nullable TeamInviteData getInvite(
+		@NotNull final UUID uniqueId,
+		@NotNull final UhcTeam team
+	) {
+		final var service = manager.get(team.uniqueId());
+
+		if (service == null) {
+			return null;
+		}
+
+		return service.getInvite(uniqueId);
+	}
+
+	public void denyInvite(
+		@NotNull final UhcPlayer invited,
+		@NotNull final Player player,
+		@NotNull final UhcTeam team
+	) {
+		final var service = manager.get(team.uniqueId());
+
+		final var tagTeam = TagResolver.resolver(ComponentArgument.resolve(team), Placeholder.styling("team_color", team.color()));
+
+		if (service == null) {
+			return;
+		}
+
+		if (service.getInvite(invited.uniqueId()) == null) {
+			messageHandler.send(player, "team.invite.unknown", DecorationType.ERROR, tagTeam);
+			return;
+		}
+
+		service.removeInvite(invited.uniqueId());
+		messageHandler.send(player, "team.invite.declined", DecorationType.INFO, tagTeam);
+	}
+}

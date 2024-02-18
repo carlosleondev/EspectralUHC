@@ -1,7 +1,9 @@
-rootProject.name = "PaperTemplate"
+rootProject.name = "EspectralUHC"
 
-val subprojectNames = listOf("common", "plugin")
+val subprojectNames = listOf("api", "plugin")
 subprojectNames.forEach { includePrefixed(it) }
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 fun includePrefixed(name: String) {
 	val kebabName = name.replace(":", "-")
@@ -11,3 +13,4 @@ fun includePrefixed(name: String) {
 	include(baseName)
 	project(":$baseName").projectDir = file(path)
 }
+include("storage")
