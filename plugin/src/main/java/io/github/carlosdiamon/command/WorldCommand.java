@@ -13,7 +13,7 @@ public class WorldCommand implements CommandClass {
 	@Inject private WorldManager worldManager;
 
 	@Command(names = "seed", desc = "Set the seed of the world.")
-	public void setSeed(@Sender Player sender, long seed) {
+	public void seed(@Sender Player sender, long seed) {
 		worldManager.seedWorld(sender, seed);
 	}
 

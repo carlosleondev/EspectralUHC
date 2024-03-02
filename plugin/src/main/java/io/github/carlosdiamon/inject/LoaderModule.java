@@ -5,6 +5,7 @@ import io.github.carlosdiamon.command.PlayerCommand;
 import io.github.carlosdiamon.command.ReviveCommand;
 import io.github.carlosdiamon.command.TeamCommand;
 import io.github.carlosdiamon.command.UhcCommand;
+import io.github.carlosdiamon.command.WorldCommand;
 import io.github.carlosdiamon.espectraluhc.loader.Loader;
 import io.github.carlosdiamon.listener.AsyncChatListener;
 import io.github.carlosdiamon.listener.CustomItemListener;
@@ -52,6 +53,7 @@ public class LoaderModule
 		multibind(CommandClass.class)
 			.asSet()
 			.to(TeamCommand.class)
+			.to(WorldCommand.class)
 			.to(PlayerCommand.class)
 			.to(ReviveCommand.class)
 			.to(ChapterCommand.class)

@@ -119,10 +119,13 @@ public class TeamCommand
 		@Sender final Player player,
 		@Sender final UhcPlayer uhcSender,
 		@Sender final UhcTeam team,
-		final UhcPlayer target,
-		final Player playerTarget
+		final UhcPlayer target
 	) {
-		monitor.kickPlayerToTeam(uhcSender, player, target, playerTarget, team);
+		final var targetPlayer = target.player();
+		if (targetPlayer == null) {
+			return;
+		}
+		monitor.kickPlayerToTeam(uhcSender, player, target, targetPlayer, team);
 	}
 
 	@Command(names = "rigged", permission = "espectral.host")
