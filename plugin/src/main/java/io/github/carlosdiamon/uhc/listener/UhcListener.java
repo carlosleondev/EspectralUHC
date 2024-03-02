@@ -15,6 +15,8 @@ import io.github.carlosdiamon.espectraluhc.uhc.event.GameEndEvent;
 import io.github.carlosdiamon.espectraluhc.uhc.event.GameStartedEvent;
 import io.github.carlosdiamon.espectraluhc.util.ComponentUtil;
 import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
+import io.github.carlosdiamon.listener.ListenerManager;
+import io.github.carlosdiamon.lobby.listener.LobbyListener;
 import io.github.carlosdiamon.scoreboard.ScoreboardManager;
 import io.github.carlosdiamon.uhc.data.TeamConfigurationData;
 import net.kyori.adventure.text.Component;
@@ -47,6 +49,10 @@ public class UhcListener
 	@Inject private PluginExecutor pluginExecutor;
 	@Inject private TeamConfigurationData teamConfigurationData;
 	@Inject private Uhc uhc;
+
+	@Inject private LobbyListener lobbyListener;
+	@Inject private UhcListener uhcListener;
+	@Inject private ListenerManager listenerManager;
 
 	private final List<UUID> ironPlayers;
 
@@ -87,14 +93,14 @@ public class UhcListener
 
 			messageHandler.send(
 				Bukkit.getOnlinePlayers(),
-				"end-broadcast",
+				"chapter.end-broadcast",
 				DecorationType.INFO,
 				resolver
 			);
 
 			final var title = Title.title(
 				messageHandler.replacing(null, "chapter.end-title", resolver),
-				Component.empty(), ComponentUtil.titleDuration(10, 10, 10)
+				Component.empty(), ComponentUtil.titleDuration(1, 10, 3)
 			);
 
 			pluginExecutor.runAsync(() -> Bukkit.getOnlinePlayers()
@@ -104,6 +110,8 @@ public class UhcListener
 				                              })
 			);
 		}
+		listenerManager.unload(uhcListener);
+		listenerManager.load(lobbyListener);
 		ironPlayers.clear();
 	}
 
@@ -112,13 +120,16 @@ public class UhcListener
 		final var teams = event.getWinners();
 		final var title = Title.title(
 			messageHandler.replacing(null, "chapter.draw-title"),
-			Component.empty(), ComponentUtil.titleDuration(10, 10, 10)
+			Component.empty(), ComponentUtil.titleDuration(1, 10, 3)
 		);
 		pluginExecutor.runAsync(() -> Bukkit.getOnlinePlayers().forEach(player -> {
 			player.showTitle(title);
 			scoreboardManager.addPlayer(player, Stage.END.name().toLowerCase());
 		}));
 		final var resolver = ComponentArgument.resolveObject(teams);
+		listenerManager.unload(uhcListener);
+		listenerManager.load(lobbyListener);
+
 		ironPlayers.clear();
 		messageHandler.send(Bukkit.getOnlinePlayers(), "chapter.draw-broadcast", DecorationType.INFO, resolver);
 	}
@@ -157,11 +168,7 @@ public class UhcListener
 
 	@EventHandler(priority = EventPriority.MONITOR)
 	public void playerDamageEvent(final EntityDamageEvent event) {
-		if (ironPlayers.isEmpty()) {
-			return;
-		}
-
-		if (event.isCancelled()) { // TODO: test?
+		if (ironPlayers.isEmpty() || event.isCancelled()) {
 			return;
 		}
 

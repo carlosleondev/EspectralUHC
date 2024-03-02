@@ -18,8 +18,8 @@ public class UhcModule extends AbstractModule {
 		return new UhcImpl(
 			config.defaultDuration(),
 			config.finalChapter(),
-			config.defaultPvPChapter(),
-			config.defaultHealthChapter()
+			config.defaultHealthChapter(),
+			config.defaultPvPChapter()
 		);
 	}
 

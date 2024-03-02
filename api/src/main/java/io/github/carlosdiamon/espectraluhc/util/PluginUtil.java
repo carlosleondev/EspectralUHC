@@ -3,7 +3,6 @@ package io.github.carlosdiamon.espectraluhc.util;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.jetbrains.annotations.NotNull;
 
 public final class PluginUtil {
@@ -31,4 +30,5 @@ public final class PluginUtil {
 	) {
 		return Sound.sound(name, Sound.Source.AMBIENT, volume, pitch);
 	}
+
 }

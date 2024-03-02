@@ -27,7 +27,7 @@ public class LootMenu extends AbstractMenu {
 	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
 		final var paginated = createPaginatedGui(player);
 		filler(paginated, player, previousMenu);
-		paginated.addItem(createBooleanItem("trident-drop", data.tridentDrop(), trident -> data.tridentDrop(trident)));
+		createBooleanItem(paginated, 10, "trident-drop", data.tridentDrop(), trident -> data.tridentDrop(trident));
 		for (final var loot : lootManager.structures()) {
 			paginated.addItem(createItem("loot-table", ComponentArgument.resolveObject(loot.name(), loot.isActive()), action -> {
 				loot.active(!loot.isActive());

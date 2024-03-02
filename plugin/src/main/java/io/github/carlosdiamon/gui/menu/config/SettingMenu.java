@@ -37,11 +37,11 @@ public class SettingMenu
 		final var levels = List.of(-1, 0, 1, 2);
 		filler(gui, Material.GREEN_STAINED_GLASS_PANE);
 		gui.setItem(6, 5 , createBackItem(player, previousMenu));
-		gui.setItem(11, createBooleanItem("nether", data.netherEnabled(), nether -> data.netherEnabled(nether)));
-		gui.setItem(13, createBooleanItem("end", data.endEnabled(), end -> data.endEnabled(end)));
-		gui.setItem(15, createBooleanItem("nerf-strength", data.nerfStrength(), pvp -> data.nerfStrength(pvp)));
-		gui.setItem(29, createBooleanItem("nerf-bed", data.bedNerfEnabled(), bed -> data.bedNerfEnabled(bed)));
-		gui.setItem(31, createOptionItem("health", levels, data.levelEffect(), level -> gameService.healthEffect(player, level)));
+		createBooleanItem(gui, 11, "nether", data.netherEnabled(), nether -> data.netherEnabled(nether));
+		createBooleanItem(gui, 13, "end", data.endEnabled(), end -> data.endEnabled(end));
+		createBooleanItem(gui, 15, "nerf-strength", data.nerfStrength(), pvp -> data.nerfStrength(pvp));
+		createBooleanItem(gui, 29, "nerf-bed", data.bedNerfEnabled(), bed -> data.bedNerfEnabled(bed));
+		createOptionItem(gui, 31, "health", levels, data.levelEffect(), level -> gameService.healthEffect(player, level));
 		gui.setItem(33, createItem("loot", action -> lootMenu.create(player, gui)));
 		gui.open(player);
 	}

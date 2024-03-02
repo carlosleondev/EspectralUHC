@@ -44,7 +44,6 @@ public abstract class AbstractMenu
 	private final String key;
 	private final String permission;
 
-
 	@Inject @Named("menu") protected MessageHandler messageHandler;
 	@Inject @Named("file_menu") private FileConfig fileConfig;
 
@@ -69,10 +68,29 @@ public abstract class AbstractMenu
 	public GuiItem createItem(
 		@NotNull final String keyItem,
 		@NotNull final TagResolver resolver,
+		final boolean glow,
+		@NotNull final GuiAction<InventoryClickEvent> action
+	) {
+		return createItem(keyItem, resolver, 1, glow, action);
+	}
+
+	public GuiItem createItem(
+		@NotNull final String keyItem,
+		@NotNull final TagResolver resolver,
 		final int amount,
 		@NotNull final GuiAction<InventoryClickEvent> action
 	) {
-		return createItem(keyItem, null, resolver, amount, action);
+		return createItem(keyItem, null, resolver, amount, false, action);
+	}
+
+	public GuiItem createItem(
+		@NotNull final String keyItem,
+		@NotNull final TagResolver resolver,
+		final int amount,
+		final boolean glow,
+		@NotNull final GuiAction<InventoryClickEvent> action
+	) {
+		return createItem(keyItem, null, resolver, amount, glow, action);
 	}
 
 	public GuiItem createItem(
@@ -80,6 +98,7 @@ public abstract class AbstractMenu
 		@Nullable final Audience audience,
 		@NotNull final TagResolver resolver,
 		final int amount,
+		final boolean glow,
 		@NotNull final GuiAction<InventoryClickEvent> action
 	) {
 		final var name = displayName(keyItem, audience, resolver);
@@ -96,6 +115,7 @@ public abstract class AbstractMenu
 			builder.lore(lore);
 		}
 
+		builder.glow(glow);
 		builder.amount(amount);
 		builder.flags(ItemFlag.HIDE_ENCHANTS);
 		builder.flags(ItemFlag.HIDE_ATTRIBUTES);
@@ -110,16 +130,22 @@ public abstract class AbstractMenu
 		return createItem(keyItem, TagResolver.empty(), action);
 	}
 
-	public <T> GuiItem createOptionItem(
+	public <T> void createOptionItem(
+		@NotNull final BaseGui gui,
+		final int slot,
 		@NotNull final String keyItem,
 		@NotNull final List<T> list,
 		@Nullable final T defaultValue,
 		@NotNull final Consumer<T> consumer
 	) {
-		return createOptionItem(keyItem, list, defaultValue, ComponentArgument.resolveObject(defaultValue), consumer);
+		createOptionItem(gui, slot, keyItem, list, defaultValue,
+		                 ComponentArgument.resolveObject(defaultValue), consumer
+		);
 	}
 
-	public <T> GuiItem createOptionItem(
+	public <T> void createOptionItem(
+		@NotNull final BaseGui gui,
+		final int slot,
 		@NotNull final String keyItem,
 		@NotNull final List<T> list,
 		@Nullable final T defaultValue,
@@ -127,16 +153,18 @@ public abstract class AbstractMenu
 		@NotNull final Consumer<T> consumer
 	) {
 		final var chain = new ChainIterator<>(list, defaultValue);
-		return createOptionItem(keyItem, chain, resolver, consumer);
+		createOptionItem(gui, slot, keyItem, chain, resolver, consumer);
 	}
 
-	public <T> GuiItem createOptionItem(
+	public <T> void createOptionItem(
+		@NotNull final BaseGui gui,
+		final int slot,
 		@NotNull final String keyItem,
 		@NotNull final ChainIterator<T> chain,
 		@NotNull TagResolver resolver,
 		@NotNull final Consumer<T> consumer
 	) {
-		return createItem(keyItem, resolver, action -> {
+		gui.setItem(slot, createItem(keyItem, resolver, action -> {
 			final var item = action.getCurrentItem();
 
 			if (item == null || action.isShiftClick()) {
@@ -144,7 +172,9 @@ public abstract class AbstractMenu
 				return;
 			}
 
-			final var current = (action.isRightClick()) ? chain.next() : chain.previous();
+			final var current = (action.isRightClick()) ?
+			                    chain.next() :
+			                    chain.previous();
 			final var resolverIntern = ComponentArgument.resolveObject(current);
 
 			item.editMeta(meta -> {
@@ -152,35 +182,44 @@ public abstract class AbstractMenu
 				meta.lore(lore(keyItem, resolverIntern));
 			});
 
+			gui.updateItem(slot, item);
 			consumer.accept(current);
-		});
+		}));
 	}
 
-	public GuiItem createBooleanItem(
+	public void createBooleanItem(
+		@NotNull final BaseGui gui,
+		final int slot,
 		@NotNull final String keyItem,
 		final boolean defaultValue,
 		@NotNull final Consumer<Boolean> consumer
 	) {
 		final var value = new boolean[1]; // array to be able to change the value ;_;
 		value[0] = defaultValue;
-		return createItem(keyItem, ComponentArgument.resolveObject(value[0]), action -> {
-			final var item = action.getCurrentItem();
+		gui.setItem(
+			slot,
+			createItem(keyItem,
+			           ComponentArgument.resolveObject(value[0]),
+			           defaultValue,
+			           action -> {
+				           final var item = action.getCurrentItem();
 
-			if (item == null || action.isShiftClick()) {
-				action.setCancelled(true);
-				return;
-			}
-			value[0] = !value[0];
-			final var resolver = ComponentArgument.resolveObject(value[0]);
+				           if (item == null || action.isShiftClick()) {
+					           action.setCancelled(true);
+					           return;
+				           }
+				           value[0] = !value[0];
+				           final var resolver = ComponentArgument.resolveObject(value[0]);
 
-			item.editMeta(meta -> {
-				meta.displayName(displayName(keyItem, resolver));
-				meta.lore(lore(keyItem, resolver));
-				glowItem(meta, value[0]);
-			});
+				           item.editMeta(meta -> {
+					           meta.displayName(displayName(keyItem, resolver));
+					           meta.lore(lore(keyItem, resolver));
+					           glowItem(meta, value[0]);
+				           });
 
-			consumer.accept(value[0]);
-		});
+				           gui.updateItem(slot, item);
+				           consumer.accept(value[0]);
+			           }));
 	}
 
 	public void glowItem(
@@ -239,13 +278,15 @@ public abstract class AbstractMenu
 		@NotNull final Player player,
 		@Nullable final BaseGui inventory
 	) {
-		var key = inventory == null ? "menu.exit" : "menu.back";
+		var key = inventory == null ?
+		          "menu.exit" :
+		          "menu.back";
 		final var title = messageHandler.replacing(player, key + ".name",
-			Placeholder.component(
-				"previous",
-				inventory == null ?
-				Component.empty() :
-				inventory.title()));
+		                                           Placeholder.component(
+			                                           "previous",
+			                                           inventory == null ?
+			                                           Component.empty() :
+			                                           inventory.title()));
 		final var material = fileConfig.material(key + ".material");
 
 		return ItemBuilder.from(material)

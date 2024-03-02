@@ -5,10 +5,12 @@ import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
 import io.github.carlosdiamon.espectraluhc.player.event.UhcPlayerInteractEvent;
 import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
@@ -24,6 +26,15 @@ public class LobbyListener implements Listener {
 			TeleportUtil.teleportPlayer(event.getPlayer(), location);
 		} else {
 			event.setRespawnLocation(event.getPlayer().getWorld().getSpawnLocation());
+		}
+	}
+
+	@EventHandler(priority = EventPriority.HIGHEST)
+	public void onJoin(final PlayerJoinEvent event) {
+		final var player = event.getPlayer();
+		final var location = lobby.spawnLocation();
+		if (location != null) {
+			TeleportUtil.teleportPlayer(player, location);
 		}
 	}
 

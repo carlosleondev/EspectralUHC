@@ -47,7 +47,7 @@ public class ChapterMenu extends AbstractMenu {
 			Component.empty()).asGuiItem()
 		);
 
-		final var chain = new ChainIterator<Integer>(config.seconds(), uhc.durationChapter());
+		final var chain = new ChainIterator<>(config.seconds(), uhc.durationChapter());
 
 		gui.setItem(6, 5, createBackItem(player, previousMenu));
 		gui.setItem(20, createItem("time", ComponentArgument.resolveObject(PluginUtil.formatTime(uhc.durationChapter())), action -> {
@@ -56,18 +56,19 @@ public class ChapterMenu extends AbstractMenu {
 			if (item == null || action.isShiftClick()) { // lazy
 				return;
 			}
-
 			final var current = (action.isRightClick()) ? chain.next() : chain.previous();
-			uhc.durationChapter(current);
+			service.chapterDuration(player, current);
+
 			final var resolverIntern = ComponentArgument.resolveObject(PluginUtil.formatTime(uhc.durationChapter()));
 
 			item.editMeta(meta -> {
 				meta.displayName(displayName("time", resolverIntern));
 				meta.lore(lore("time", resolverIntern));
 			});
-
+			gui.updateItem(20, item);
 		}));
-		gui.setItem(22, createOptionItem("pvp", chapters, uhc.pvpChapter(), pvp -> service.chapterPvp(player, pvp)));
+
+		createOptionItem(gui, 22, "pvp", chapters, uhc.pvpChapter(), pvp -> service.chapterPvp(player, pvp));
 		gui.setItem(24, createItem("chapter-menu", action -> modifyMenu.create((Player) action.getWhoClicked(), gui)));
 
 		gui.open(player);

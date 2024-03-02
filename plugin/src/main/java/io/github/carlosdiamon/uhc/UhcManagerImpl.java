@@ -156,24 +156,24 @@ public class UhcManagerImpl
 					});
 			}
 
-			scatterManager.scatterTeam(teams, world, locationService, border)
+			scatterManager.scatterTeam(teams, world, locationService, border - 5)
 				.whenComplete(
 					(players, throwable) -> {
 						messageHandler.send(player, "game.locations-ready", DecorationType.INFO,
 						                    ComponentArgument.resolveObject(players.size()));
 
-						lobby.destroy(world);
 						pluginExecutor.bukkitRunnableTimerAsync(new CountDown(), 0, 20L);
 
 						messageHandler.send(player, "game.start", DecorationType.SUCCESS,
 							ComponentArgument.resolveObject(player.name()));
 
-						final var idTask = pluginExecutor.bukkitRunnableTimer(gameThread, 20 * 10L, 20L);
-						uhc.idTask(idTask);
-						pluginExecutor.runLater(() -> Bukkit.getPluginManager()
-							                              .callEvent(new GameStartedEvent(players)),
-						                        20L * 10L
-						);
+						final var taskId = pluginExecutor.bukkitRunnableTimer(gameThread, 20 * 10L, 20L);
+						uhc.taskId(taskId);
+						pluginExecutor.runLater(() -> {
+							Bukkit.getPluginManager().callEvent(new GameStartedEvent(players));
+							lobby.destroy(world);
+						}, 20L * 10L);
+
 					});
 		});
 		uhc.stage(Stage.UHC);
@@ -186,7 +186,7 @@ public class UhcManagerImpl
 			return;
 		}
 
-		Bukkit.getScheduler().cancelTask(uhc.idTask());
+		Bukkit.getScheduler().cancelTask(uhc.taskId());
 		messageHandler.send(player, "game.stop", DecorationType.SUCCESS);
 		listenerManager.load(lobbyListener);
 		listenerManager.unload(uhcListener);
@@ -194,15 +194,17 @@ public class UhcManagerImpl
 		lobby.build(uhcWorld.world());
 
 		uhc.currentChapterTime(0);
-		uhc.currentChapterTime(0);
+		uhc.currentChapter(0);
+
+		Bukkit.getPluginManager().callEvent(new GameDrawEvent(null));
+		uhc.stage(Stage.LOBBY);
+
 
 		final var location = lobby.spawnLocation();
 
 		if (location != null) {
-			Bukkit.getOnlinePlayers().forEach(pl -> TeleportUtil.teleportPlayer(pl, location));
+			pluginExecutor.run(() -> Bukkit.getOnlinePlayers().forEach(pl -> TeleportUtil.teleportPlayer(pl, location)));
 		}
 
-		Bukkit.getPluginManager().callEvent(new GameDrawEvent(null));
-		uhc.stage(Stage.LOBBY);
 	}
 }

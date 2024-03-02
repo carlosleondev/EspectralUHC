@@ -22,7 +22,7 @@ public class PlayerService {
 		final boolean ride
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
-			messageHandler.send(player, "command.error.active-game", DecorationType.ERROR);
+			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
 
@@ -35,7 +35,7 @@ public class PlayerService {
 		final boolean fly
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
-			messageHandler.send(player, "command.error.active-game", DecorationType.ERROR);
+			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
 
@@ -48,7 +48,7 @@ public class PlayerService {
 		final boolean glow
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
-			messageHandler.send(player, "command.error.active-game", DecorationType.ERROR);
+			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
 

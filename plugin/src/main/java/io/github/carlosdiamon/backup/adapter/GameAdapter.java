@@ -29,7 +29,6 @@ public class GameAdapter implements BackupAdapter<Uhc> {
 			       .writeNumber("finalChapter", uhc.finalChapter())
 			       .writeNumber("healthChapter", uhc.healthChapter())
 			       .writeNumber("aliveTeams", uhc.aliveTeams())
-			       .writeNumber("idTask", uhc.idTask())
 			       .write();
 	}
 
@@ -46,8 +45,7 @@ public class GameAdapter implements BackupAdapter<Uhc> {
 			jsonGameReader.readInt("pvpChapter", 0),
 			jsonGameReader.readInt("finalChapter", 0),
 			jsonGameReader.readInt("healthChapter", 0),
-			jsonGameReader.readInt("aliveTeams", 0),
-			jsonGameReader.readInt("idTask", -1)
+			jsonGameReader.readInt("aliveTeams", 0)
 		);
 	}
 }

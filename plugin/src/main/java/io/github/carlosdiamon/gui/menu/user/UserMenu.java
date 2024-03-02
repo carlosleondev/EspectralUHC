@@ -42,7 +42,7 @@ public class UserMenu
 		gui.setItem(15, createItem("glint", action -> service.playerGlow(player, !player.isGlowing())));
 		final var config = configHandler.get();
 		final var sounds = config.deathSounds();
-		gui.setItem(33, createOptionItem("sound", sounds, config.defaultSound(), magicSound -> {
+		createOptionItem(gui, 33, "sound", sounds, config.defaultSound(), magicSound -> {
 
 			final var sound = magicSound.sound();
 
@@ -54,7 +54,7 @@ public class UserMenu
 				uhcplayer.sound(kyoriSound);
 			}
 
-		}));
+		});
 
 		gui.open(player);
 	}

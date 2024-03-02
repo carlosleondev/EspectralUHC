@@ -20,7 +20,7 @@ public class GameThread
 
 	@Override
 	public void run() {
-		if (uhc.currentChapter() % uhc.durationChapter() == 0) {
+		if (uhc.currentChapterTime() % uhc.durationChapter() == 0) {
 			chapterManager.applyChapter(uhc.currentChapter() + 1);
 		}
 		uhc.incrementCurrentChapterTime();
@@ -37,9 +37,7 @@ public class GameThread
 		} else {
 			final var optional = teams.stream().findFirst();
 
-			optional.ifPresent(team -> {
-				Bukkit.getPluginManager().callEvent(new GameEndEvent(team));
-			});
+			optional.ifPresent(team -> Bukkit.getPluginManager().callEvent(new GameEndEvent(team)));
 		}
 
 		cancel();

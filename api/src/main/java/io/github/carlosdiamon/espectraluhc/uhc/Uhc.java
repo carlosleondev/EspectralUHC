@@ -19,7 +19,7 @@ public interface Uhc extends TagArgument, Serializable {
 		holders.put("pvp_chapter", pvpChapter());
 		holders.put("final_chapter", finalChapter());
 		holders.put("alive_teams", aliveTeams());
-		holders.put("task_id", idTask());
+		holders.put("task_id", taskId());
 		holders.put("stage", stage());
 		return holders;
 	}
@@ -67,9 +67,9 @@ public interface Uhc extends TagArgument, Serializable {
 
 	@NotNull Stage stage();
 
-	int idTask();
+	int taskId();
 
-	void idTask(final int idTask);
+	void taskId(final int taskId);
 
 	void stage(@NotNull final Stage stage);
 

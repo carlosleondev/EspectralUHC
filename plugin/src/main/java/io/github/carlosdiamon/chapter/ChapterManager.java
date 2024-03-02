@@ -1,5 +1,6 @@
 package io.github.carlosdiamon.chapter;
 
+import io.github.carlosdiamon.concurrent.PluginExecutor;
 import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterBorder;
 import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterConfig;
 import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
@@ -12,45 +13,42 @@ import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.event.GameDrawEvent;
 import io.github.carlosdiamon.espectraluhc.util.InventoryUtil;
 import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
+import io.github.carlosdiamon.uhc.data.GameConfigurationData;
 import io.github.carlosdiamon.world.UhcWorld;
 import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import team.unnamed.inject.Inject;
 
 import java.util.ArrayList;
-import java.util.Objects;
+import java.util.List;
 import java.util.stream.Collectors;
 
 public class ChapterManager {
 
-
+	private final double EXTRA_HEART = 20.0D;
 	private final ConfigHandler<ChapterConfig> configHandler;
-	private final MessageHandler messageHandler;
-	private final UhcPlayerStorage storage;
-	private final UhcWorld uhcWorld;
+	@Inject private GameConfigurationData gameConfigurationData;
+	@Inject private PluginExecutor pluginExecutor;
+	@Inject private MessageHandler messageHandler;
+	@Inject private UhcPlayerStorage storage;
+	@Inject private UhcWorld uhcWorld;
 	private final Logger logger;
-	private final Uhc uhc;
+	@Inject private Uhc uhc;
 
 	private final Chapters chapters;
 
 	@Inject
 	public ChapterManager(
 		final ConfigHandler<ChapterConfig> configHandler,
-		final MessageHandler messageHandler,
-		final UhcPlayerStorage storage,
-		final UhcWorld uhcWorld,
-		final Logger logger,
-		final Uhc uhc
+		final Logger logger
 	) {
-		this.messageHandler = messageHandler;
-		this.chapters = new Chapters();
-		this.uhcWorld = uhcWorld;
-		this.storage = storage;
+		this.configHandler = configHandler;
 		this.logger = logger;
-		this.uhc = uhc;
-		final var customChapters = configHandler.get()
-			                           .customChapters();
+		this.chapters = new Chapters();
+		final var customChapters = configHandler.get().customChapters();
 
 		customChapters.forEach(chapter -> {
 			chapters.addChapter(chapter);
@@ -58,7 +56,6 @@ public class ChapterManager {
 		});
 
 		final var borders = configHandler.get().border();
-		this.configHandler = configHandler;
 		chapters.border(borders.stream().collect(Collectors.toMap(ChapterBorder::chapterId, border -> border)));
 	}
 
@@ -89,6 +86,7 @@ public class ChapterManager {
 
 		if (chapterId == uhc.finalChapter()) { // draw
 			Bukkit.getPluginManager().callEvent(new GameDrawEvent(new ArrayList<>(uhcPlayers)));
+			Bukkit.getScheduler().cancelTask(uhc.taskId());
 			return;
 		}
 
@@ -107,28 +105,25 @@ public class ChapterManager {
 		final var players = uhcPlayers.stream().map(UhcPlayer::player).toList();
 
 		if (chapterId == uhc.healthChapter()) {
-			players.forEach(player -> Objects.requireNonNull(player.getAttribute(Attribute.GENERIC_MAX_HEALTH))
-				                          .setBaseValue(40.0));
-			messageHandler.send(
-				Bukkit.getOnlinePlayers(),
-				"chapter.double-health",
-				DecorationType.INFO
-			);
+			addHealth(players);
+			messageHandler.send(Bukkit.getOnlinePlayers(), "chapter.double-health", DecorationType.INFO);
 		}
 
 		final var chapter = chapters.getChapter(chapterId);
 
 		if (chapter != null) {
-			chapter.items()
-				.forEach(item -> {
-					final var itemStack = item.clone();
-					players
-						.forEach(player -> InventoryUtil.addItemsOrDrop(player, itemStack));
-				});
+			pluginExecutor.run(() -> {
+				chapter.items()
+					.forEach(item -> {
+						final var itemStack = item.clone();
+						players
+							.forEach(player -> InventoryUtil.addItemsOrDrop(player, itemStack));
+					});
 
-			chapter.effects()
-				.forEach(effect -> Bukkit.getOnlinePlayers()
-					                   .forEach(player -> player.addPotionEffect(effect)));
+				chapter.effects()
+					.forEach(effect -> Bukkit.getOnlinePlayers()
+						                   .forEach(player -> player.addPotionEffect(effect)));
+			});
 		}
 
 		final var chapterBorder = chapters.getBorder(chapterId);
@@ -140,13 +135,33 @@ public class ChapterManager {
 		final var size = chapterBorder.size();
 		final var seconds = chapterBorder.seconds();
 
-		uhcWorld.worldsNotIgnored().forEach(world -> world.getWorldBorder().setSize(size, seconds));
+		uhcWorld.worldsNotIgnored().forEach(world -> world.getWorldBorder().setSize(size * 2, seconds));
 		messageHandler.send(
 			Bukkit.getOnlinePlayers(),
-			"border-shrink",
+			"chapter.border-shrink",
 			DecorationType.INFO,
 			ComponentArgument.resolveObject(size, PluginUtil.formatTime(seconds))
 		);
+	}
+
+	private void addHealth(@NotNull final List<Player> players) {
+		pluginExecutor.runLater(() -> {
+			final var effect = gameConfigurationData.effect();
+			players.forEach(player -> {
+				final var attribute = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+				if (attribute != null) {
+					attribute.setBaseValue(attribute.getBaseValue() + EXTRA_HEART);
+					player.setHealth(player.getHealth() + EXTRA_HEART);
+					player.setHealthScale(player.getHealthScale() + EXTRA_HEART); // client side
+					player.sendHealthUpdate();
+				}
+
+				if (effect != null) {
+					player.addPotionEffect(effect);
+				}
+
+			});
+		}, 3);
 	}
 
 	public Chapters chapters() {

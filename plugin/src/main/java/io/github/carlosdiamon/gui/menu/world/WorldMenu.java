@@ -46,9 +46,9 @@ public class WorldMenu extends AbstractMenu {
 		filler(gui, Material.GREEN_STAINED_GLASS_PANE);
 		final var config = configHandler.get().world();
 		gui.setItem(6, 5, createBackItem(player, previousMenu));
-		gui.setItem(20, createOptionItem("size", config.borderSizes(), data.borderSize(), data::borderSize));
+		createOptionItem(gui, 20, "size", config.borderSizes(), data.borderSize(), data::borderSize);
 		gui.setItem(22, createItem("close", action -> action.getWhoClicked().sendMessage(NOT_IMPLEMENTED)));
-		gui.setItem(24, createOptionItem("random-location", locationService, data.randomLocation(), data::randomLocation));
+		createOptionItem(gui, 24, "random-location", locationService, data.randomLocation(), data::randomLocation);
 		gui.open(player);
 	}
 }

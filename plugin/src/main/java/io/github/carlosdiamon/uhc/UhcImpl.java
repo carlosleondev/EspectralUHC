@@ -21,7 +21,7 @@ public class UhcImpl
 	private int finalChapter;
 	private int healthChapter;
 	private int aliveTeams;
-	private int idTask;
+	private int taskId;
 
 	public UhcImpl(
 		final int durationChapter,
@@ -39,7 +39,7 @@ public class UhcImpl
 		this.pvpChapter = pvpChapter;
 		this.stage = Stage.LOBBY;
 		this.aliveTeams = 0;
-		this.idTask = -1;
+		this.taskId = -1;
 	}
 
 	public UhcImpl(
@@ -52,8 +52,7 @@ public class UhcImpl
 		final int pvpChapter,
 		final int finalChapter,
 		final int healthChapter,
-		final int aliveTeams,
-		final int idTask
+		final int aliveTeams
 	) {
 		this.id = id;
 		this.host = host;
@@ -65,7 +64,7 @@ public class UhcImpl
 		this.finalChapter = finalChapter;
 		this.healthChapter = healthChapter;
 		this.aliveTeams = aliveTeams;
-		this.idTask = idTask;
+		this.taskId = -1;
 	}
 
 	@Override
@@ -180,13 +179,13 @@ public class UhcImpl
 	}
 
 	@Override
-	public int idTask() {
-		return idTask;
+	public int taskId() {
+		return taskId;
 	}
 
 	@Override
-	public void idTask(final int idTask) {
-		this.idTask = idTask;
+	public void taskId(final int taskId) {
+		this.taskId = taskId;
 	}
 
 	@Override
