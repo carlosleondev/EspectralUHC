@@ -1,6 +1,6 @@
 package io.github.carlosdiamon.listener.game;
 
-import io.github.carlosdiamon.uhc.setting.GameSetting;
+import io.github.carlosdiamon.uhc.data.GameConfigurationData;
 import org.bukkit.Material;
 import org.bukkit.entity.Drowned;
 import org.bukkit.event.EventHandler;
@@ -13,11 +13,11 @@ import team.unnamed.inject.Singleton;
 public class TridentDrop
 	implements Listener {
 
-	@Inject private GameSetting setting;
+	@Inject private GameConfigurationData data;
 
 	@EventHandler
 	public void drownedDrop(final EntityDeathEvent event) {
-		if (!setting.tridentDrop().value()) {
+		if (!data.tridentDrop()) {
 			return;
 		}
 

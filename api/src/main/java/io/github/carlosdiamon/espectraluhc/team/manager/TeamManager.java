@@ -1,5 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.team.manager;
 
+import io.github.carlosdiamon.espectraluhc.component.ColorHex;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import org.bukkit.entity.Player;
@@ -9,22 +10,34 @@ import org.jetbrains.annotations.Nullable;
 public interface TeamManager {
 
 	void createTeam(
-		@NotNull final UhcPlayer reference,
+		@NotNull final UhcPlayer uhcPlayer,
 		@NotNull final Player player,
-		@NotNull final String name
-	);
-
-	UhcTeam createEmptyTeam(
 		@NotNull final String name,
-		final boolean random
+		@Nullable ColorHex colorHex
 	);
 
-	void deleteTeam(
-		@NotNull final UhcPlayer reference,
+	void createRiggedTeam(
 		@NotNull final Player player,
-		@Nullable final UhcTeam team
+		@NotNull final String name,
+		@NotNull final ColorHex colorHex
 	);
 
-	void forceDeleteTeam(@NotNull final UhcTeam team);
+	@Nullable UhcTeam createDefaultTeam(
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final Player player
+	);
+
+	@Nullable UhcTeam createRiggedTeam(
+		@NotNull final String name,
+		@NotNull final ColorHex colorHex,
+		@NotNull final String icon,
+		final boolean save
+	);
+
+	void disbandTeam(
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final Player player,
+		@NotNull final UhcTeam team
+	);
 
 }

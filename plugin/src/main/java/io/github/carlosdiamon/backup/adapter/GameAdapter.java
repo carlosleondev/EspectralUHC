@@ -11,7 +11,6 @@ import io.github.carlosdiamon.uhc.UhcImpl;
 import org.jetbrains.annotations.NotNull;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
-@SuppressWarnings("unused")
 @Singleton
 public class GameAdapter implements BackupAdapter<Uhc> {
 
@@ -25,6 +24,12 @@ public class GameAdapter implements BackupAdapter<Uhc> {
 			       .writeNumber("currentChapter", uhc.currentChapter())
 			       .writeEnum("stage", uhc.stage())
 			       .writeNumber("currentChapterTime", uhc.currentChapterTime())
+			       .writeNumber("durationChapter", uhc.durationChapter())
+			       .writeNumber("pvpChapter", uhc.pvpChapter())
+			       .writeNumber("finalChapter", uhc.finalChapter())
+			       .writeNumber("healthChapter", uhc.healthChapter())
+			       .writeNumber("aliveTeams", uhc.aliveTeams())
+			       .writeNumber("idTask", uhc.idTask())
 			       .write();
 	}
 
@@ -36,7 +41,13 @@ public class GameAdapter implements BackupAdapter<Uhc> {
 			jsonGameReader.readString("host"),
 			jsonGameReader.readEnum("stage", Stage.class),
 			jsonGameReader.readInt("currentChapter", 0),
-			jsonGameReader.readInt("currentChapterTime", 0)
+			jsonGameReader.readInt("currentChapterTime", 0),
+			jsonGameReader.readInt("durationChapter", 0),
+			jsonGameReader.readInt("pvpChapter", 0),
+			jsonGameReader.readInt("finalChapter", 0),
+			jsonGameReader.readInt("healthChapter", 0),
+			jsonGameReader.readInt("aliveTeams", 0),
+			jsonGameReader.readInt("idTask", -1)
 		);
 	}
 }

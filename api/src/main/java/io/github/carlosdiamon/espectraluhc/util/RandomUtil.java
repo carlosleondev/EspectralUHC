@@ -39,21 +39,19 @@ public final class RandomUtil {
 		return RANDOM.nextBoolean() ? 1 : -1;
 	}
 
-	public static @Nullable <M> M randomCollection(@NotNull final Collection<M> collection) {
+	public static @NotNull <M> M randomCollection(@NotNull final Collection<M> collection) {
 		final var size = collection.size();
 		if (size <= 1) {
 			return collection.stream()
 				       .findFirst()
-				       .orElse(null);
+				       .orElseThrow();
 		}
 
 		final var index = randomInt(size - 1);
-		final var iterator = collection.iterator();
-		M element = null;
-		for (int i = 0; i < index; i++) {
-			element = iterator.next();
-		}
-		return element;
+		return collection.stream()
+			       .skip(index)
+			       .findFirst()
+			       .orElseThrow();
 	}
 
 	public static @Nullable <M> M randomPrimitiveArray(@NotNull final M[] array) {

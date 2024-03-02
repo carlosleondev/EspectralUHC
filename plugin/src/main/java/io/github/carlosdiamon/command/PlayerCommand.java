@@ -1,12 +1,8 @@
 package io.github.carlosdiamon.command;
 
-import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.gui.menu.donator.DonorMenu;
+import io.github.carlosdiamon.gui.menu.user.UserMenu;
+import io.github.carlosdiamon.player.PlayerService;
 import me.fixeddev.commandflow.annotated.CommandClass;
 import me.fixeddev.commandflow.annotated.annotation.Command;
 import me.fixeddev.commandflow.annotated.annotation.OptArg;
@@ -19,60 +15,41 @@ import team.unnamed.inject.Inject;
 public class PlayerCommand
 	implements CommandClass {
 
-	@Inject private MessageHandler messageHandler;
-	@Inject private DonorMenu donorMenu;
-	@Inject private Uhc uhc;
+	@Inject private UserMenu userMenu;
+	@Inject private PlayerService playerService;
 
-
-	@Command(names = "vip", permission = "uhc.vip")
+	@Command(names = "user", permission = "espectral.player.menu")
 	public void donorMenu(@Sender final Player player) {
-		donorMenu.create(player);
+		userMenu.create(player);
 	}
 
 	@Command(names = { "chat", "tc" })
 	public void playerChat(
-		@Sender final UhcPlayer uhcplayer,
+		@Sender final UhcPlayer uhcPlayer,
 		@Sender final Player player,
 		@Suggestions(suggestions = {"global", "team"}) @OptArg final String channel
 	) {
-		if (!uhcplayer.hasTeam()) {
-			messageHandler.send(player, "team.error.no-team", DecorationType.ERROR);
-			return;
-		}
-
-		if (channel != null) {
-			switch (channel.toLowerCase()) {
-				case "global" -> uhcplayer.teamChat(false);
-				case "team" -> uhcplayer.teamChat(true);
-				default -> {
-					messageHandler.send(
-						player,
-						"player.error.channel-unknown",
-						DecorationType.ERROR,
-						ComponentArgument.resolveObject(channel)
-					);
-					return;
-				}
-			}
-		} else {
-			uhcplayer.teamChat(!uhcplayer.isTeamChat());
-		}
-
-		messageHandler.send(
-			player,
-			"player.chat",
-			DecorationType.INFO,
-			ComponentArgument.resolveObject(uhcplayer.isTeamChat() ? "Team" : "Global"));
+		playerService.changeChannel(uhcPlayer, player, channel);
 	}
 
-	@Command(names = "fly", permission = "uhc.lobby.fly")
+	@Command(names = "fly", permission = "espectral.player.fly")
 	public void playerFly(final Player player) {
-		if (uhc.stage() != Stage.LOBBY) {
-			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
-			return;
-		}
-		player.setAllowFlight(!player.getAllowFlight());
-		messageHandler.send(player, "vip.fly", DecorationType.INFO, ComponentArgument.resolveObject(player.getAllowFlight()));
+		playerService.playerFly(player, !player.isFlying());
 	}
+
+	@Command(names = "glow", permission = "espectral.player.glow")
+	public void playerGlow(final Player player) {
+		playerService.playerGlow(player, !player.isGlowing());
+	}
+
+	@Command(names = "ride", permission = "espectral.player.rider")
+	public void playerRide(
+		@Sender final UhcPlayer uhcPlayer,
+		@Sender final Player player,
+		@OptArg final String target
+	) {
+		playerService.playerRide(uhcPlayer, player, !uhcPlayer.isRide());
+	}
+
 
 }

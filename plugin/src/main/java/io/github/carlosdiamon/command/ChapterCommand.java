@@ -1,63 +1,69 @@
 package io.github.carlosdiamon.command;
 
-import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
+import io.github.carlosdiamon.gui.menu.chapter.ChapterModifyMenu;
 import io.github.carlosdiamon.uhc.GameService;
-import io.github.carlosdiamon.uhc.setting.ChapterSetting;
 import me.fixeddev.commandflow.annotated.CommandClass;
 import me.fixeddev.commandflow.annotated.annotation.Command;
+import me.fixeddev.commandflow.annotated.annotation.Suggestions;
 import me.fixeddev.commandflow.bukkit.annotation.Sender;
 import org.bukkit.entity.Player;
 import team.unnamed.inject.Inject;
 
 @Command(names = "chapter", permission = "uhc.host")
 public class ChapterCommand implements CommandClass {
+	@Inject private GameService service;
+	@Inject private ChapterModifyMenu menu;
 
-	@Inject private ChapterSetting setting;
-	@Inject private MessageHandler messageHandler;
-	@Inject private GameService gameService;
-	@Inject private Uhc uhc;
+	@Command(names = "set", desc = "Set the current game chapter.")
+	public void chapterCurrent(
+		@Sender Player player,
+		int chapterId
+	) {
+		service.chapterCurrent(player, chapterId);
+	}
 
 	@Command(names = "duration", desc = "Set the duration of the chapter.")
-	public void chapterDuration(@Sender Player player, int timeInSeconds) {
-		final var resolve = ComponentArgument.resolveObject(PluginUtil.formatTime(timeInSeconds));
-		if (timeInSeconds < 0) {
-			messageHandler.send(player, "chapter.error.invalid-duration", DecorationType.ERROR, resolve);
-			return;
-		}
+	public void chapterDuration(
+		@Sender Player player,
+		int timeInSeconds
+	) {
+		service.chapterDuration(player, timeInSeconds);
+	}
 
-		setting.durationChapter().value(timeInSeconds);
-		messageHandler.send(player, "command.chapter.duration", DecorationType.SUCCESS, resolve);
+	@Command(names = "health-chapter", desc = "Set the health of the chapter.")
+	public void chapterHealth(
+		@Sender Player player,
+		int chapterId
+	) {
+		service.chapterHealth(player, chapterId);
+	}
+
+	@Command(names = "health-effect", desc = "Set the health effect lvl.")
+	public void chapterHealthEffect(
+		@Sender Player player,
+		int effectLvl
+	) {
+		service.healthEffect(player, effectLvl);
 	}
 
 	@Command(names = "border", desc = "Set the border of the chapter.")
-	public void chapterBorder(@Sender final Player player, final int chapter, final int borderSize, final int ticks) {
-		gameService.chapterBorder(player, chapter, borderSize, ticks);
+	public void chapterBorder(
+		@Sender final Player player,
+		@Suggestions(suggestions = "<chapter>") final int chapter,
+		@Suggestions(suggestions = "<size>") final int borderSize,
+		@Suggestions(suggestions = "<seconds>") final int seconds
+	) {
+		service.chapterBorder(player, chapter, borderSize, seconds);
 	}
 
 	@Command(names = "pvp", desc = "Set the pvp of the chapter.")
 	public void chapterPvp(@Sender Player player, int chapterId) {
-		final var resolve = ComponentArgument.resolveObject(chapterId);
-		if (chapterId < 0 || chapterId > setting.finalChapter()) {
-			messageHandler.send(player, "chapter.error.invalid-chapter", DecorationType.ERROR, resolve);
-			return;
-		}
-		setting.pvpChapter().value(chapterId);
-		messageHandler.send(player, "command.chapter.pvp-chapter", DecorationType.SUCCESS, resolve);
+		service.chapterPvp(player, chapterId);
 	}
 
-	@Command(names = "double-health", desc = "Set the double health of the chapter.")
-	public void chapterDoubleHealth(@Sender Player player, int chapterId) {
-		final var resolve = ComponentArgument.resolveObject(chapterId);
-		if (chapterId < -1 || chapterId > setting.finalChapter()) { // -1 no double health
-			messageHandler.send(player, "chapter.error.invalid-chapter", DecorationType.ERROR, resolve);
-			return;
-		}
-		setting.doubleHealthChapter().value(chapterId);
-		messageHandler.send(player, "command.chapter.double-health", DecorationType.SUCCESS, resolve);
+	@Command(names = "modify", desc = "Modify the chapter.")
+	public void chapterModify(@Sender Player player) {
+		menu.create(player);
 	}
 
 }

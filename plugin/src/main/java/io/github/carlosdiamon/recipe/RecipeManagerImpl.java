@@ -26,8 +26,7 @@ public class RecipeManagerImpl implements RecipeManager {
 		for (final var custom : recipes) {
 			if (custom.isEnable()) {
 				Bukkit.addRecipe(custom.recipe());
-				listenerManager.load(custom);
-				logger.info("Added recipe: {}", custom.key());
+				logger.info("[RecipeManager] Added recipe: {}", custom.key());
 			}
 		}
 	}
@@ -35,10 +34,8 @@ public class RecipeManagerImpl implements RecipeManager {
 	@Override
 	public void updateRecipes() {
 		for (final var custom : recipes) {
-			listenerManager.unload(custom);
 			if (custom.isEnable()) {
 				Bukkit.addRecipe(custom.recipe());
-				listenerManager.load(custom);
 			} else {
 				Bukkit.removeRecipe(custom.key(), true);
 			}

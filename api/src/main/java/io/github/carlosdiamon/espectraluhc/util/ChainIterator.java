@@ -1,6 +1,8 @@
 package io.github.carlosdiamon.espectraluhc.util;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 
 import java.util.Collection;
 import java.util.Iterator;
@@ -8,20 +10,24 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-public class ChainIterator<T>
-	implements Iterator<T> {
-
+@ConfigSerializable
+public class ChainIterator<T> implements Iterator<T> {
 	private List<T> list;
-	private int index;
+	private transient int index;
 
 	public ChainIterator() {
 		this.list = new LinkedList<>();
-		this.index = -1;
+		this.index = 0;
 	}
 
 	public ChainIterator(@NotNull final Collection<T> collection) {
 		this.list = new LinkedList<>(collection);
 		this.index = 0;
+	}
+
+	public ChainIterator(@NotNull final Collection<T> collection, @Nullable final T value) {
+		this.list = new LinkedList<>(collection);
+		setPosition(value);
 	}
 
 	public void add(@NotNull final T value) {
@@ -42,7 +48,7 @@ public class ChainIterator<T>
 	}
 
 	public boolean hasPrevious() {
-		return index > 0;
+		return index > list.size() + 1;
 	}
 
 	@Override
@@ -50,10 +56,8 @@ public class ChainIterator<T>
 		if (list.isEmpty()) {
 			throw new NoSuchElementException();
 		}
-		index++;
-		if (index >= list.size()) {
-			index = 0;
-		}
+
+		this.index = (index + 1) % list.size();
 		return list.get(index);
 	}
 
@@ -61,15 +65,21 @@ public class ChainIterator<T>
 		if (list.isEmpty()) {
 			throw new NoSuchElementException();
 		}
-		index--;
-		if (index < 0) {
-			index = list.size() - 1;
+
+		if (index <= 0) {
+			this.index = list.size() - 1;
+			return list.get(index);
 		}
 
+		this.index = (index - 1) % list.size();
 		return list.get(index);
 	}
 
-	public void setPosition(T value) {
+	public void setPosition(@Nullable final T value) {
+		if (value == null) {
+			this.index = 0;
+			return;
+		}
 		final var index = list.indexOf(value);
 		this.index = (index != -1) ? index : 0;
 	}
@@ -79,15 +89,15 @@ public class ChainIterator<T>
 		list.remove(index);
 	}
 
-	public void remove(@NotNull T value) {
+	public void remove(@NotNull final T value) {
 		list.remove(value);
 	}
 
-	public List<T> getList() {
+	public @NotNull List<T> getList() {
 		return list;
 	}
 
-	public void setList(final List<T> list) {
+	public void setList(@NotNull final List<T> list) {
 		this.list = list;
 	}
 

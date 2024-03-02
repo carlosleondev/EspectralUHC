@@ -3,6 +3,7 @@ package io.github.carlosdiamon.listener;
 import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
 import io.github.carlosdiamon.espectraluhc.component.formatter.Formatter;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
 import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
@@ -18,23 +19,10 @@ import team.unnamed.inject.Inject;
 public class AsyncChatListener
 	implements Listener {
 
-	private final ConfigHandler<UhcConfig> configHandler;
-	private final UhcPlayerStorage playerStorage;
-	private final UhcTeamStorage teamStorage;
-	private final Formatter formatter;
-
-	@Inject
-	public AsyncChatListener(
-		final ConfigHandler<UhcConfig> configHandler,
-		final UhcPlayerStorage playerStorage,
-		final UhcTeamStorage teamStorage,
-		final Formatter formatter
-	) {
-		this.configHandler = configHandler;
-		this.playerStorage = playerStorage;
-		this.teamStorage = teamStorage;
-		this.formatter = formatter;
-	}
+	@Inject private ConfigHandler<UhcConfig> configHandler;
+	@Inject private UhcPlayerStorage playerStorage;
+	@Inject private UhcTeamStorage teamStorage;
+	@Inject private Formatter formatter;
 
 	@EventHandler(priority = EventPriority.LOWEST)
 	public void playerChat(final AsyncChatEvent event) {
@@ -44,25 +32,23 @@ public class AsyncChatListener
 			return;
 		}
 
-		final var message = event.signedMessage()
-			                    .message();
+		final var message = event.signedMessage().message();
 
 		if (uhcPlayer.hasTeam() && uhcPlayer.isTeamChat()) {
-			event.setCancelled(true);
 			final var team = teamStorage.getTeam(uhcPlayer.teamId());
 
 			if (team == null) {
 				return;
 			}
 
+			event.setCancelled(true);
 			final var resolvers = TagResolver.resolver(
 				ComponentArgument.resolve(uhcPlayer),
 				ComponentArgument.resolve(team),
-				Placeholder.styling("team_color", team.color()),
+				Placeholder.styling("team_color", team.colorKyori()),
 				Placeholder.component("message", event.message()));
-			final var format = configHandler.get()
-				                   .team()
-				                   .format();
+
+			final var format = configHandler.get().team().format();
 			team.members()
 				.forEach(member -> {
 					final var memberPlayer = member.player();
@@ -74,9 +60,9 @@ public class AsyncChatListener
 			return;
 		}
 
-		if (player.hasPermission("uhc.chat.color")) {
-			event.message(LegacyComponentSerializer.legacySection()
-				              .deserialize(message));
+		if (PermissionHelper.hasPermission(player, "player.color")) {
+			event.message(LegacyComponentSerializer.legacySection().deserialize(message));
 		}
+
 	}
 }

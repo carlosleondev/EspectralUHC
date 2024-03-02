@@ -32,11 +32,11 @@ public class ScatterManagerImpl
 		return service.randomSafeLocation(world, radius)
 			       .handle((location, throwable) -> {
 				       if (throwable != null) {
-					       logger.error("[ScatterManager] Error while scattering player", throwable);
+					       logger.error("[ScatterManager] Error while scattering player.", throwable);
 					       return null;
 				       }
 				       TeleportUtil.teleportPlayer(player, location);
-							 logger.info("[ScatterManager] {} has been scattered to {}", player.getName(), location);
+							 logger.info("[ScatterManager] {} has been scattered to {}.", player.getName(), location);
 				       return player;
 			       });
 	}
@@ -51,7 +51,7 @@ public class ScatterManagerImpl
 		return service.randomLocations(world, radius, players.size())
 			       .handle((locations, throwable) -> {
 				       if (throwable != null) {
-					       logger.error("[ScatterManager] Error while scattering players", throwable);
+					       logger.error("[ScatterManager] Error while scattering players.", throwable);
 					       return Collections.emptyList();
 				       }
 				       final var iterator = locations.iterator();
@@ -61,7 +61,7 @@ public class ScatterManagerImpl
 					                       null;
 					       if (loc != null) {
 						       TeleportUtil.teleportPlayer(player, loc);
-									 logger.info("[ScatterManager] {} has been scattered to {}", player.getName(), loc);
+									 logger.info("[ScatterManager] {} has been scattered to {}.", player.getName(), loc);
 					       }
 				       });
 
@@ -79,10 +79,10 @@ public class ScatterManagerImpl
 		return service.randomSafeLocation(world, radius)
 			       .handle(((location, throwable) -> {
 				       if (throwable != null) {
-					       logger.error("[ScatterManager] Error while scattering team", throwable);
+					       logger.error("[ScatterManager] Error while scattering team.", throwable);
 					       return Collections.emptyList();
 				       }
-							 logger.info("[ScatterManager] Team {} has been scattered to {}", team.name(), location);
+							 logger.info("[ScatterManager] Team {} has been scattered to {}.", team.name(), location);
 				       return teleportTeam(team, location);
 			       }));
 	}
@@ -97,7 +97,7 @@ public class ScatterManagerImpl
 		return service.randomLocations(world, radius, teams.size())
 			       .handle((locations, throwable) -> {
 				       if (throwable != null) {
-					       logger.error("[ScatterManager] Error while scattering teams", throwable);
+					       logger.error("[ScatterManager] Error while scattering teams.", throwable);
 					       return Collections.emptyList();
 				       }
 							 final var list = new ArrayList<Player>();
@@ -118,7 +118,7 @@ public class ScatterManagerImpl
 		final var players = new ArrayList<Player>(team.members().size());
 		for (final var uhcPlayer : team.members()) {
 			final var player = uhcPlayer.player();
-			if (player == null || !player.isOnline()) {
+			if (player == null) {
 				continue;
 			}
 			TeleportUtil.teleportPlayer(player, location);

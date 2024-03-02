@@ -7,6 +7,7 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Comment;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 
 @ConfigSerializable
@@ -21,15 +22,15 @@ public class  UhcConfig {
 	@Comment("Module World.")
 	private WorldModule world = new WorldModule();
 
+	@Comment("Module Loot.")
+	private LootModule loot = new LootModule();
+
 	@ConfigSerializable
 	public static class UhcModule {
 		@Comment("if it is active, only those who have the permit will be able to.")
 		private boolean spectateOnDeath = true;
+		private boolean ghastDropGold = true;
 		private Sound scatterSound = Sound.ENTITY_ENDERMAN_TELEPORT;
-		@Comment("Only donors can see the game, it depends on \"spectateOnDeath\".")
-		private boolean spectateMember = true;
-		@Comment("you will hear events for the definition of \"paperman\", \"ironman\", etc...")
-		private boolean basicStatsListener = true;
 		@Comment("The probability cannot exceed 100%.")
 		private DeathBlockSelector deathBlocks = new DeathBlockSelector(Set.of(
 			new DeathBlock(Material.DIAMOND_BLOCK, 3),
@@ -43,8 +44,8 @@ public class  UhcConfig {
 			return spectateOnDeath;
 		}
 
-		public boolean spectateMember() {
-			return spectateMember;
+		public boolean ghastDropGold() {
+			return ghastDropGold;
 		}
 
 		public Sound scatterSound() {
@@ -54,10 +55,16 @@ public class  UhcConfig {
 			return deathBlocks;
 		}
 
-		public boolean basicStatsListener() {
-			return basicStatsListener;
-		}
+	}
 
+	@ConfigSerializable
+	public static class LootModule {
+		@Comment("Loot tables to be used in the game (path=loot-table).")
+		private List<String> lootTables = List.of("ancient_city.json", "pillager_outpost.json");
+
+		public List<String> lootTables() {
+			return lootTables;
+		}
 	}
 
 
@@ -90,7 +97,7 @@ public class  UhcConfig {
 		private int defaultBorderSize = 2500;
 		private Set<String> blackList = Collections.singleton("lobby");
 		private Set<String> datapacks = Collections.singleton("less_op_villagers213.zip");
-		private Set<Integer> borderSizes = Set.of(125, 250, 500, 1000, 2000, 3000, 4000, 5000);
+		private List<Integer> borderSizes = List.of(125, 250, 500, 1000, 2000, 3000, 4000, 5000);
 
 		public int minPlayers() {
 			return minPlayers;
@@ -112,7 +119,7 @@ public class  UhcConfig {
 			return blackList;
 		}
 
-		public Set<Integer> borderSizes() {
+		public List<Integer> borderSizes() {
 			return borderSizes;
 		}
 
@@ -133,4 +140,7 @@ public class  UhcConfig {
 		return world;
 	}
 
+	public LootModule loot() {
+		return loot;
+	}
 }

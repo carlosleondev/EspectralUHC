@@ -6,6 +6,6 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 public record ChapterBorder(
 	int chapterId,
 	int size,
-	int ticks
+	int seconds
 ) {
 }

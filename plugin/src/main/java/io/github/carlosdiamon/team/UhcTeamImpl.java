@@ -1,5 +1,6 @@
 package io.github.carlosdiamon.team;
 
+import io.github.carlosdiamon.espectraluhc.component.ColorHex;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -18,7 +19,7 @@ public class UhcTeamImpl
 
 	private final UUID uniqueId;
 	private String name;
-	private String hexColor;
+	private ColorHex colorHex;
 	private String icon;
 	private UhcPlayer captain;
 	private Set<UhcPlayer> members;
@@ -28,29 +29,27 @@ public class UhcTeamImpl
 
 	public UhcTeamImpl(
 		@NotNull final String name,
-		@NotNull final String hexColor,
+		@NotNull final ColorHex colorHex,
 		@NotNull final String icon,
-		@Nullable final UhcPlayer captain
+		@NotNull final UhcPlayer captain
 	) {
 		this.uniqueId = UUID.randomUUID();
 		this.name = name;
-		this.hexColor = hexColor;
+		this.colorHex = colorHex;
 		this.icon = icon;
 		this.captain = captain;
 		this.members = new HashSet<>();
 		this.kills = 0;
 		this.inventory = null;
 		this.life = true;
-		if (captain != null) {
-			captain.teamId(this.uniqueId);
-			this.members.add(captain);
-		}
+		captain.teamId(this.uniqueId);
+		this.members.add(captain);
 	}
 
 	public UhcTeamImpl(
 		@NotNull final UUID uuid,
 		final String name,
-		final String hexColor,
+		final ColorHex colorHex,
 		final String icon,
 		final int kills,
 		final boolean life
@@ -59,22 +58,27 @@ public class UhcTeamImpl
 		this.name = name;
 		this.captain = null;
 		this.members = new HashSet<>();
-		this.hexColor = hexColor;
+		this.colorHex = colorHex;
 		this.icon = icon;
 		this.kills = kills;
 		this.inventory = null;
 		this.life = life;
 	}
 
-	public UhcTeamImpl(@NotNull final String name) {
+	public UhcTeamImpl(
+		@NotNull final String name,
+		@NotNull final ColorHex colorHex,
+		@NotNull final String icon
+	) {
 		this.uniqueId = UUID.randomUUID();
 		this.name = name;
-		this.hexColor = "#ffffff";
-		this.icon = "~??~";
+		this.colorHex = colorHex;
+		this.icon = icon;
 		this.captain = null;
 		this.members = new HashSet<>();
 		this.kills = 0;
 		this.inventory = null;
+		this.life = true;
 	}
 
 	@Override
@@ -102,8 +106,7 @@ public class UhcTeamImpl
 		}
 
 		for (final var member : members) {
-			if (member.uniqueId()
-				    .equals(uuid)) {
+			if (member.uniqueId().equals(uuid)) {
 				member.teamId(null);
 				return members.remove(member);
 			}
@@ -127,24 +130,23 @@ public class UhcTeamImpl
 	}
 
 	@Override
-	public @NotNull TextColor color() {
-		var color = TextColor.fromHexString(this.hexColor);
-
-		if (color == null) {
-			color = NamedTextColor.GRAY;
-		}
-
-		return color;
+	public @NotNull TextColor colorKyori() {
+		return colorHex.color();
 	}
 
 	@Override
-	public void color(final @NotNull String hexColor) {
-		this.hexColor = hexColor;
+	public @NotNull ColorHex color() {
+		return colorHex;
+	}
+
+	@Override
+	public void color(final @NotNull ColorHex colorHex) {
+		this.colorHex = colorHex;
 	}
 
 	@Override
 	public @NotNull String hexColor() {
-		return this.hexColor;
+		return colorHex.hex();
 	}
 
 	@Override
@@ -242,6 +244,11 @@ public class UhcTeamImpl
 		}
 		UhcTeamImpl uhcTeam = (UhcTeamImpl) o;
 		return Objects.equals(uniqueId, uhcTeam.uniqueId);
+	}
+
+	@Override
+	public String toString() {
+		return name;
 	}
 
 	@Override

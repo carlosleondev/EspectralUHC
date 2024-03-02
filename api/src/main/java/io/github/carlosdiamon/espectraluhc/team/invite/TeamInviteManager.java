@@ -7,10 +7,7 @@ import java.util.UUID;
 
 public interface TeamInviteManager {
 
-	void register(
-		@NotNull final UUID idTeam,
-		@NotNull final TeamInviteService service
-	);
+	void register(@NotNull final UUID idTeam);
 
 	void remove(@NotNull final UUID idTeam);
 

@@ -14,7 +14,6 @@ import team.unnamed.inject.Singleton;
 import java.util.HashMap;
 import java.util.Map;
 
-@SuppressWarnings("unused")
 @Singleton
 public class BorderAdapter
 	implements BackupAdapter<Map<Integer, ChapterBorder>> {
@@ -31,7 +30,7 @@ public class BorderAdapter
 				       return JsonCodecWriter.create()
 					              .writeNumber("chapterId", chapterBorder.chapterId()) // zzz
 					              .writeNumber("size", chapterBorder.size())
-					              .writeNumber("ticks", chapterBorder.ticks())
+					              .writeNumber("seconds", chapterBorder.seconds())
 					              .write();
 			       })
 			       .write();
@@ -45,7 +44,7 @@ public class BorderAdapter
 				       return new ChapterBorder(
 					       reader.readInt("chapterId", -1),
 					       reader.readInt("size", -1),
-					       reader.readInt("ticks", -1)
+					       reader.readInt("seconds", -1)
 				       );
 			       }, HashMap::new);
 	}

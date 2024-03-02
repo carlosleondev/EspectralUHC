@@ -13,4 +13,5 @@ public interface TeamInviteService {
 
 	@Nullable TeamInviteData getInvite(@NotNull final UUID idPlayer);
 
+	@NotNull UUID idTeam();
 }

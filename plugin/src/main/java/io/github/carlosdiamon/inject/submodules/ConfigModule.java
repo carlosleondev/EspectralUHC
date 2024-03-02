@@ -2,11 +2,14 @@ package io.github.carlosdiamon.inject.submodules;
 
 import io.github.carlosdiamon.Core;
 import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterConfig;
+import io.github.carlosdiamon.espectraluhc.component.ColorHex;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.config.FileConfig;
+import io.github.carlosdiamon.espectraluhc.config.serializer.ColorHexTypeSerializer;
 import io.github.carlosdiamon.espectraluhc.config.serializer.ItemStackTypeSerializer;
 import io.github.carlosdiamon.espectraluhc.config.serializer.PotionEffectTypeSerializer;
 import io.github.carlosdiamon.espectraluhc.lobby.config.LobbyConfig;
+import io.github.carlosdiamon.espectraluhc.player.config.PlayerConfig;
 import io.github.carlosdiamon.espectraluhc.scoreboard.config.BoardConfig;
 import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
 import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
@@ -30,6 +33,15 @@ public class ConfigModule
 		final Path path
 	) {
 		return ConfigHandler.load(logger, path, BoardConfig.class, "scoreboards.conf");
+	}
+
+	@Provides
+	@Singleton
+	public ConfigHandler<PlayerConfig> playerConfig(
+		final Logger logger,
+		final Path path
+	) {
+		return ConfigHandler.load(logger, path, PlayerConfig.class, "player.conf");
 	}
 
 	@Provides
@@ -77,7 +89,13 @@ public class ConfigModule
 		final Logger logger,
 		final Path path
 	) {
-		return ConfigHandler.load(logger, path, TeamConfig.class, "teams.conf");
+		return ConfigHandler.load(logger, path, TeamConfig.class, "teams.conf",
+		                          loader -> loader.shouldCopyDefaults(true)
+			                                    .serializers(builder ->
+				                                                 builder.register(
+					                                                 ColorHex.class,
+					                                                 ColorHexTypeSerializer.INSTANCE)
+			                                    ));
 	}
 
 	@Provides
@@ -108,7 +126,6 @@ public class ConfigModule
 					                       builder.register(
 						                       ItemStack.class,
 						                       ItemStackTypeSerializer.INSTANCE)
-		));
+				          ));
 	}
-
 }

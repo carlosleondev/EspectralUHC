@@ -41,6 +41,11 @@ public class TagMapImpl
 	}
 
 	@Override
+	public void prePut(final @NotNull String field, final @NotNull String str) {
+		map.put(field, Tag.preProcessParsed(str));
+	}
+
+	@Override
 	public @NotNull Tag resolve(final @NotNull String field) {
 		final var tag = map.get(field);
 

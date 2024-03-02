@@ -13,6 +13,7 @@ import org.bukkit.entity.Player;
 import team.unnamed.inject.Inject;
 
 import java.lang.annotation.Annotation;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -40,13 +41,13 @@ public class UhcPlayerPart
 				final var player = Bukkit.getPlayerExact(name);
 
 				if (player == null) {
-					throw new ArgumentParseException(Component.translatable("player.error.offline"));
+					throw new ArgumentParseException(Component.translatable("player.error.offline", Component.text(name)));
 				}
 
 				final var uhcPlayer = storage.getPlayer(player.getUniqueId());
 
 				if (uhcPlayer == null) {
-					throw new ArgumentParseException(Component.translatable("player.error.unknown"));
+					throw new ArgumentParseException(Component.translatable("player.error.unknown", player.name()));
 				}
 
 				return Collections.singletonList(uhcPlayer);
@@ -61,14 +62,22 @@ public class UhcPlayerPart
 				                 stack.next() :
 				                 null;
 
-				if (name == null || Bukkit.getPlayerExact(name) != null) {
+				if (name == null || name.isEmpty()) {
+					return Bukkit.getOnlinePlayers()
+						       .stream()
+						       .map(Player::getName)
+						       .toList();
+				} else if (Bukkit.getPlayerExact(name) != null){
 					return Collections.emptyList();
+				} else {
+					final var names = new ArrayList<String>(Bukkit.getOnlinePlayers().size());
+					for (final var player : Bukkit.matchPlayer(name)) {
+						names.add(player.getName());
+					}
+
+					return names;
 				}
 
-				return Bukkit.getOnlinePlayers()
-					       .stream()
-					       .map(Player::getName)
-					       .toList();
 			}
 
 			@Override

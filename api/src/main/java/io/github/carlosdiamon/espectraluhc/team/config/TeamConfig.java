@@ -1,13 +1,10 @@
 package io.github.carlosdiamon.espectraluhc.team.config;
 
+import io.github.carlosdiamon.espectraluhc.component.ColorHex;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Comment;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Set;
 
 @ConfigSerializable
 @SuppressWarnings("FieldMayBeFinal")
@@ -35,35 +32,35 @@ public class TeamConfig {
 		"[I]",
 		"[J]"
 	);
-	private List<String> colors = List.of(
-		"#E12112",
-		"#E18612",
-		"#47E112",
-		"#12E193",
-		"#12D1E1",
-		"#123BE1",
-		"#7A12E1",
-		"#D112E1",
-		"#E112BE",
-		"#E11254"
+	private List<ColorHex> colors = List.of(
+		ColorHex.of("red", "#E12112"),
+		ColorHex.of("orange", "#E18612"),
+		ColorHex.of("green", "#47E112"),
+		ColorHex.of("cyan", "#12E193"),
+		ColorHex.of("blue", "#12D1E1"),
+		ColorHex.of("indigo", "#123BE1"),
+		ColorHex.of("purple", "#7A12E1"),
+		ColorHex.of("violet", "#D112E1"),
+		ColorHex.of("pink", "#E112BE"),
+		ColorHex.of("candy", "#E11254")
 	);
 
-	@Comment("Team name created by the system automatically. (use random team)")
-	private String defaultTeamName = "Equipo <player_name>'s";
+	@Comment("Default team name, do not use \"space\". ({player_name} or {number})")
+	private String defaultTeamName = "Team#{number}";
 
-	private TeamCustom redTeam = new TeamCustom("[R]", "Equipo Rojo", "#E12112");
-	private TeamCustom blueTeam = new TeamCustom("[B]", "Equipo Azul","#123BE1");
+	private TeamCustom redTeam = new TeamCustom("[R]", "Red", ColorHex.of("red_team", "#E12112"));
+	private TeamCustom blueTeam = new TeamCustom("[B]", "Blue",ColorHex.of("blue_team", "#123BE1"));
 
 	@ConfigSerializable
 	public static class TeamCustom {
 		private String icon;
 		private String name;
-		private String color;
+		private ColorHex color;
 
 		public TeamCustom(
 			final String icon,
 			final String name,
-			final String color
+			final ColorHex color
 		) {
 			this.icon = icon;
 			this.name = name;
@@ -81,7 +78,7 @@ public class TeamConfig {
 			return name;
 		}
 
-		public String color() {
+		public ColorHex color() {
 			return color;
 		}
 	}
@@ -103,7 +100,7 @@ public class TeamConfig {
 
 	@ConfigSerializable
 	public static class TeamSetting {
-		private Set<Integer> sizes = Set.of(1, 2, 3, 4, 5, 10);
+		private List<Integer> sizes = List.of(1, 2, 3, 4, 5, 10);
 		private int defaultTeamSize = 1;
 		@Comment("By default players will be able to create their teams, if set to \"false\" " +
 		         "these can only be created by hosters and are \"empty\".")
@@ -111,7 +108,7 @@ public class TeamConfig {
 		private boolean defaultTeamInventory = false;
 		private boolean defaultFriendlyFire = false;
 
-		public Set<Integer> sizes() {
+		public List<Integer> sizes() {
 			return sizes;
 		}
 
@@ -139,23 +136,14 @@ public class TeamConfig {
 	public String deathIcon() {
 		return deathIcon;
 	}
-
-	public LinkedList<String> shuffleIcons() {
-		final var arr = new ArrayList<>(this.icons);
-		Collections.shuffle(arr);
-		return new LinkedList<>(arr);
-	}
-
-	public LinkedList<String> shuffleColors() {
-		final var arr = new ArrayList<>(this.colors);
-		Collections.shuffle(arr);
-		return new LinkedList<>(arr);
-	}
 	
-	public List<String> colors() {
+	public List<ColorHex> colors() {
 		return colors;
 	}
 
+	public List<String> icons() {
+		return icons;
+	}
 	public TeamSetting setting() {
 		return setting;
 	}

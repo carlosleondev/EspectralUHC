@@ -2,7 +2,9 @@ package io.github.carlosdiamon.gui.menu.config;
 
 import dev.triumphteam.gui.guis.BaseGui;
 import io.github.carlosdiamon.gui.AbstractMenu;
-import io.github.carlosdiamon.uhc.setting.GameSetting;
+import io.github.carlosdiamon.gui.menu.loot.LootMenu;
+import io.github.carlosdiamon.uhc.GameService;
+import io.github.carlosdiamon.uhc.data.GameConfigurationData;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -10,11 +12,15 @@ import org.jetbrains.annotations.Nullable;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
 
+import java.util.List;
+
 @Singleton
 public class SettingMenu
 	extends AbstractMenu {
 
-	@Inject private GameSetting setting;
+	@Inject private GameConfigurationData data;
+	@Inject private GameService gameService;
+	@Inject private LootMenu lootMenu;
 	public SettingMenu() {
 		super("settings", "uhc.host");
 	}
@@ -27,14 +33,16 @@ public class SettingMenu
 	@Override
 	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
 		final var gui = createGui(player);
-		defaultFiller(gui, Material.GREEN_STAINED_GLASS_PANE);
+
+		final var levels = List.of(-1, 0, 1, 2);
+		filler(gui, Material.GREEN_STAINED_GLASS_PANE);
 		gui.setItem(6, 5 , createBackItem(player, previousMenu));
-		gui.setItem(11, createOptionItem("nether", setting.netherEnabled()));
-		gui.setItem(13, createOptionItem("end", setting.endEnabled()));
-		gui.setItem(15, createOptionItem("nerf-strength", setting.nerfStrength()));
-		gui.setItem(29, createOptionItem("nerf-bed", setting.bedNerfEnabled()));
-		gui.setItem(31, createOptionItem("trident-drop", setting.tridentDrop()));
-		gui.setItem(33, createOptionItem("apple-rate", setting.appleRateEnabled()));
+		gui.setItem(11, createBooleanItem("nether", data.netherEnabled(), nether -> data.netherEnabled(nether)));
+		gui.setItem(13, createBooleanItem("end", data.endEnabled(), end -> data.endEnabled(end)));
+		gui.setItem(15, createBooleanItem("nerf-strength", data.nerfStrength(), pvp -> data.nerfStrength(pvp)));
+		gui.setItem(29, createBooleanItem("nerf-bed", data.bedNerfEnabled(), bed -> data.bedNerfEnabled(bed)));
+		gui.setItem(31, createOptionItem("health", levels, data.levelEffect(), level -> gameService.healthEffect(player, level)));
+		gui.setItem(33, createItem("loot", action -> lootMenu.create(player, gui)));
 		gui.open(player);
 	}
 }

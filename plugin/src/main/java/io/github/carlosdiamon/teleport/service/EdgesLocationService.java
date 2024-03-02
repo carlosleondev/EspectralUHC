@@ -39,7 +39,8 @@ public class EdgesLocationService
 	}
 
 	@Override
-	public @NotNull String name() {
-		return "Edges-Location";
+	public String toString() {
+		return "Edges Location.";
 	}
+
 }

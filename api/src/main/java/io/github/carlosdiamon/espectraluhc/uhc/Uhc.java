@@ -11,10 +11,15 @@ import java.util.UUID;
 public interface Uhc extends TagArgument, Serializable {
 	@Override
 	default @NotNull TagMap holders() {
-		final var holders = new TagMapImpl("uhc", 4);
+		final var holders = new TagMapImpl("uhc", 9);
 		holders.put("id", uhcGameId());
 		holders.put("host", host());
-		holders.put("currentChapter", currentChapter());
+		holders.put("current_chapter", currentChapter());
+		holders.put("duration_chapter", durationChapter());
+		holders.put("pvp_chapter", pvpChapter());
+		holders.put("final_chapter", finalChapter());
+		holders.put("alive_teams", aliveTeams());
+		holders.put("task_id", idTask());
 		holders.put("stage", stage());
 		return holders;
 	}
@@ -34,7 +39,37 @@ public interface Uhc extends TagArgument, Serializable {
 
 	void currentChapterTime(final int currentChapterTime);
 
+	int pvpChapter();
+
+	void pvpChapter(final int pvpChapter);
+
+	int finalChapter();
+
+	void finalChapter(final int finalChapter);
+
+	int healthChapter();
+
+	void healthChapter(final int healthChapter);
+
+	int durationChapter();
+
+	void durationChapter(final int durationChapter);
+
+	void incrementCurrentChapterTime();
+
+	int aliveTeams();
+
+	void aliveTeams(final int aliveTeams);
+
+	void incrementAliveTeams();
+
+	void decrementAliveTeams();
+
 	@NotNull Stage stage();
+
+	int idTask();
+
+	void idTask(final int idTask);
 
 	void stage(@NotNull final Stage stage);
 

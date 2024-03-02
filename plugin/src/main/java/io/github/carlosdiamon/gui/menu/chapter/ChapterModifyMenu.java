@@ -4,15 +4,13 @@ import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.BaseGui;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
-import dev.triumphteam.gui.guis.StorageGui;
 import io.github.carlosdiamon.chapter.ChapterManager;
 import io.github.carlosdiamon.espectraluhc.chapter.Chapter;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.gui.AbstractMenu;
-import io.github.carlosdiamon.uhc.setting.ChapterSetting;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import team.unnamed.inject.Inject;
@@ -24,8 +22,8 @@ import java.util.Arrays;
 public class ChapterModifyMenu
 	extends AbstractMenu {
 
-	@Inject ChapterManager manager;
-	@Inject ChapterSetting setting;
+	@Inject private ChapterManager manager;
+	@Inject private Uhc uhc;
 
 	public ChapterModifyMenu() {
 		super("chapter-menu", "uhc.host");
@@ -39,17 +37,16 @@ public class ChapterModifyMenu
 	@Override
 	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
 		final var paginated = createPaginatedGui(player);
-		backFiller(paginated, player, previousMenu);
-		for (int i = 1; i <= setting.finalChapter(); i++) {
+		filler(paginated, player, previousMenu);
+		for (int i = 1; i <= uhc.finalChapter() - 1; i++) {
 			final var chapterId = i;
 			final var resolver = Placeholder.parsed("chapter", String.valueOf(chapterId));
 			paginated.addItem(createItem("chapter", resolver, chapterId, action -> {
 				final var chapterGui = new ChapterInstance(
 					chapterId,
 					manager,
-					messageHandler.replacing(player,
-					                         "chapter-menu.items.chapter.name",
-					                         resolver));
+					messageHandler.replacing(player, "chapter-menu.items.chapter.name", resolver)
+				);
 				final var subGui = chapterGui.create();
 
 				final var item = createBackItem(player, previousMenu);

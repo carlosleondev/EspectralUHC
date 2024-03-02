@@ -1,0 +1,26 @@
+package io.github.carlosdiamon.inject.submodules;
+
+import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterConfig;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.uhc.UhcImpl;
+import team.unnamed.inject.AbstractModule;
+import team.unnamed.inject.Provides;
+import team.unnamed.inject.Singleton;
+
+public class UhcModule extends AbstractModule {
+
+	@Provides
+	@Singleton
+	public Uhc gameInstance(final ConfigHandler<ChapterConfig> configHandler) {
+		final var config = configHandler.get().getModule();
+
+		return new UhcImpl(
+			config.defaultDuration(),
+			config.finalChapter(),
+			config.defaultPvPChapter(),
+			config.defaultHealthChapter()
+		);
+	}
+
+}

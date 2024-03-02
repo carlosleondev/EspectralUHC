@@ -4,6 +4,7 @@ import io.github.carlosdiamon.espectraluhc.component.argument.TagMap;
 import io.github.carlosdiamon.espectraluhc.component.argument.TagMapImpl;
 import io.github.carlosdiamon.espectraluhc.component.argument.TagArgument;
 
+import net.kyori.adventure.sound.Sound;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
@@ -51,6 +52,14 @@ public interface UhcPlayer
 	void incrementKill();
 
 	void kills(int kills);
+
+	boolean isRide();
+
+	void ride(boolean ride);
+
+	void sound(@Nullable final Sound sound);
+
+	@Nullable Sound sound();
 
 	default @Nullable Player player() {
 		return Bukkit.getPlayer(uniqueId());

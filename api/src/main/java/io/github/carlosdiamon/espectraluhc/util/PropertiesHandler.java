@@ -39,6 +39,14 @@ public class PropertiesHandler {
 		logger.info("[{}] Set property {} to {}", file.getName(), key, value);
 	}
 
+	public void setProperty(
+		@NotNull final String key,
+		@NotNull final Number value
+	) {
+		properties.setProperty(key, value.toString());
+		logger.info("[{}] Set property {} to {}", file.getName(), key, value);
+	}
+
 	public String getProperty(
 		@NotNull final String key
 	) {

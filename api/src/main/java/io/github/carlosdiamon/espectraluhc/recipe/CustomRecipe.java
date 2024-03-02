@@ -7,12 +7,11 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class CustomRecipe implements Listener {
+public class CustomRecipe {
 
 	private final NamespacedKey key;
 	private Recipe recipe;
 	private boolean enable = true;
-
 	public CustomRecipe(final NamespacedKey key) {
 		this.key = key;
 	}

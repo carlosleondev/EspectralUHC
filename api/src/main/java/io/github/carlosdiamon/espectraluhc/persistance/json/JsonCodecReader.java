@@ -62,6 +62,18 @@ public class JsonCodecReader
 	}
 
 	@Override
+	public <T> T readObject(
+		final @NotNull String field,
+		final @NotNull Function<JsonElement, T> valueParser
+	) {
+		final var element = this.jsonObject.get(field);
+		if (element == null) {
+			return null;
+		}
+		return valueParser.apply(element);
+	}
+
+	@Override
 	public <T, C extends Collection<T>> C readCollection(
 		final @NotNull String field,
 		final @NotNull Function<JsonElement, T> valueParser,

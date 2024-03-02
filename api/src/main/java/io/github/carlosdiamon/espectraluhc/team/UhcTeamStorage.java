@@ -4,53 +4,24 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
-import java.util.Collections;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
-public class UhcTeamStorage {
+public interface UhcTeamStorage {
 
-	private Map<UUID, UhcTeam> teams;
+	void saveTeam(@NotNull final UhcTeam team);
 
-	public UhcTeamStorage() {
-		this.teams = new ConcurrentHashMap<>();
-	}
+	void removeTeam(@NotNull final UhcTeam team);
 
-	public @Nullable UhcTeam getTeam(final @Nullable UUID id) {
-		if (id == null) {
-			return null;
-		}
+	void removeTeam(@NotNull final UUID teamId);
 
-		return teams.get(id);
-	}
+	void removeAll();
 
-	public @Nullable UhcTeam getTeam(final @NotNull String name) {
-		return teams.values().stream()
-			.filter(team -> team.name().equalsIgnoreCase(name))
-			.findFirst()
-			.orElse(null);
-	}
+	@Nullable UhcTeam getTeam(@Nullable final UUID teamId);
 
-	public @NotNull Collection<UhcTeam> allTeams() {
-		return Collections.unmodifiableCollection(teams.values());
-	}
+	@Nullable UhcTeam getTeam(@NotNull final String name);
 
-	public void saveTeam(final @NotNull UhcTeam team) {
-		teams.put(team.uniqueId(), team);
-	}
+	@NotNull Collection<UhcTeam> teams();
 
-
-	public void deleteTeam(final @NotNull UhcTeam team) {
-		teams.remove(team.uniqueId());
-	}
-
-	public void teams(final Map<UUID, UhcTeam> teams) {
-		this.teams = teams;
-	}
-
-	public @NotNull Map<UUID, UhcTeam> allTeamsMap() {
-		return teams;
-	}
+	@NotNull Collection<UhcTeam> aliveTeams();
 
 }

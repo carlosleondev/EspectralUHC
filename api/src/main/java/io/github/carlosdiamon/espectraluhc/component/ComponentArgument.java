@@ -6,15 +6,20 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class ComponentArgument {
 
-	public static TagResolver resolveObject(@NotNull final Object ... objects) {
+	public static TagResolver resolveObject(@Nullable final Object ... objects) {
 		return TagResolver.resolver("argument", (holder, context) -> {
 			final String argumentPosition = holder.pop().value();
 			final int position = Integer.parseInt(argumentPosition);
+
+			if (objects == null) {
+				return Tag.selfClosingInserting(Component.empty());
+			}
 
 			if (position < 0 || position >= objects.length) {
 				return Tag.selfClosingInserting(Component.text("<" + argumentPosition + ">"));

@@ -6,15 +6,13 @@ import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
 import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.uhc.setting.ChapterSetting;
-import io.github.carlosdiamon.uhc.setting.TeamSetting;
+import io.github.carlosdiamon.uhc.data.TeamConfigurationData;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import team.unnamed.inject.Inject;
-import team.unnamed.inject.InjectAll;
 
 @SuppressWarnings("unused")
 public class EspectralPlaceHolderApi
@@ -22,8 +20,7 @@ public class EspectralPlaceHolderApi
 
 	@Inject private UhcPlayerStorage playerStorage;
 	@Inject private ConfigHandler<TeamConfig> teamConfig;
-	@Inject private TeamSetting teamSetting;
-	@Inject private ChapterSetting chapterSetting;
+	@Inject private TeamConfigurationData teamConfigurationData;
 	@Inject private UhcTeamStorage teamStorage;
 	@Inject private Uhc uhc;
 
@@ -64,13 +61,12 @@ public class EspectralPlaceHolderApi
 			case "kills" -> String.valueOf(uhcPlayer.kills());
 			case "chapter" -> String.valueOf(uhc.currentChapter());
 			case "current_time" -> parseTime(uhc.currentChapterTime());
-			case "max_size" -> String.valueOf(teamSetting.teamSize()
-				                                  .value());
-			case "friendly_fire" -> String.valueOf(teamSetting.friendlyFire()
-				                                       .value());
-			case "pvp_chapter" -> String.valueOf(chapterSetting.pvpChapter()
-				                                     .value());
-			case "final_chapter" -> String.valueOf(chapterSetting.finalChapter());
+			case "max_size" -> String.valueOf(teamConfigurationData.teamSize()
+				                                  );
+			case "friendly_fire" -> String.valueOf(teamConfigurationData.friendlyFire()
+				                                       );
+			case "pvp_chapter" -> String.valueOf(uhc.pvpChapter());
+			case "final_chapter" -> String.valueOf(uhc.finalChapter());
 			default -> handleTeamParams(uhcPlayer, params);
 		};
 	}

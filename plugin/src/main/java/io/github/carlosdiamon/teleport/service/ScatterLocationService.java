@@ -31,7 +31,8 @@ public class ScatterLocationService
 	}
 
 	@Override
-	public @NotNull String name() {
-		return "Random Location.";
+	public String toString() {
+		return "Random Location";
 	}
+
 }

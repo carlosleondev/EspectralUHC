@@ -33,7 +33,7 @@ public class ConfigMenu
 	@Override
 	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
 		final var gui = createGui(player);
-		defaultFiller(gui, Material.GREEN_STAINED_GLASS);
+		filler(gui, Material.GREEN_STAINED_GLASS);
 		gui.setItem(6, 5, createBackItem(player, previousMenu));
 		gui.setItem(
 			12,

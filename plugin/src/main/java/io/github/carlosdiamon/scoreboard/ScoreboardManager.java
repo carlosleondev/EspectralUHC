@@ -9,13 +9,11 @@ import org.bukkit.entity.Player;
 import org.slf4j.Logger;
 import team.unnamed.inject.Inject;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ScoreboardManager {
-	private final ConfigHandler<BoardConfig> configHandler;
 	private final Map<String, BoardTemplate> templates;
 	private final Map<UUID, ScoreBoard> players;
 	private final ScoreBoardBuilder builder;
@@ -28,7 +26,6 @@ public class ScoreboardManager {
 		final PluginExecutor pluginExecutor,
 		final Logger logger
 	) {
-		this.configHandler = configHandler;
 		this.templates = new ConcurrentHashMap<>();
 		this.players = new ConcurrentHashMap<>();
 		this.builder = builder;

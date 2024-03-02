@@ -11,20 +11,26 @@ import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
 import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
 import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
 import io.github.carlosdiamon.espectraluhc.config.FileConfig;
-import io.github.carlosdiamon.espectraluhc.uhc.setting.Setting;
+import io.github.carlosdiamon.espectraluhc.util.ChainIterator;
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Named;
+
+import java.util.List;
+import java.util.function.Consumer;
 
 public abstract class AbstractMenu
 	implements Menu {
@@ -52,10 +58,6 @@ public abstract class AbstractMenu
 		this.permission = permission;
 	}
 
-	public Component getTitle(@NotNull final Player player) {
-		return messageHandler.replacing(player, TITLE_FORMAT.formatted(key));
-	}
-
 	public GuiItem createItem(
 		@NotNull final String keyItem,
 		@NotNull final TagResolver resolver,
@@ -70,20 +72,24 @@ public abstract class AbstractMenu
 		final int amount,
 		@NotNull final GuiAction<InventoryClickEvent> action
 	) {
-		final var name = messageHandler.replacing(
-			null,
-			ITEM_NAME_FORMAT.formatted(key, keyItem),
-			resolver);
+		return createItem(keyItem, null, resolver, amount, action);
+	}
+
+	public GuiItem createItem(
+		@NotNull final String keyItem,
+		@Nullable final Audience audience,
+		@NotNull final TagResolver resolver,
+		final int amount,
+		@NotNull final GuiAction<InventoryClickEvent> action
+	) {
+		final var name = displayName(keyItem, audience, resolver);
+		final var lore = lore(keyItem, audience, resolver);
 		final var material = fileConfig.material(ITEM_MATERIAL_FORMAT.formatted(key, keyItem));
-		final var lore = messageHandler.replacingManyList(
-			null,
-			ITEM_LORE_FORMAT.formatted(key, keyItem),
-			resolver);
 
 		final var builder = ItemBuilder.from(material);
 
 		if (!name.equals(Component.empty())) {
-			builder.name(name.decoration(TextDecoration.ITALIC, false));
+			builder.name(name);
 		}
 
 		if (!lore.isEmpty()) {
@@ -104,48 +110,96 @@ public abstract class AbstractMenu
 		return createItem(keyItem, TagResolver.empty(), action);
 	}
 
-	public GuiItem createOptionItem(
+	public <T> GuiItem createOptionItem(
 		@NotNull final String keyItem,
-		@NotNull final Setting<?> setting
+		@NotNull final List<T> list,
+		@Nullable final T defaultValue,
+		@NotNull final Consumer<T> consumer
 	) {
-		final var resolver = ComponentArgument.resolve(setting);
+		return createOptionItem(keyItem, list, defaultValue, ComponentArgument.resolveObject(defaultValue), consumer);
+	}
+
+	public <T> GuiItem createOptionItem(
+		@NotNull final String keyItem,
+		@NotNull final List<T> list,
+		@Nullable final T defaultValue,
+		@NotNull final TagResolver resolver,
+		@NotNull final Consumer<T> consumer
+	) {
+		final var chain = new ChainIterator<>(list, defaultValue);
+		return createOptionItem(keyItem, chain, resolver, consumer);
+	}
+
+	public <T> GuiItem createOptionItem(
+		@NotNull final String keyItem,
+		@NotNull final ChainIterator<T> chain,
+		@NotNull TagResolver resolver,
+		@NotNull final Consumer<T> consumer
+	) {
 		return createItem(keyItem, resolver, action -> {
 			final var item = action.getCurrentItem();
 
-			if (item == null || !item.hasItemMeta() || action.isShiftClick()) {
+			if (item == null || action.isShiftClick()) {
 				action.setCancelled(true);
 				return;
 			}
 
-			if (action.isRightClick()) {
-				setting.next();
-			} else {
-				setting.previous();
-			}
-
-			final var optionResolver = ComponentArgument.resolve(setting);
-
-			final var player = action.getWhoClicked();
+			final var current = (action.isRightClick()) ? chain.next() : chain.previous();
+			final var resolverIntern = ComponentArgument.resolveObject(current);
 
 			item.editMeta(meta -> {
-				meta.displayName(messageHandler.replacing(player, ITEM_NAME_FORMAT.formatted(key, keyItem),
-				                                          optionResolver)
-					                 .decoration(TextDecoration.ITALIC, false));
-				meta.lore(messageHandler.replacingManyList(
-					player,
-					ITEM_LORE_FORMAT.formatted(key, keyItem),
-					optionResolver)
-				);
+				meta.displayName(displayName(keyItem, resolverIntern));
+				meta.lore(lore(keyItem, resolverIntern));
 			});
+
+			consumer.accept(current);
 		});
 	}
 
-	public void backFiller(
+	public GuiItem createBooleanItem(
+		@NotNull final String keyItem,
+		final boolean defaultValue,
+		@NotNull final Consumer<Boolean> consumer
+	) {
+		final var value = new boolean[1]; // array to be able to change the value ;_;
+		value[0] = defaultValue;
+		return createItem(keyItem, ComponentArgument.resolveObject(value[0]), action -> {
+			final var item = action.getCurrentItem();
+
+			if (item == null || action.isShiftClick()) {
+				action.setCancelled(true);
+				return;
+			}
+			value[0] = !value[0];
+			final var resolver = ComponentArgument.resolveObject(value[0]);
+
+			item.editMeta(meta -> {
+				meta.displayName(displayName(keyItem, resolver));
+				meta.lore(lore(keyItem, resolver));
+				glowItem(meta, value[0]);
+			});
+
+			consumer.accept(value[0]);
+		});
+	}
+
+	public void glowItem(
+		@NotNull final ItemMeta meta,
+		final boolean glow
+	) {
+		if (glow) {
+			meta.addEnchant(Enchantment.LUCK, 1, true);
+		} else {
+			meta.removeEnchant(Enchantment.LUCK);
+		}
+	}
+
+	public void filler(
 		@NotNull final PaginatedGui gui,
 		@NotNull final Player player,
 		@Nullable final BaseGui inventory
 	) {
-		defaultFiller(gui, Material.GREEN_STAINED_GLASS_PANE);
+		filler(gui, Material.GREEN_STAINED_GLASS_PANE);
 
 		gui.setItem(gui.getRows(), 2,
 		            ItemBuilder.from(fileConfig.material("menu.left.material"))
@@ -170,7 +224,7 @@ public abstract class AbstractMenu
 		);
 	}
 
-	public void defaultFiller(
+	public void filler(
 		@NotNull final BaseGui gui,
 		@NotNull final Material material
 	) {
@@ -185,12 +239,8 @@ public abstract class AbstractMenu
 		@NotNull final Player player,
 		@Nullable final BaseGui inventory
 	) {
-		var key = inventory == null ?
-		          "menu.exit" :
-		          "menu.back";
-		final var title = messageHandler.replacing(
-			player,
-			key + ".name",
+		var key = inventory == null ? "menu.exit" : "menu.back";
+		final var title = messageHandler.replacing(player, key + ".name",
 			Placeholder.component(
 				"previous",
 				inventory == null ?
@@ -209,11 +259,48 @@ public abstract class AbstractMenu
 			       });
 	}
 
+	public Component menuTittle(@NotNull final Player player) {
+		return messageHandler.replacing(player, TITLE_FORMAT.formatted(key));
+	}
+
+	public @NotNull Component displayName(
+		@NotNull final String keyItem,
+		@Nullable final Audience audience,
+		@NotNull final TagResolver resolver
+	) {
+		final var key = ITEM_NAME_FORMAT.formatted(this.key, keyItem);
+		return messageHandler.replacing(audience, key, resolver)
+			       .decoration(TextDecoration.ITALIC, false);
+	}
+
+	public @NotNull Component displayName(
+		@NotNull final String keyItem,
+		@NotNull final TagResolver resolver
+	) {
+		return displayName(keyItem, null, resolver);
+	}
+
+	public @NotNull List<Component> lore(
+		@NotNull final String keyItem,
+		@Nullable final Audience audience,
+		@NotNull final TagResolver resolver
+	) {
+		final var key = ITEM_LORE_FORMAT.formatted(this.key, keyItem);
+		return messageHandler.replacingManyList(audience, key, resolver);
+	}
+
+	public @NotNull List<Component> lore(
+		@NotNull final String keyItem,
+		@NotNull final TagResolver resolver
+	) {
+		return lore(keyItem, null, resolver);
+	}
+
 	public Gui createGui(@NotNull final Player player) {
 		final var gui = Gui.gui()
 			                .disableAllInteractions()
 			                .type(GuiType.CHEST)
-			                .title(getTitle(player))
+			                .title(menuTittle(player))
 			                .rows(MAX_ROWS)
 			                .create();
 
@@ -224,7 +311,7 @@ public abstract class AbstractMenu
 	public PaginatedGui createPaginatedGui(@NotNull final Player player) {
 		final var paginated = Gui.paginated()
 			                      .disableAllInteractions()
-			                      .title(getTitle(player))
+			                      .title(menuTittle(player))
 			                      .rows(MAX_ROWS)
 			                      .create();
 		permission(paginated);

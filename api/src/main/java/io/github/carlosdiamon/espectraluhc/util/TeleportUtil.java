@@ -21,7 +21,7 @@ public final class TeleportUtil {
 	) {
 		for (final var uhcPlayer : team.members()) {
 			final var player = uhcPlayer.player();
-			if (player == null || !player.isOnline()) {
+			if (player == null) {
 				continue;
 			}
 			teleportPlayer(player, location);

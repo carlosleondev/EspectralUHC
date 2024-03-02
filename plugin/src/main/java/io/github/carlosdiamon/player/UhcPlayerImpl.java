@@ -1,6 +1,7 @@
 package io.github.carlosdiamon.player;
 
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import net.kyori.adventure.sound.Sound;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -10,13 +11,13 @@ import java.util.UUID;
 
 public class UhcPlayerImpl
 	implements UhcPlayer {
-
 	private final UUID uniqueId;
 	private UUID teamId;
 	private String username;
 	private int kill;
 	private boolean life;
-
+	private boolean ride;
+	private Sound sound;
 	private boolean teamChat;
 
 	public UhcPlayerImpl(@NotNull final Player player) {
@@ -26,6 +27,8 @@ public class UhcPlayerImpl
 		this.life = true;
 		this.kill = 0;
 		this.teamChat = false;
+		this.ride = true;
+		this.sound = null;
 	}
 
 	public UhcPlayerImpl(
@@ -33,13 +36,17 @@ public class UhcPlayerImpl
 		final UUID teamId,
 		final String username,
 		final int kill,
-		final boolean life
+		final boolean life,
+		final boolean ride,
+		final Sound sound
 	) {
 		this.uniqueId = uniqueId;
 		this.teamId = teamId;
 		this.username = username;
 		this.kill = kill;
 		this.life = life;
+		this.ride = ride;
+		this.sound = sound;
 	}
 
 	@Override
@@ -108,6 +115,26 @@ public class UhcPlayerImpl
 	}
 
 	@Override
+	public boolean isRide() {
+		return ride;
+	}
+
+	@Override
+	public void ride(final boolean ride) {
+		this.ride = ride;
+	}
+
+	@Override
+	public void sound(final @Nullable Sound sound) {
+		this.sound = sound;
+	}
+
+	@Override
+	public @Nullable Sound sound() {
+		return sound;
+	}
+
+	@Override
 	public boolean equals(final Object o) {
 		if (this == o) {
 			return true;
@@ -117,6 +144,11 @@ public class UhcPlayerImpl
 		}
 		final var uhcPlayer = (UhcPlayerImpl) o;
 		return Objects.equals(uniqueId, uhcPlayer.uniqueId);
+	}
+
+	@Override
+	public String toString() {
+		return username;
 	}
 
 	@Override

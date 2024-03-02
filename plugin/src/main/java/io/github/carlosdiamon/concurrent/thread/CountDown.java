@@ -12,7 +12,7 @@ import java.time.Duration;
 public class CountDown
 	extends BukkitRunnable {
 
-	private int time = 5;
+	private int time = 10;
 	private final TextColor FINAL_COLOR = TextColor.color(0x1BD3FF);
 	private final TextColor INITIAL_COLOR = TextColor.color(0x41FF);
 	private final Title.Times times = Title.Times.times(

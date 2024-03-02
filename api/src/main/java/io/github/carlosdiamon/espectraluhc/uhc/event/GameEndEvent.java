@@ -4,6 +4,7 @@ import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class GameEndEvent extends Event {
 
@@ -11,7 +12,7 @@ public class GameEndEvent extends Event {
 
 	private UhcTeam team;
 
-	public GameEndEvent(@NotNull final UhcTeam team) {
+	public GameEndEvent(@Nullable final UhcTeam team) {
 		this.team = team;
 	}
 

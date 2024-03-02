@@ -1,5 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.team;
 
+import io.github.carlosdiamon.espectraluhc.component.ColorHex;
 import io.github.carlosdiamon.espectraluhc.component.argument.TagArgument;
 import io.github.carlosdiamon.espectraluhc.component.argument.TagMap;
 import io.github.carlosdiamon.espectraluhc.component.argument.TagMapImpl;
@@ -18,7 +19,7 @@ public interface UhcTeam extends TagArgument, Serializable {
 	@Override
 	default @NotNull TagMap holders() {
 		final var map = new TagMapImpl("team", 5);
-		map.put("name", name());
+		map.prePut("name", name());
 		map.put("icon", icon());
 		map.put("captain", captain());
 		map.put("members", members());
@@ -37,9 +38,11 @@ public interface UhcTeam extends TagArgument, Serializable {
 	@NotNull String name();
 	void name(@NotNull final String name);
 
-	@NotNull TextColor color();
+	@NotNull TextColor colorKyori();
 
-	void color(@NotNull final String hexColor);
+	@NotNull ColorHex color();
+
+	void color(@NotNull final ColorHex colorHex);
 
 	@NotNull String hexColor();
 

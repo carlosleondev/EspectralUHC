@@ -12,7 +12,6 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
 
 import java.util.UUID;
 import java.util.concurrent.Executor;
@@ -23,35 +22,18 @@ public class TeamInviteServiceImpl
 
 	private final UUID idTeam;
 	private final Cache<UUID, TeamInviteData> cache;
-	private final MessageHandler messageHandler;
 
 	public TeamInviteServiceImpl(
 		@NotNull final UUID idTeam,
-		@NotNull final Executor executor,
-		@NotNull final MessageHandler messageHandler
+		@NotNull final Executor executor
 	) {
 		this.idTeam = idTeam;
-		this.messageHandler = messageHandler;
 		this.cache = Caffeine.newBuilder()
 			             .expireAfterWrite(1, TimeUnit.MINUTES)
 			             .removalListener((key, value, cause) -> {
-				             if (!cause.wasEvicted() || !(value instanceof TeamInviteData data)) {
-					             return;
-				             }
-				             final var player = Bukkit.getPlayer(data.invited());
-				             final var team = data.team();
-				             final var resolver = TagResolver.resolver(
-					             ComponentArgument.resolve(team),
-					             ComponentArgument.resolveObject(team.name()),
-					             Placeholder.styling("team_color", team.color())
-				             );
-				             if (player != null) {
-					             messageHandler.send(
-						             player,
-						             "team.invite.expired",
-						             DecorationType.INFO,
-						             resolver);
-				             }
+										 if (cause.wasEvicted()) {
+											 System.out.println("TEST_EXPIRO :v");
+										 }
 			             })
 			             .executor(executor)
 			             .build();
@@ -70,6 +52,11 @@ public class TeamInviteServiceImpl
 	@Override
 	public @Nullable TeamInviteData getInvite(@NotNull final UUID idPlayer) {
 		return cache.getIfPresent(idPlayer);
+	}
+
+	@Override
+	public @NotNull UUID idTeam() {
+		return idTeam;
 	}
 
 }

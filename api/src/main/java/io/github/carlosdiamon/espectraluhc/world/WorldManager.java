@@ -13,6 +13,11 @@ public interface WorldManager {
 		final long seed
 	);
 
+	void seedWorld(
+		@NotNull final Player sender,
+		final long seed
+	);
+
 	void unloadWorld(
 		@NotNull final Player sender,
 		@NotNull final World world

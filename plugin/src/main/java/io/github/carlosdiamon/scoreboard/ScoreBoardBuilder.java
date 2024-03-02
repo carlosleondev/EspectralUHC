@@ -10,7 +10,6 @@ import io.github.carlosdiamon.espectraluhc.scoreboard.config.BoardTemplate;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
-import io.github.carlosdiamon.uhc.setting.ChapterSetting;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -28,7 +27,6 @@ public class ScoreBoardBuilder {
 	@Inject private UhcPlayerStorage playerStorage;
 	@Inject private UhcTeamStorage teamStorage;
 	@Inject private Formatter formatter;
-	@Inject private ChapterSetting setting;
 	@Inject private Uhc uhc;
 
 	public ScoreBoard create(
@@ -81,7 +79,7 @@ public class ScoreBoardBuilder {
 	) {
 		final var size = (int) player.getWorld().getWorldBorder().getSize() / 2;
 		final var team = teamStorage.getTeam(uhcPlayer.teamId());
-		final var duration = setting.durationChapter().value();
+		final var duration = uhc.durationChapter();
 
 		final var resolver = new UhcResolver(uhcPlayer, team);
 		return TagResolver.resolver(
@@ -92,7 +90,7 @@ public class ScoreBoardBuilder {
 			Placeholder.component("player_name", player.name()),
 			Placeholder.component("chapter", Component.text(uhc.currentChapter())),
 			Placeholder.parsed("chapter_time", PluginUtil.formatTime(uhc.currentChapterTime())),
-			Placeholder.parsed("chapter_left", PluginUtil.formatTime(((long) duration * uhc.currentChapter()) - uhc.currentChapterTime())), // ._.xd
+			Placeholder.parsed("chapter_left", PluginUtil.formatTime(((long) uhc.currentChapter() * duration) - uhc.currentChapterTime())), // ._.xd
 			Placeholder.parsed("world_border", String.valueOf(size))
 		);
 	}

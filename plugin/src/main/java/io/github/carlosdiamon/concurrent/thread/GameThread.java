@@ -1,57 +1,47 @@
 package io.github.carlosdiamon.concurrent.thread;
 
 import io.github.carlosdiamon.chapter.ChapterManager;
-import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.uhc.event.GameDrawEvent;
 import io.github.carlosdiamon.espectraluhc.uhc.event.GameEndEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.jetbrains.annotations.NotNull;
+import team.unnamed.inject.Inject;
+import team.unnamed.inject.Singleton;
 
-import java.util.stream.Collectors;
-
+@Singleton
 public class GameThread
-	implements Runnable {
+	extends BukkitRunnable {
 
-	private Uhc uhc;
-	private ChapterManager chapterManager;
-	private UhcTeamStorage teamStorage;
-	private int currentChapterTime;
-
-	public GameThread(
-		@NotNull final Uhc uhc,
-		@NotNull final ChapterManager chapterManager,
-		@NotNull final UhcTeamStorage teamStorage
-	) {
-		this.uhc = uhc;
-		this.chapterManager = chapterManager;
-		this.teamStorage = teamStorage;
-		this.currentChapterTime = uhc.currentChapterTime();
-
-	}
+	@Inject private Uhc uhc;
+	@Inject private ChapterManager chapterManager;
+	@Inject private UhcTeamStorage teamStorage;
 
 	@Override
 	public void run() {
-		if (currentChapterTime % chapterManager.chapterDuration() == 0) {
+		if (uhc.currentChapter() % uhc.durationChapter() == 0) {
 			chapterManager.applyChapter(uhc.currentChapter() + 1);
 		}
-		currentChapterTime++;
-		uhc.currentChapterTime(currentChapterTime);
+		uhc.incrementCurrentChapterTime();
 
-		final var teams = teamStorage.allTeams()
-			                  .stream()
-			                  .filter(UhcTeam::isLife)
-			                  .collect(Collectors.toSet());
 
-		if (teams.size() != 1) {
+		if (uhc.aliveTeams() > 1) {
 			return;
 		}
 
-		Bukkit.getPluginManager()
-			.callEvent(new GameEndEvent(teams.stream()
-				                            .findFirst()
-				                            .orElse(null))
-			);
+		final var teams = teamStorage.aliveTeams();
+
+		if (teams.isEmpty()) {
+			Bukkit.getPluginManager().callEvent(new GameDrawEvent(null));
+		} else {
+			final var optional = teams.stream().findFirst();
+
+			optional.ifPresent(team -> {
+				Bukkit.getPluginManager().callEvent(new GameEndEvent(team));
+			});
+		}
+
+		cancel();
 	}
 }

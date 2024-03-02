@@ -1,6 +1,5 @@
 package io.github.carlosdiamon.uhc;
 
-import io.github.carlosdiamon.chapter.ChapterManager;
 import io.github.carlosdiamon.concurrent.PluginExecutor;
 import io.github.carlosdiamon.concurrent.thread.CountDown;
 import io.github.carlosdiamon.concurrent.thread.GameThread;
@@ -9,22 +8,21 @@ import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
 import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.lobby.Lobby;
-import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
 import io.github.carlosdiamon.espectraluhc.teleport.ScatterManager;
 import io.github.carlosdiamon.espectraluhc.uhc.Stage;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.UhcManager;
 import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
+import io.github.carlosdiamon.espectraluhc.uhc.event.GameDrawEvent;
 import io.github.carlosdiamon.espectraluhc.uhc.event.GameStartedEvent;
 import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
 import io.github.carlosdiamon.listener.ListenerManager;
-import io.github.carlosdiamon.listener.PlayerDamage;
 import io.github.carlosdiamon.lobby.listener.LobbyListener;
 import io.github.carlosdiamon.uhc.listener.UhcListener;
-import io.github.carlosdiamon.uhc.setting.GameSetting;
+import io.github.carlosdiamon.uhc.data.GameConfigurationData;
 import io.github.carlosdiamon.world.UhcWorld;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -32,29 +30,25 @@ import org.bukkit.GameRule;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import team.unnamed.inject.Inject;
 
-@SuppressWarnings("unused")
 public class UhcManagerImpl
 	implements UhcManager {
 
 	@Inject private ConfigHandler<UhcConfig> configHandler;
+	@Inject private ListenerManager listenerManager;
 	@Inject private UhcPlayerStorage playerStorage;
-	@Inject private ChapterManager chapterManager;
+	@Inject private GameThread gameThread;
 	@Inject private PluginExecutor pluginExecutor;
-	@Inject private MessageHandler messageHandler;
-	@Inject private GameSetting gameSetting;
 	@Inject private ScatterManager scatterManager;
+	@Inject private MessageHandler messageHandler;
+	@Inject private LobbyListener lobbyListener;
 	@Inject private UhcTeamStorage teamStorage;
+	@Inject private UhcListener uhcListener;
+	@Inject private GameConfigurationData gameConfigurationData;
 	@Inject private UhcWorld uhcWorld;
 	@Inject private Lobby lobby;
 	@Inject private Uhc uhc;
-	@Inject private UhcListener uhcListener;
-	@Inject private LobbyListener lobbyListener;
-	@Inject private ListenerManager listenerManager;
-	@Inject private PlayerDamage playerDamage;
-	private int idTask;
 
 	@Override
 	public void uhcStart(final @NotNull Player player) {
@@ -68,12 +62,9 @@ public class UhcManagerImpl
 		}
 
 		final var config = configHandler.get();
-
-		final var onlinePlayers = Bukkit.getOnlinePlayers();
-
 		final var minPlayers = config.world().minPlayers();
 
-		if (onlinePlayers.size() < minPlayers) {
+		if (teamStorage.teams().size() < minPlayers) {
 			messageHandler.send(
 				player,
 				"game.error.no-players-min",
@@ -81,12 +72,6 @@ public class UhcManagerImpl
 				ComponentArgument.resolveObject(minPlayers)
 			);
 			return;
-		}
-
-		messageHandler.send(player, "game.start", DecorationType.SUCCESS, ComponentArgument.resolveObject(player.name()));
-
-		if (configHandler.get().uhc().basicStatsListener()) {
-			listenerManager.load(playerDamage);
 		}
 
 		final var world = uhcWorld.world();
@@ -101,107 +86,107 @@ public class UhcManagerImpl
 			return;
 		}
 
-		pluginExecutor.run(() -> {
-			for (final var wd : uhcWorld.worldsNotIgnored()) {
-				wd.setDifficulty(config.world().worldDifficulty());
-				wd.getWorldBorder().setSize(gameSetting.borderSize().value());
-				wd.setGameRule(GameRule.NATURAL_REGENERATION, false);
-				wd.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, true);
-				wd.setGameRule(GameRule.DO_WEATHER_CYCLE, true);
-				wd.setGameRule(GameRule.DO_MOB_SPAWNING, true);
-				wd.setGameRule(GameRule.DO_IMMEDIATE_RESPAWN, true);
-				wd.setTime(0);
-				wd.setPVP(true);
-			}
-		});
+		pluginExecutor.run(
+			() -> uhcWorld.worldsNotIgnored()
+				      .forEach(w -> {
+								w.setDifficulty(config.world().worldDifficulty());
+								w.getWorldBorder().setSize(gameConfigurationData.borderSize());
+								w.setGameRule(GameRule.NATURAL_REGENERATION, false);
+								w.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, true);
+								w.setGameRule(GameRule.DO_WEATHER_CYCLE, true);
+								w.setGameRule(GameRule.DO_MOB_SPAWNING, true);
+								w.setGameRule(GameRule.DO_IMMEDIATE_RESPAWN, true);
+								w.setTime(0);
+								w.setPVP(true);
+							})
+		);
 
 		messageHandler.send(player, "game.world-ready", DecorationType.INFO);
 		listenerManager.unload(lobbyListener);
 		listenerManager.load(uhcListener);
 
-		pluginExecutor.runLaterAsync(() -> {
-			for (final var ref : playerStorage.allPlayers()) {
-				final var refPlayer = ref.player();
-				final var team = ref.hasTeam() ?
-				                 teamStorage.getTeam(ref.teamId()) :
-				                 null;
-				if (refPlayer == null || !refPlayer.isOnline()) {
-					playerStorage.deletePlayer(ref);
-					validateTeam(ref, team, true);
+		pluginExecutor.runAsync(() -> {
+			final var spectatorMember = gameConfigurationData.spectatorEnabled();
+
+			for (final var reference : playerStorage.players()) {
+				final var playerReference = reference.player();
+				if (playerReference == null || !playerReference.isOnline()) {
+					playerStorage.removePlayer(reference.uniqueId());
 					continue;
 				}
 
-				final var passengers = refPlayer.getPassengers();
-				if (!passengers.isEmpty()) {
-					passengers.forEach(refPlayer::removePassenger);
+				final var team = teamStorage.getTeam(reference.teamId());
+
+				if (team != null) {
+					continue;
 				}
 
-				if (refPlayer.getGameMode() == GameMode.SPECTATOR) {
-					validateTeam(ref, team, false);
-					ref.life(false);
+				playerReference.setGameMode(GameMode.SPECTATOR);
+				reference.life(false);
+
+				if (!((PermissionHelper.hasPermission(playerReference, "player.spectator") && spectatorMember)
+				      && PermissionHelper.hasPermission(playerReference, "host"))) {
+					playerReference.kick(messageHandler.replacing(playerReference, "player.error.no-spectate"));
 				}
 			}
+
 			messageHandler.send(player, "game.player-ready", DecorationType.INFO);
 			scatterPlayers(player, world);
-		}, 20L);
-
-
-		uhc.stage(Stage.UHC);
-	}
-
-	private void validateTeam(@Nullable final UhcPlayer player, @Nullable final UhcTeam team, boolean delete) {
-		if (player == null || team == null || team.lifePlayers().size() > 0) {
-			return;
-		}
-		team.life(false);
-		if (delete) {
-			teamStorage.deleteTeam(team);
-		}
+		});
 	}
 
 	private void scatterPlayers(@NotNull final Player player, @NotNull final World world) {
-		scatterManager.scatterTeam(
-				teamStorage.allTeams(),
-				world,
-				gameSetting.randomLocation()
-					.value(),
-				((int)world.getWorldBorder()
-					      .getSize() / 2) - 20
-			)
-			.whenComplete((players, throwable) -> pluginExecutor.runLater(() -> {
-				messageHandler.send(player, "game.locations-ready",
-				                    DecorationType.INFO,
-				                    ComponentArgument.resolveObject(players.size())
-				);
-				players.forEach(pl -> {
-					pl.setGlowing(false);
-					pl.setFlying(false);
-					pl.setInvulnerable(true);
-					pl.setGameMode(GameMode.SURVIVAL);
-					pl.getInventory().clear();
-					pl.setWalkSpeed(0);
-				});
-				lobby.destroy(world);
-				pluginExecutor.bukkitRunnableTimerAsync(new CountDown(), 0, 20L);
-				// :V
-				idTask = pluginExecutor.timer(new GameThread(uhc, chapterManager, teamStorage), 20 * 5L, 20L);
-				pluginExecutor.runLater(() -> Bukkit.getPluginManager().callEvent(new GameStartedEvent(players)), 20L * 5L);
-			}, 20 * 5L));
+		pluginExecutor.run(() -> {
+			final var locationService = gameConfigurationData.randomLocation();
+			final var border = (int) world.getWorldBorder().getSize() / 2;
+			final var teams = teamStorage.teams();
+			for (final var team : teams) {
+				team.members()
+					.forEach(member -> {
+						final var memberPlayer = member.player();
+						if (memberPlayer != null) {
+							memberPlayer.setGameMode(GameMode.SURVIVAL);
+							memberPlayer.getInventory().clear();
+							memberPlayer.setInvulnerable(true);
+							memberPlayer.getPassengers().clear();
+							memberPlayer.setGlowing(false);
+							memberPlayer.setFlying(false);
+							memberPlayer.setWalkSpeed(0F);
+						}
+					});
+			}
 
+			scatterManager.scatterTeam(teams, world, locationService, border)
+				.whenComplete(
+					(players, throwable) -> {
+						messageHandler.send(player, "game.locations-ready", DecorationType.INFO,
+						                    ComponentArgument.resolveObject(players.size()));
+
+						lobby.destroy(world);
+						pluginExecutor.bukkitRunnableTimerAsync(new CountDown(), 0, 20L);
+
+						messageHandler.send(player, "game.start", DecorationType.SUCCESS,
+							ComponentArgument.resolveObject(player.name()));
+
+						final var idTask = pluginExecutor.bukkitRunnableTimer(gameThread, 20 * 10L, 20L);
+						uhc.idTask(idTask);
+						pluginExecutor.runLater(() -> Bukkit.getPluginManager()
+							                              .callEvent(new GameStartedEvent(players)),
+						                        20L * 10L
+						);
+					});
+		});
+		uhc.stage(Stage.UHC);
 	}
 
 	@Override
 	public void uhcStop(@NotNull final Player player) {
 		if (uhc.stage() != Stage.UHC) {
-			messageHandler.send(
-				player,
-				"game.error.game-inactive",
-				DecorationType.ERROR
-			);
+			messageHandler.send(player, "game.error.game-inactive", DecorationType.ERROR);
 			return;
 		}
 
-		Bukkit.getScheduler().cancelTask(idTask);
+		Bukkit.getScheduler().cancelTask(uhc.idTask());
 		messageHandler.send(player, "game.stop", DecorationType.SUCCESS);
 		listenerManager.load(lobbyListener);
 		listenerManager.unload(uhcListener);
@@ -212,20 +197,12 @@ public class UhcManagerImpl
 		uhc.currentChapterTime(0);
 
 		final var location = lobby.spawnLocation();
+
 		if (location != null) {
-			Bukkit.getOnlinePlayers()
-				.forEach(pl -> TeleportUtil.teleportPlayer(pl, location));
+			Bukkit.getOnlinePlayers().forEach(pl -> TeleportUtil.teleportPlayer(pl, location));
 		}
+
+		Bukkit.getPluginManager().callEvent(new GameDrawEvent(null));
 		uhc.stage(Stage.LOBBY);
-	}
-
-	@Override
-	public void idTask(final int idTask) {
-		this.idTask = idTask;
-	}
-
-	@Override
-	public int idTask() {
-		return idTask;
 	}
 }

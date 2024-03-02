@@ -2,6 +2,7 @@ package io.github.carlosdiamon.command.part;
 
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
+import io.github.carlosdiamon.espectraluhc.util.ComponentUtil;
 import me.fixeddev.commandflow.CommandContext;
 import me.fixeddev.commandflow.annotated.part.PartFactory;
 import me.fixeddev.commandflow.bukkit.BukkitCommandManager;
@@ -53,19 +54,19 @@ public class UhcTeamSenderPart implements PartFactory {
 				final var uhcPlayer = playerStorage.getPlayer(player.getUniqueId());
 
 				if (uhcPlayer == null) {
-					throw new ArgumentParseException(Component.translatable("command.error.player-unknown"));
+					throw new ArgumentParseException(Component.translatable("player.error.unknown", player.name()));
 				}
 
 				final var teamId = uhcPlayer.teamId();
 
 				if (teamId == null) {
-					throw new ArgumentParseException(Component.translatable("command.error.no-team"));
+					throw new ArgumentParseException(Component.translatable("team.error.no-team"));
 				}
 
 				final var team = teamStorage.getTeam(teamId);
 
 				if (team == null) {
-					throw new ArgumentParseException(Component.translatable("command.error.team-unknown"));
+					throw new ArgumentParseException(Component.translatable("team.error.unknown", ComponentUtil.parserObject(teamId)));
 				}
 
 				context.setValue(this, team);

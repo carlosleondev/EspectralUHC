@@ -8,12 +8,16 @@ import io.github.carlosdiamon.espectraluhc.component.formatter.DefaultFormatter;
 import io.github.carlosdiamon.espectraluhc.component.formatter.Formatter;
 import io.github.carlosdiamon.espectraluhc.component.formatter.MiniFormatter;
 import io.github.carlosdiamon.concurrent.PluginExecutor;
+import io.github.carlosdiamon.espectraluhc.loot.LootManager;
+import io.github.carlosdiamon.espectraluhc.team.TeamHelper;
 import io.github.carlosdiamon.espectraluhc.rezero.ReviveService;
 import io.github.carlosdiamon.espectraluhc.team.inventory.TeamInventoryHandler;
+import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteHandle;
 import io.github.carlosdiamon.espectraluhc.teleport.LocationService;
 import io.github.carlosdiamon.espectraluhc.teleport.ScatterManager;
 import io.github.carlosdiamon.espectraluhc.util.PropertiesHandler;
-import io.github.carlosdiamon.inject.submodules.MenuModule;
+import io.github.carlosdiamon.inject.submodules.UhcModule;
+import io.github.carlosdiamon.inject.util.PathBinder;
 import io.github.carlosdiamon.listener.ListenerManager;
 import io.github.carlosdiamon.lobby.FaweLobby;
 import io.github.carlosdiamon.espectraluhc.lobby.Lobby;
@@ -28,10 +32,15 @@ import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.world.WorldGenerator;
 import io.github.carlosdiamon.espectraluhc.world.WorldManager;
 import io.github.carlosdiamon.inject.submodules.MessageModule;
+import io.github.carlosdiamon.loot.LootManagerImpl;
+import io.github.carlosdiamon.team.TeamHelperImpl;
+import io.github.carlosdiamon.player.UhcPlayerStorageImpl;
 import io.github.carlosdiamon.recipe.RecipeManagerImpl;
 import io.github.carlosdiamon.rezero.ReviveServiceImpl;
 import io.github.carlosdiamon.scoreboard.ScoreBoardBuilder;
+import io.github.carlosdiamon.team.UhcTeamStorageImpl;
 import io.github.carlosdiamon.team.inventory.TeamInventoryHandlerImpl;
+import io.github.carlosdiamon.team.invite.TeamInviteHandleImpl;
 import io.github.carlosdiamon.team.invite.TeamInviteManagerImpl;
 import io.github.carlosdiamon.espectraluhc.team.manager.TeamManager;
 import io.github.carlosdiamon.espectraluhc.team.monitor.TeamMonitor;
@@ -45,9 +54,6 @@ import io.github.carlosdiamon.teleport.service.EdgesLocationService;
 import io.github.carlosdiamon.teleport.service.ScatterLocationService;
 import io.github.carlosdiamon.uhc.UhcImpl;
 import io.github.carlosdiamon.uhc.UhcManagerImpl;
-import io.github.carlosdiamon.uhc.setting.ChapterSetting;
-import io.github.carlosdiamon.uhc.setting.GameSetting;
-import io.github.carlosdiamon.uhc.setting.TeamSetting;
 import io.github.carlosdiamon.world.DefaultWorldGenerator;
 import io.github.carlosdiamon.world.UhcWorld;
 import io.github.carlosdiamon.world.WorldManagerImpl;
@@ -85,15 +91,12 @@ public class MainModule
 
 	@Provides
 	@Singleton
-	public @NotNull SkinStorage skinStorage(
-		final Logger logger,
-		final Executor executor
-	) {
+	public @NotNull SkinStorage skinStorage(final Logger logger) {
 		final var pluginManager = core.getServer()
 			                          .getPluginManager();
 		if (pluginManager.isPluginEnabled("SkinsRestorer")) {
 			logger.info("[SkinsRestorer] plugin successfully enabled!");
-			return new SkinRestorerStorage(executor, logger);
+			return new SkinRestorerStorage(logger);
 		}
 		logger.info("default skin storage enabled! [only-premiun]");
 		return new DefaultSkinStorage();
@@ -154,43 +157,36 @@ public class MainModule
 	@Override
 	protected void configure() {
 		bind(Plugin.class).toInstance(core);
-		bind(Path.class).named("backup")
-			.toInstance(core.getDataFolder()
-				            .toPath()
-				            .resolve("backups"));
-		bind(Path.class).named("schematic")
-			.toInstance(core.getDataFolder()
-				            .toPath()
-				            .resolve("schematic"));
+		final var path = core.getDataFolder().toPath();
 
-		bind(Path.class).named("datapack") // TODO: future delete
-			.toInstance(core.getDataFolder()
-				            .toPath()
-				            .resolve("datapack"));
+		final var binder = PathBinder.create(core.getSLF4JLogger())
+			                             .bind("backup", path.resolve("backups"))
+																	 .bind("schematic", path.resolve("schematic"))
+																	 .bind("data-pack", path.resolve("datapack"))
+																	 .bind("loot-table", path.resolve("loot-table"));
+		install(binder.build());
+
+		bind(TeamHelper.class).to(TeamHelperImpl.class).singleton();
+		bind(UhcPlayerStorage.class).to(UhcPlayerStorageImpl.class).singleton();
+		bind(UhcTeamStorage.class).to(UhcTeamStorageImpl.class).singleton();
 
 		install(new ConfigModule());
 		install(new MessageModule());
 
+		install(new UhcModule());
+
 		bind(ListenerManager.class).singleton();
 		bind(RecipeManager.class).to(RecipeManagerImpl.class).singleton();
 
-		bind(UhcPlayerStorage.class).singleton();
-		bind(UhcTeamStorage.class).singleton();
-
 		bind(PluginExecutor.class).singleton();
 
-		bind(ChapterSetting.class).singleton();
-		bind(GameSetting.class).singleton();
-		bind(TeamSetting.class).singleton();
+		bind(LootManager.class).to(LootManagerImpl.class).singleton();
 
 		bind(ScatterManager.class).to(ScatterManagerImpl.class).singleton();
 
 		bind(Lobby.class).to(FaweLobby.class).singleton();
 
 		bind(UhcWorld.class).singleton();
-
-		bind(Uhc.class).to(UhcImpl.class)
-			.singleton();
 
 		bind(WorldGenerator.class).to(DefaultWorldGenerator.class)
 			.singleton();
@@ -205,7 +201,11 @@ public class MainModule
 		bind(TeamInviteManager.class).to(TeamInviteManagerImpl.class)
 			.singleton();
 
+
 		bind(TeamInventoryHandler.class).to(TeamInventoryHandlerImpl.class)
+			.singleton();
+
+		bind(TeamInviteHandle.class).to(TeamInviteHandleImpl.class)
 			.singleton();
 
 		bind(TeamManager.class).to(TeamManagerImpl.class)
@@ -228,7 +228,6 @@ public class MainModule
 
 		bind(ReviveService.class).to(ReviveServiceImpl.class).singleton();
 		bind(BackupGame.class).to(BackupGameImpl.class).singleton();
-		install(new MenuModule());
 		install(new LoaderModule());
 	}
 }

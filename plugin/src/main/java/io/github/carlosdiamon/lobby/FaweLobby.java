@@ -16,7 +16,6 @@ import org.slf4j.Logger;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Named;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
@@ -38,14 +37,10 @@ public class FaweLobby
 		final var z = world.getSpawnLocation().getBlockZ();
 
 		if (!Files.isDirectory(path)) {
-			try {
-				Files.createDirectory(path);
-			} catch (IOException e) {
-				logger.error("Error creating schematic directory [path={}]", path, e);
-			}
+			logger.error("[Lobby] Schematic directory {} is not a directory.", path.getFileName());
 			this.region = WorldEditUtil.generateCuboid(world, BlockTypes.BARRIER, x, y, z);
 		} else if (fileName.isEmpty()) {
-			logger.info("Schematic filename is empty, load cuboid");
+			logger.info("[Lobby] Schematic filename is empty, load cuboid.");
 			this.region = WorldEditUtil.generateCuboid(world, BlockTypes.BARRIER, x, y, z);
 		} else {
 			final var file = path.resolve(fileName).toFile();
@@ -53,11 +48,11 @@ public class FaweLobby
 			final var clipboard = WorldEditUtil.getClipBoard(file, logger);
 
 			if (clipboard == null) {
-				logger.error("Failed to load schematic");
+				logger.error("[Lobby] Failed to load schematic.");
 				this.region = WorldEditUtil.generateCuboid(world, BlockTypes.BARRIER, x, y, z);
 			} else {
 				this.region = WorldEditUtil.pasteSchematic(clipboard, world, x, y, z);
-				logger.info("Schematic loaded {}", fileName);
+				logger.info("[Lobby] Schematic loaded {}.", fileName);
 
 				final var pasteLocation = new Location(world, x, y, z);
 				final var center = clipboard.getRegion().getCenter();
@@ -87,7 +82,7 @@ public class FaweLobby
 	@Override
 	public void destroy(@NotNull final World world) {
 		if (region == null) {
-			logger.info("Region is null, load cuboid");
+			logger.info("[Lobby] Region is null, load cuboid.");
 			return;
 		}
 
@@ -98,9 +93,9 @@ public class FaweLobby
 				                .newEditSession(worldSquared)
 		) {
 			ess.setBlocks(region, BlockTypes.AIR);
-			logger.info("Schematic removed");
+			logger.info("[Lobby] Schematic removed.");
 		} catch (MaxChangedBlocksException e) {
-			logger.error("Error while removing schematic", e);
+			logger.error("[Lobby] Error while removing schematic.", e);
 		}
 		this.location = null;
 	}

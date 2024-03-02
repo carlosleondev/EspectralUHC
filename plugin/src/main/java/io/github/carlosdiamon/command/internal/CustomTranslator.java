@@ -1,5 +1,6 @@
 package io.github.carlosdiamon.command.internal;
 
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
 import io.github.carlosdiamon.espectraluhc.component.formatter.Formatter;
 import me.fixeddev.commandflow.Namespace;
 import me.fixeddev.commandflow.translator.TranslationProvider;
@@ -7,14 +8,14 @@ import me.fixeddev.commandflow.translator.Translator;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.TranslatableComponent;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.TranslationArgumentLike;
 
 import java.util.function.Function;
 
 public class CustomTranslator implements Translator {
 
 	private TranslationProvider provider;
-	private Formatter formatter;
+	private final Formatter formatter;
 
 	public CustomTranslator(final TranslationProvider provider, final Formatter formatter) {
 		this.provider = provider;
@@ -27,19 +28,18 @@ public class CustomTranslator implements Translator {
 			return component;
 		}
 		final var translation = provider.getTranslation(namespace, translatable.key());
-		return formatter.format(translation);
 
+		final var arguments = translatable.arguments().stream()
+			                      .map(TranslationArgumentLike::asComponent)
+			                      .toList();
+
+		return formatter.format(translation, ComponentArgument.resolveObject(arguments));
 	}
 
 	@Override
 	public void setProvider(final TranslationProvider provider) {
 		this.provider = provider;
 	}
-
-	public void setFormatter(final Formatter formatter) {
-		this.formatter = formatter;
-	}
-
 	@Override
 	public void setConverterFunction(final Function<String, TextComponent> stringToComponent) {
 		// ???

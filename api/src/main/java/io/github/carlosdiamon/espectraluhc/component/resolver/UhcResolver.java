@@ -36,7 +36,7 @@ public record UhcResolver(
 			case "team_icon" -> Tag.preProcessParsed(team != null ?
 			                                         team.icon() :
 			                                         "");
-			case "team_color" -> Tag.styling(builder -> builder.color(team != null ? team.color() : NamedTextColor.DARK_GRAY));
+			case "team_color" -> Tag.styling(builder -> builder.color(team != null ? team.colorKyori() : NamedTextColor.DARK_GRAY));
 			case "team_kills" -> Tag.selfClosingInserting(team != null ? Component.text(team.kills()) : Component.text(0));
 			case "team_captain" -> Tag.preProcessParsed(team != null && team.captain() != null
 			                                            ?

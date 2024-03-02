@@ -1,10 +1,9 @@
 package io.github.carlosdiamon.listener.game;
 
-import com.github.benmanes.caffeine.cache.AsyncCache;
 import io.github.carlosdiamon.cooldown.CooldownMap;
 import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
 import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.uhc.setting.GameSetting;
+import io.github.carlosdiamon.uhc.data.GameConfigurationData;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerPortalEvent;
@@ -20,7 +19,7 @@ import java.util.UUID;
 public class DimensionActive
 	implements Listener {
 
-	@Inject private GameSetting settings;
+	@Inject private GameConfigurationData data;
 	@Inject private MessageHandler messageHandler;
 	private final CooldownMap<UUID> cooldown = CooldownMap.create(
 		Duration.of(
@@ -34,8 +33,7 @@ public class DimensionActive
 		final var player = event.getPlayer();
 		final var cause = event.getCause();
 
-		if (cause == PlayerTeleportEvent.TeleportCause.NETHER_PORTAL && !settings.netherEnabled()
-			                                                                 .value()) {
+		if (cause == PlayerTeleportEvent.TeleportCause.NETHER_PORTAL && !data.netherEnabled()) {
 			event.setCancelled(true);
 			if (cooldown.expired(player.getUniqueId())) {
 				cooldown.add(player.getUniqueId());
@@ -44,8 +42,7 @@ public class DimensionActive
 			return;
 		}
 
-		if (cause == PlayerTeleportEvent.TeleportCause.END_PORTAL && !settings.endEnabled()
-			                                                              .value()) {
+		if (cause == PlayerTeleportEvent.TeleportCause.END_PORTAL && !data.endEnabled()) {
 			event.setCancelled(true);
 			if (cooldown.expired(player.getUniqueId())) {
 				cooldown.add(player.getUniqueId());

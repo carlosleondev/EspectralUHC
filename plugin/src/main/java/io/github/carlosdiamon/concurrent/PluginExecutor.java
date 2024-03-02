@@ -70,4 +70,14 @@ public class PluginExecutor
 		return runnable.runTaskTimerAsynchronously(plugin, delay, period)
 			       .getTaskId();
 	}
+
+	public int bukkitRunnableTimer(
+		@NotNull final BukkitRunnable runnable,
+		long delay,
+		long period
+	) {
+		return runnable.runTaskTimer(plugin, delay, period)
+			       .getTaskId();
+	}
+
 }

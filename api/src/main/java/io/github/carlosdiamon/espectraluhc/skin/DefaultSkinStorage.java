@@ -11,18 +11,4 @@ public class DefaultSkinStorage implements SkinStorage {
 		return player.getPlayerProfile();
 	}
 
-	@Override
-	public void applySkinAndIgnore(
-		final @NotNull Player reference,
-		final @NotNull Player targetSkin,
-		final @NotNull Iterable<Player> playersToIgnore
-	) {
-
-	}
-
-	@Override
-	public void setSkin(final @NotNull Player reference, final @NotNull Player targetSkin) {
-		// TODO ZZZZ
-	}
-
 }

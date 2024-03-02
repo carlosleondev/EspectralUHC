@@ -13,6 +13,11 @@ public interface TagMap {
 		@Nullable final Object object
 	);
 
+	void prePut(
+		@NotNull final String field,
+		@NotNull final String str
+	);
+
 	@NotNull Tag resolve(@NotNull final String field);
 	@Nullable Tag get(@NotNull final String field);
 

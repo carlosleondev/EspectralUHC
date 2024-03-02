@@ -1,5 +1,6 @@
 package io.github.carlosdiamon.gui.menu;
 
+import dev.triumphteam.gui.guis.GuiItem;
 import io.github.carlosdiamon.gui.AbstractMenu;
 import io.github.carlosdiamon.gui.menu.chapter.ChapterMenu;
 import io.github.carlosdiamon.gui.menu.config.ConfigMenu;
@@ -9,6 +10,7 @@ import io.github.carlosdiamon.gui.menu.world.WorldMenu;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import team.unnamed.inject.InjectAll;
 import team.unnamed.inject.Singleton;
@@ -36,4 +38,9 @@ public class GameMenu extends AbstractMenu {
 		gui.setItem(32, createItem("world", action -> worldMenu.create(player, gui)));
 		gui.open(player);
 	}
+
+	public ItemStack createItem() {
+		return createItem("item_name", action -> create((Player) action.getWhoClicked())).getItemStack();
+	}
+
 }

@@ -10,10 +10,8 @@ import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecWriter;
 import io.github.carlosdiamon.espectraluhc.util.InventoryUtil;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
-import org.bukkit.Sound;
 import org.bukkit.potion.PotionEffect;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
 
@@ -22,7 +20,6 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 
-@SuppressWarnings("unused")
 @Singleton
 public class ChapterAdapter implements BackupAdapter<Collection<Chapter>> {
 
@@ -69,14 +66,6 @@ public class ChapterAdapter implements BackupAdapter<Collection<Chapter>> {
 								 deserializeEffects(jo.get("potions").getAsJsonObject())
 							 );
 			       }, HashSet::new);
-	}
-
-	private Sound sound(@Nullable final String sound) {
-		if (sound == null) {
-			return null;
-		}
-
-		return Sound.valueOf(sound);
 	}
 
 	private @NotNull List<PotionEffect> deserializeEffects(@NotNull final JsonObject jsonObject) {

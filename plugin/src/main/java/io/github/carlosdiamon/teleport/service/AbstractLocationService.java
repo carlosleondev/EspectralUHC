@@ -8,13 +8,11 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.block.BlockFace;
 import org.bukkit.craftbukkit.v1_20_R3.CraftWorld;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import team.unnamed.inject.Inject;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -109,7 +107,7 @@ public abstract class AbstractLocationService implements LocationService {
 			final var blockAboveSquared = chunk.getBlockState(xInChunk, y + 2, zInChunk);
 			if (blockAbove.isAir() && blockAboveSquared.isAir()) {
 				logger.info("Found safe location at [x={}, y={}, z={}]", x, y, z);
-				return y + 0.5;
+				return y + 1;
 			} else {
 				return -1;
 			}

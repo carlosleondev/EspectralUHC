@@ -1,7 +1,6 @@
 package io.github.carlosdiamon.command;
 
-import io.github.carlosdiamon.command.subcommand.ReviveCommand;
-import io.github.carlosdiamon.command.subcommand.ScatterCommand;
+import io.github.carlosdiamon.command.subcommand.ReloadCommand;
 import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
 import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
 import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
@@ -21,7 +20,7 @@ import org.bukkit.entity.Player;
 import team.unnamed.inject.Inject;
 
 @Command(names = { "uhc", "host" }, permission = "uhc.host")
-@SubCommandClasses({ReviveCommand.class, ScatterCommand.class})
+@SubCommandClasses({ReloadCommand.class})
 public class UhcCommand
 	implements CommandClass {
 

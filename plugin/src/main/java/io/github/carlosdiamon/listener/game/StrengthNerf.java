@@ -1,6 +1,6 @@
 package io.github.carlosdiamon.listener.game;
 
-import io.github.carlosdiamon.uhc.setting.GameSetting;
+import io.github.carlosdiamon.uhc.data.GameConfigurationData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -13,10 +13,10 @@ import team.unnamed.inject.Singleton;
 public class StrengthNerf
 	implements Listener {
 
-	@Inject private GameSetting setting;
+	@Inject private GameConfigurationData data;
 	@EventHandler
 	public void nerf(final EntityDamageByEntityEvent event) {
-		if (!setting.nerfStrength().value()) {
+		if (!data.nerfStrength()) {
 			return;
 		}
 

@@ -9,8 +9,4 @@ public interface UhcManager {
 
 	void uhcStop(@NotNull final Player player);
 
-	void idTask(final int idTask);
-
-	int idTask();
-
 }

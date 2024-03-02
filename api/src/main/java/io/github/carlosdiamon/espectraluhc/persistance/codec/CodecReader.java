@@ -19,6 +19,11 @@ public interface CodecReader {
 
 	UUID readUUID(@NotNull final String field);
 
+	<T> T readObject(
+		final @NotNull String field,
+		final @NotNull Function<JsonElement, T> valueParser
+	);
+
 	<T, C extends Collection<T>> C readCollection(
 		final @NotNull String field,
 		final @NotNull Function<JsonElement, T> valueParser,

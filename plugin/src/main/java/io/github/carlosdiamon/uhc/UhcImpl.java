@@ -16,13 +16,30 @@ public class UhcImpl
 	private Stage stage;
 	private int currentChapter;
 	private int currentChapterTime;
+	private int durationChapter;
+	private int pvpChapter;
+	private int finalChapter;
+	private int healthChapter;
+	private int aliveTeams;
+	private int idTask;
 
-	public UhcImpl() {
+	public UhcImpl(
+		final int durationChapter,
+		final int finalChapter,
+		final int healthChapter,
+		final int pvpChapter
+	) {
 		this.id = UUID.randomUUID();
 		this.host = "NOT_DEFINED";
 		this.currentChapter = 0;
 		this.currentChapterTime = 0;
+		this.durationChapter = durationChapter;
+		this.finalChapter = finalChapter;
+		this.healthChapter = healthChapter;
+		this.pvpChapter = pvpChapter;
 		this.stage = Stage.LOBBY;
+		this.aliveTeams = 0;
+		this.idTask = -1;
 	}
 
 	public UhcImpl(
@@ -30,13 +47,25 @@ public class UhcImpl
 		final String host,
 		final Stage stage,
 		final int currentChapter,
-		final int currentChapterTime
+		final int currentChapterTime,
+		final int durationChapter,
+		final int pvpChapter,
+		final int finalChapter,
+		final int healthChapter,
+		final int aliveTeams,
+		final int idTask
 	) {
 		this.id = id;
 		this.host = host;
 		this.stage = stage;
 		this.currentChapter = currentChapter;
 		this.currentChapterTime = currentChapterTime;
+		this.durationChapter = durationChapter;
+		this.pvpChapter = pvpChapter;
+		this.finalChapter = finalChapter;
+		this.healthChapter = healthChapter;
+		this.aliveTeams = aliveTeams;
+		this.idTask = idTask;
 	}
 
 	@Override
@@ -79,8 +108,85 @@ public class UhcImpl
 	}
 
 	@Override
+	public int pvpChapter() {
+		return this.pvpChapter;
+	}
+
+	@Override
+	public void pvpChapter(final int pvpChapter) {
+		this.pvpChapter = pvpChapter;
+	}
+
+	@Override
+	public int finalChapter() {
+		return this.finalChapter;
+	}
+
+	@Override
+	public void finalChapter(final int finalChapter) {
+		this.finalChapter = finalChapter;
+	}
+
+	@Override
+	public int healthChapter() {
+		return this.healthChapter;
+	}
+
+	@Override
+	public void healthChapter(final int healthChapter) {
+		this.healthChapter = healthChapter;
+	}
+
+	@Override
+	public int durationChapter() {
+		return this.durationChapter;
+	}
+
+	@Override
+	public void durationChapter(final int durationChapter) {
+		this.durationChapter = durationChapter;
+	}
+
+	@Override
+	public void incrementCurrentChapterTime() {
+		this.currentChapterTime++;
+	}
+
+	@Override
+	public int aliveTeams() {
+		return aliveTeams;
+	}
+
+	@Override
+	public void aliveTeams(final int aliveTeams) {
+		this.aliveTeams = aliveTeams;
+	}
+
+	@Override
+	public void incrementAliveTeams() {
+		this.aliveTeams++;
+	}
+
+	@Override
+	public void decrementAliveTeams() {
+		if (aliveTeams > 0) {
+			aliveTeams--;
+		}
+	}
+
+	@Override
 	public @NotNull Stage stage() {
 		return stage;
+	}
+
+	@Override
+	public int idTask() {
+		return idTask;
+	}
+
+	@Override
+	public void idTask(final int idTask) {
+		this.idTask = idTask;
 	}
 
 	@Override

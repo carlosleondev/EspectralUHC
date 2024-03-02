@@ -17,8 +17,7 @@ import org.bukkit.WorldType;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
-import team.unnamed.inject.InjectAll;
-import team.unnamed.inject.InjectIgnore;
+import team.unnamed.inject.Inject;
 import team.unnamed.inject.Named;
 
 import java.io.IOException;
@@ -27,21 +26,19 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
-@InjectAll
+
 public class WorldManagerImpl implements WorldManager {
 
-	@Named("datapack") private Path path;
-	private PropertiesHandler properties;
-	private WorldGenerator worldGenerator;
-	private PluginExecutor pluginExecutor;
-	private MessageHandler messageHandler;
-	private ConfigHandler<UhcConfig> configHandler;
-	private UhcWorld uhcWorld;
-	private Logger logger;
-	private Uhc uhc;
+	@Inject @Named("data-pack") private Path path;
+	@Inject private PropertiesHandler properties;
+	@Inject private WorldGenerator worldGenerator;
+	@Inject private PluginExecutor pluginExecutor;
+	@Inject private MessageHandler messageHandler;
+	@Inject private ConfigHandler<UhcConfig> configHandler;
+	@Inject private UhcWorld uhcWorld;
+	@Inject private Logger logger;
+	@Inject private Uhc uhc;
 
-
-	@InjectIgnore private boolean isWorldLoaded;
 	@Override
 	public void createWorld(
 		@NotNull final Player sender,
@@ -52,8 +49,6 @@ public class WorldManagerImpl implements WorldManager {
 			return;
 		}
 
-		isWorldLoaded = true;
-
 		final var worldName = configHandler.get().world().levelNameFormat().formatted(UUID.randomUUID().getMostSignificantBits());
 		Bukkit.getServer().setWhitelist(true);
 		properties.setProperty("level-seed", String.valueOf(seed));
@@ -63,7 +58,7 @@ public class WorldManagerImpl implements WorldManager {
 			try {
 				addDatapack(worldName);
 			} catch (IOException e) {
-				logger.error("[WorldManager] Error adding the datapack", e);
+				logger.error("[WorldManager] Error adding the data-pack", e);
 			}
 
 			final var world = worldGenerator.create(worldName, seed);
@@ -90,56 +85,54 @@ public class WorldManagerImpl implements WorldManager {
 			worldGenerator.delete(Bukkit.getWorld(oldName + "_nether"), false);
 			worldGenerator.delete(Bukkit.getWorld(oldName + "_the_end"), false);
 
-			isWorldLoaded = false;
 			pluginExecutor.runLater(() -> Bukkit.getServer().reload(), 20L * 60); // xd
 		});
 
 	}
 
-	// ._.xd
-	private void addDatapack(@NotNull final String folderName) throws IOException {
+	@Override
+	public void seedWorld(
+		@NotNull final Player sender,
+		final long seed
+	) {
+		if (uhc.stage() != Stage.LOBBY) {
+			messageHandler.send(sender, "game.error.game-active", DecorationType.ERROR);
+			return;
+		}
 
+		properties.setProperty("level-seed", seed);
+		messageHandler.send(sender, "world.seed", DecorationType.SUCCESS, ComponentArgument.resolveObject(seed));
+		properties.save();
+	}
+
+	// ._.xd
+	private void addDatapack(@NotNull final String worldName) throws IOException {
+		// TODO: 27-02-2024 | Improve this implementation when it is required to create world.
 		final var datapacks = configHandler.get().world().datapacks();
 
 		if (datapacks == null || datapacks.isEmpty()) {
-			logger.info("[DatapackLoader] The config datapacks is empty");
+			logger.info("[DatapackLoader] The config data-packs is empty");
 			return;
 		}
-
-
-		final var name = uhcWorld.name();
 
 		if (!Files.exists(path)) {
-			try {
-				Files.createDirectories(path);
-				logger.info("[DatapackLoader] Created the directory {}", path);
-			} catch (IOException e) {
-				logger.error("[DatapackLoader] Error creating the directory {}", path, e);
-			}
+			logger.error("[DatapackLoader] The data-pack folder does not exist");
 		}
 
-
-
-		if (name == null) {
-			logger.error("[DatapackLoader] The uhcworld name is null");
-			return;
-		}
-
-
-		final var worldFolder = Bukkit.getWorldContainer().toPath().resolve(name);
+		final var worldFolder = Bukkit.getWorldContainer().toPath().resolve(worldName);
 
 		Files.createDirectories(worldFolder);
-		Files.createDirectories(worldFolder.resolve("datapacks"));
+		Files.createDirectories(worldFolder.resolve("data-packs"));
 
 		for (final var datapack : datapacks) {
 			final var source = path.resolve(datapack);
-			final var target = worldFolder.resolve("datapacks").resolve(datapack);
+			final var target = worldFolder.resolve("data-packs").resolve(datapack);
 
 			if (Files.exists(source)) {
 				Files.copy(source, target);
-				logger.info("[DatapackLoader] Copied the datapack {} to {}", source, target);
+				logger.info("[Data-packLoader] Copied the data-pack {} to {}", source, target);
 			} else {
-				logger.error("[DatapackLoader] The datapack {} does not exist", source);
+				logger.error("[Data-packLoader] The data-pack {} does not exist", source);
 			}
 		}
 

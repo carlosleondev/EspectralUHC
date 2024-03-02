@@ -41,7 +41,7 @@ public class UhcPlayerSenderPart
 				);
 
 				if (sender == null) {
-					throw new ArgumentParseException(Component.translatable("command.error.player-unknown"));
+					throw new ArgumentParseException(Component.translatable("player.error.offline"));
 				}
 
 				if (!(sender instanceof Player player)) {
@@ -51,7 +51,7 @@ public class UhcPlayerSenderPart
 				final var uhcPlayer = storage.getPlayer(player.getUniqueId());
 
 				if (uhcPlayer == null) {
-					throw new ArgumentParseException(Component.translatable("command.error.player-unknown"));
+					throw new ArgumentParseException(Component.translatable("player.error.unknown", player.name()));
 				}
 
 				context.setValue(this, uhcPlayer);

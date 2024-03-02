@@ -1,6 +1,5 @@
 package io.github.carlosdiamon.espectraluhc.util;
 
-import io.github.carlosdiamon.espectraluhc.component.CustomNameClass;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
@@ -68,14 +67,12 @@ public final class ComponentUtil {
 		} else if (obj instanceof String str) {
 			return Component.text(str);
 		} else if (obj instanceof Boolean bool) {
-			return bool ? Component.text("true", NamedTextColor.GREEN)
-			            : Component.text("false", NamedTextColor.RED);
+			return bool ? Component.text("Activado", NamedTextColor.GREEN)
+			            : Component.text("Desactivado", NamedTextColor.RED);
 		} else if (obj instanceof Iterable<?> iter) {
 			final var list = new ArrayList<Component>();
 			iter.forEach(o -> list.add(parserObject(o)));
 			return ComponentUtil.join(", ", list);
-		} else if (obj instanceof CustomNameClass cc) {
-			return Component.text(cc.name());
 		}
 
 		return Component.text(obj.toString());

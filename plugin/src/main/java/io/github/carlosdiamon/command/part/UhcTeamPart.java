@@ -1,19 +1,14 @@
 package io.github.carlosdiamon.command.part;
 
-import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
 import me.fixeddev.commandflow.CommandContext;
 import me.fixeddev.commandflow.annotated.part.PartFactory;
-import me.fixeddev.commandflow.bukkit.BukkitCommandManager;
 import me.fixeddev.commandflow.exception.ArgumentParseException;
 import me.fixeddev.commandflow.part.ArgumentPart;
 import me.fixeddev.commandflow.part.CommandPart;
 import me.fixeddev.commandflow.stack.ArgumentStack;
 import net.kyori.adventure.text.Component;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import team.unnamed.inject.Inject;
 
 import java.lang.annotation.Annotation;
@@ -24,15 +19,10 @@ public class UhcTeamPart
 	implements PartFactory {
 
 	private final UhcTeamStorage teamStorage;
-	private final UhcPlayerStorage playerStorage;
 
 	@Inject
-	public UhcTeamPart(
-		UhcTeamStorage teamStorage,
-		UhcPlayerStorage playerStorage
-	) {
+	public UhcTeamPart(UhcTeamStorage teamStorage) {
 		this.teamStorage = teamStorage;
-		this.playerStorage = playerStorage;
 	}
 
 	@Override
@@ -54,7 +44,7 @@ public class UhcTeamPart
 				final var team = teamStorage.getTeam(teamName);
 
 				if (team == null) {
-					throw new ArgumentParseException(Component.translatable("command.error.team-unknown"));
+					throw new ArgumentParseException(Component.translatable("team.error.unknown", Component.text(teamName)));
 				}
 
 				return Collections.singletonList(team);
@@ -65,10 +55,12 @@ public class UhcTeamPart
 				final CommandContext commandContext,
 				final ArgumentStack stack
 			) {
-				return teamStorage.allTeams()
-					       .stream()
-					       .map(UhcTeam::name)
-					       .toList();
+				final var name = (stack.hasNext()) ? stack.next() : null;
+				final var teams = teamStorage.teams().stream().map(UhcTeam::name).toList();
+				if (name == null || name.isEmpty()) {
+					return teams;
+				}
+				return teams.stream().filter(team -> team.startsWith(name)).toList();
 			}
 
 			@Override

@@ -10,23 +10,27 @@ import team.unnamed.inject.Inject;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Executor;
 
 public class TeamInviteManagerImpl implements TeamInviteManager {
 
 	private final Map<UUID, TeamInviteService> inviteServices;
-	private final Logger logger;
+	@Inject private Executor executor;
+	@Inject private Logger logger;
 
-	@Inject
-	public TeamInviteManagerImpl(final Logger logger) {
+
+	public TeamInviteManagerImpl() {
 		this.inviteServices = new HashMap<>();
-		this.logger = logger;
 	}
 
 	@Override
-	public void register(
-		@NotNull final UUID idTeam,
-		@NotNull final TeamInviteService service
-	) {
+	public @Nullable TeamInviteService get(@NotNull final UUID idTeam) {
+		return inviteServices.get(idTeam);
+	}
+
+	@Override
+	public void register(final @NotNull UUID idTeam) {
+		final var service = new TeamInviteServiceImpl(idTeam, executor);
 		if (inviteServices.containsKey(idTeam)) {
 			logger.warn("[TeamInviteManager] TeamInviteService already registered {teamId = {}}", idTeam);
 			return;
@@ -34,11 +38,6 @@ public class TeamInviteManagerImpl implements TeamInviteManager {
 
 		inviteServices.put(idTeam, service);
 		logger.info("[TeamInviteManager] TeamInviteService registered {teamId = {}}", idTeam);
-	}
-
-	@Override
-	public @Nullable TeamInviteService get(@NotNull final UUID idTeam) {
-		return inviteServices.get(idTeam);
 	}
 
 	@Override

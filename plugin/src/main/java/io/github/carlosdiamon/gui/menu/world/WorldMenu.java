@@ -1,8 +1,13 @@
 package io.github.carlosdiamon.gui.menu.world;
 
 import dev.triumphteam.gui.guis.BaseGui;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.teleport.LocationService;
+import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
 import io.github.carlosdiamon.gui.AbstractMenu;
-import io.github.carlosdiamon.uhc.setting.GameSetting;
+import io.github.carlosdiamon.teleport.service.EdgesLocationService;
+import io.github.carlosdiamon.teleport.service.ScatterLocationService;
+import io.github.carlosdiamon.uhc.data.GameConfigurationData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
@@ -12,13 +17,22 @@ import org.jetbrains.annotations.Nullable;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
 
+import java.util.List;
+
 @Singleton
 public class WorldMenu extends AbstractMenu {
 
 	private static final Component NOT_IMPLEMENTED = Component.text("No Implement", NamedTextColor.RED);
-	@Inject private GameSetting setting;
-	public WorldMenu() {
+	@Inject private GameConfigurationData data;
+	@Inject private ConfigHandler<UhcConfig> configHandler;
+	private final List<LocationService> locationService;
+	@Inject
+	public WorldMenu(
+		EdgesLocationService edgesLocationService,
+		ScatterLocationService scatterLocationService
+	) {
 		super("world", "uhc.host");
+		locationService = List.of(edgesLocationService, scatterLocationService);
 	}
 
 	@Override
@@ -29,11 +43,12 @@ public class WorldMenu extends AbstractMenu {
 	@Override
 	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
 		final var gui = createGui(player);
-		defaultFiller(gui, Material.GREEN_STAINED_GLASS_PANE);
+		filler(gui, Material.GREEN_STAINED_GLASS_PANE);
+		final var config = configHandler.get().world();
 		gui.setItem(6, 5, createBackItem(player, previousMenu));
-		gui.setItem(20, createOptionItem("size", setting.borderSize()));
+		gui.setItem(20, createOptionItem("size", config.borderSizes(), data.borderSize(), data::borderSize));
 		gui.setItem(22, createItem("close", action -> action.getWhoClicked().sendMessage(NOT_IMPLEMENTED)));
-		gui.setItem(24, createOptionItem("random-location", setting.randomLocation()));
+		gui.setItem(24, createOptionItem("random-location", locationService, data.randomLocation(), data::randomLocation));
 		gui.open(player);
 	}
 }
