@@ -95,11 +95,6 @@ public class WorldManagerImpl implements WorldManager {
 		@NotNull final Player sender,
 		final long seed
 	) {
-		if (uhc.stage() != Stage.LOBBY) {
-			messageHandler.send(sender, "game.error.game-active", DecorationType.ERROR);
-			return;
-		}
-
 		properties.setProperty("level-seed", seed);
 		messageHandler.send(sender, "world.seed", DecorationType.SUCCESS, ComponentArgument.resolveObject(seed));
 		properties.save();

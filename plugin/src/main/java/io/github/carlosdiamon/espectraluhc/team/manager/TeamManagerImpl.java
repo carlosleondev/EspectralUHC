@@ -145,6 +145,7 @@ public class TeamManagerImpl
 			team.captain(uhcPlayer);
 			team.addPlayer(uhcPlayer);
 			teamInviteManager.register(team.uniqueId());
+			uhc.incrementAliveTeams();
 		}
 		return team;
 	}

@@ -151,6 +151,7 @@ public class UhcManagerImpl
 							memberPlayer.getPassengers().clear();
 							memberPlayer.setGlowing(false);
 							memberPlayer.setFlying(false);
+							memberPlayer.setAllowFlight(false);
 							memberPlayer.setWalkSpeed(0F);
 						}
 					});

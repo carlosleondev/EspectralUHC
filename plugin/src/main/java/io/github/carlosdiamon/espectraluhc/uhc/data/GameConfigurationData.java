@@ -37,8 +37,8 @@ public class GameConfigurationData {
 		this.randomLocation = scatterService;
 		this.bedNerfEnabled = false;
 		this.nerfStrength = false;
-		this.netherEnabled = false;
-		this.endEnabled = false;
+		this.netherEnabled = true;
+		this.endEnabled = true;
 		this.tridentDrop = false;
 		this.effect = new PotionEffect(PotionEffectType.DAMAGE_RESISTANCE, PotionEffect.INFINITE_DURATION, 1);
 	}

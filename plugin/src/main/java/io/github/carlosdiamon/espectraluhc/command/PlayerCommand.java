@@ -23,7 +23,7 @@ public class PlayerCommand
 		userMenu.create(player);
 	}
 
-	@Command(names = { "chat", "tc" }, permission = "Change the chat channel")
+	@Command(names = { "chat", "tc" }, desc = "Change the chat channel")
 	public void playerChat(
 		@Sender final UhcPlayer uhcPlayer,
 		@Sender final Player player,

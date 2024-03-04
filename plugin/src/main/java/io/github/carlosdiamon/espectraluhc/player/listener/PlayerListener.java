@@ -39,7 +39,6 @@ public class PlayerListener implements Listener {
 	@EventHandler
 	public void playerDeath(final UhcPlayerDeathEvent event) {
 		if (uhc.stage() == Stage.LOBBY) {
-			System.out.println("HACERLO EN LOBBY?");
 			return;
 		}
 
@@ -47,7 +46,6 @@ public class PlayerListener implements Listener {
 		final var uhcPlayer = event.uhcPlayer();
 
 		if (!uhcPlayer.isLife()) {
-			System.out.println("No BRO, no cumples con la condicion de estar vivo !!!!!!");
 			return;
 		}
 

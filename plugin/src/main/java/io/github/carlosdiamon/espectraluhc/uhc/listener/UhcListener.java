@@ -72,6 +72,7 @@ public class UhcListener
 				                              player.setHealth(20);
 				                              player.setFoodLevel(20);
 				                              player.setHealthScale(20);
+																			player.setExp(0);
 				                              player.playSound(sound);
 				                              player.setWalkSpeed(0.2F);
 																			ironPlayers.add(player.getUniqueId());
@@ -147,7 +148,7 @@ public class UhcListener
 
 	@EventHandler
 	public void playerCombatLog(final EntityDamageByEntityEvent event) {
-		if (!(event.getEntity() instanceof Player)) {
+		if (!(event.getEntity() instanceof Player player && event.getDamager() instanceof Player damager)) {
 			return;
 		}
 
@@ -156,8 +157,8 @@ public class UhcListener
 			return;
 		}
 
-		final var uhcDamager = playerStorage.getPlayer(event.getDamager().getUniqueId());
-		final var uhcPlayer = playerStorage.getPlayer(event.getEntity().getUniqueId());
+		final var uhcDamager = playerStorage.getPlayer(player.getUniqueId());
+		final var uhcPlayer = playerStorage.getPlayer(damager.getUniqueId());
 
 		if (uhcDamager == null || uhcPlayer == null
 		    || (Objects.equals(uhcDamager.teamId(), uhcPlayer.teamId())
