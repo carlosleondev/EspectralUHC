@@ -33,12 +33,12 @@ public class PlayerCommand
 	}
 
 	@Command(names = "fly", permission = "espectral.player.fly", desc = "Enable or disable the fly mode")
-	public void playerFly(final Player player) {
+	public void playerFly(final @Sender Player player) {
 		playerService.playerFly(player, !player.isFlying());
 	}
 
 	@Command(names = "glow", permission = "espectral.player.glow", desc = "Enable or disable the glow mode")
-	public void playerGlow(final Player player) {
+	public void playerGlow(final @Sender Player player) {
 		playerService.playerGlow(player, !player.isGlowing());
 	}
 
