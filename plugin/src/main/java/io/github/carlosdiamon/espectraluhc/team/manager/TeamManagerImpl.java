@@ -1,22 +1,21 @@
 package io.github.carlosdiamon.espectraluhc.team.manager;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ColorHex;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.invite.TeamInviteManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.permission.PermissionHelper;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.TeamHelper;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeam;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeamStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.config.TeamConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.inventory.TeamInventoryHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.manager.TeamManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.RandomUtil;
+import io.github.carlosdiamon.espectraluhc.component.ColorHex;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteManager;
+import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.team.TeamHelper;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
+import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
+import io.github.carlosdiamon.espectraluhc.team.inventory.TeamInventoryHandler;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.util.RandomUtil;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamImpl;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -107,6 +106,7 @@ public class TeamManagerImpl
 			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
+
 		final var icon = RandomUtil.randomCollection(configHandler.get().module().icons());
 		final var team = createRiggedTeam(name, colorHex, icon, true);
 		if (team != null) {

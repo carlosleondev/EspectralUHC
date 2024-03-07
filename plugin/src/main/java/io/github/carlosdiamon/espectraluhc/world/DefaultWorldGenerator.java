@@ -1,6 +1,5 @@
 package io.github.carlosdiamon.espectraluhc.world;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.world.WorldGenerator;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;

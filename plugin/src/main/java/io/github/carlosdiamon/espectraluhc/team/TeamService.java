@@ -1,17 +1,16 @@
 package io.github.carlosdiamon.espectraluhc.team;
 
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeamStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.config.TeamConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.manager.TeamManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.permission.PermissionHelper;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
+import io.github.carlosdiamon.espectraluhc.team.manager.TeamManager;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -33,19 +32,25 @@ public class TeamService {
 	@Inject private PluginExecutor pluginExecutor;
 	@Inject private Uhc uhc;
 
-	public void generateTeamRandom(@NotNull final Player player) {
-		if (!PermissionHelper.hasPermission(player, "uhc.host")) {
-			messageHandler.send(player, "command.error.no-permission", DecorationType.ERROR);
+	public void deleteAllTeams(@NotNull final Player player) {
+		if (uhc.stage() != Stage.UHC) {
+			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
 
+		teamStorage.removeAll();
+		messageHandler.send(player, "team.delete-all", DecorationType.SUCCESS);
+	}
+
+	public void generateTeamRandom(@NotNull final Player player) {
 		if (uhc.stage() != Stage.LOBBY) {
 			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
 
+		teamStorage.removeAll();
+
 		pluginExecutor.run(() -> {
-			teamStorage.removeAll();
 			final var players = new ArrayList<>(playerStorage.players());
 			Collections.shuffle(players);
 
@@ -69,18 +74,14 @@ public class TeamService {
 	}
 
 	public void generateTeamRedVsBlue(@NotNull final Player player) {
-		if (!PermissionHelper.hasPermission(player, "uhc.host")) {
-			messageHandler.send(player, "command.error.no-permission", DecorationType.ERROR);
-			return;
-		}
-
 		if (uhc.stage() != Stage.LOBBY) {
 			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
 
+		teamStorage.removeAll();
+
 		pluginExecutor.run(() -> {
-			teamStorage.removeAll();
 			final var players = new ArrayList<>(playerStorage.players());
 			Collections.shuffle(players);
 			final var maxSize = players.size() / 2;

@@ -1,8 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.loader;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loader.Loader;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.listener.UhcListener;
 import io.github.carlosdiamon.espectraluhc.listener.ListenerManager;
 import io.github.carlosdiamon.espectraluhc.lobby.listener.LobbyListener;

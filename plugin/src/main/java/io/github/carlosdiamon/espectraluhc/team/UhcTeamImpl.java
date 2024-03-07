@@ -1,16 +1,15 @@
 package io.github.carlosdiamon.espectraluhc.team;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ColorHex;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeam;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.component.ColorHex;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.inventory.Inventory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
 
 public class UhcTeamImpl
@@ -21,7 +20,7 @@ public class UhcTeamImpl
 	private ColorHex colorHex;
 	private String icon;
 	private UhcPlayer captain;
-	private Set<UhcPlayer> members;
+	private List<UhcPlayer> members;
 	private Inventory inventory;
 	private int kills;
 	private boolean life;
@@ -37,7 +36,7 @@ public class UhcTeamImpl
 		this.colorHex = colorHex;
 		this.icon = icon;
 		this.captain = captain;
-		this.members = new HashSet<>();
+		this.members = new ArrayList<>();
 		this.kills = 0;
 		this.inventory = null;
 		this.life = true;
@@ -56,7 +55,7 @@ public class UhcTeamImpl
 		this.uniqueId = uuid;
 		this.name = name;
 		this.captain = null;
-		this.members = new HashSet<>();
+		this.members = new ArrayList<>();
 		this.colorHex = colorHex;
 		this.icon = icon;
 		this.kills = kills;
@@ -74,7 +73,7 @@ public class UhcTeamImpl
 		this.colorHex = colorHex;
 		this.icon = icon;
 		this.captain = null;
-		this.members = new HashSet<>();
+		this.members = new ArrayList<>();
 		this.kills = 0;
 		this.inventory = null;
 		this.life = true;
@@ -82,6 +81,10 @@ public class UhcTeamImpl
 
 	@Override
 	public boolean addPlayer(@NotNull final UhcPlayer player) {
+		if (members.contains(player)) {
+			return false;
+		}
+
 		player.teamId(this.uniqueId);
 		return members.add(player);
 	}
@@ -169,12 +172,12 @@ public class UhcTeamImpl
 	}
 
 	@Override
-	public @NotNull Set<UhcPlayer> members() {
+	public @NotNull List<UhcPlayer> members() {
 		return this.members;
 	}
 
 	@Override
-	public void members(final @NotNull Set<UhcPlayer> members) {
+	public void members(final @NotNull List<UhcPlayer> members) {
 		this.members = members;
 	}
 

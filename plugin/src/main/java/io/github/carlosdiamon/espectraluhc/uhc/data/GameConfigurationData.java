@@ -1,8 +1,8 @@
 package io.github.carlosdiamon.espectraluhc.uhc.data;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.teleport.LocationService;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.config.UhcConfig;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.teleport.LocationService;
+import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
 import io.github.carlosdiamon.espectraluhc.teleport.service.ScatterLocationService;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -16,6 +16,7 @@ public class GameConfigurationData {
 
 	private int borderSize;
 	private LocationService randomLocation;
+	private boolean drawChapter;
 	private boolean netherEnabled;
 	private boolean bedNerfEnabled;
 	private boolean nerfStrength;
@@ -32,6 +33,7 @@ public class GameConfigurationData {
 		ScatterLocationService scatterService
 	) {
 		final var conf = configHandler.get();
+		this.drawChapter = conf.uhc().drawChapter();
 		this.borderSize = conf.world().defaultBorderSize();
 		this.spectatorEnabled = conf.uhc().spectateOnDeath();
 		this.randomLocation = scatterService;
@@ -39,7 +41,7 @@ public class GameConfigurationData {
 		this.nerfStrength = false;
 		this.netherEnabled = true;
 		this.endEnabled = true;
-		this.tridentDrop = false;
+		this.tridentDrop = true;
 		this.effect = new PotionEffect(PotionEffectType.DAMAGE_RESISTANCE, PotionEffect.INFINITE_DURATION, 1);
 	}
 
@@ -89,6 +91,14 @@ public class GameConfigurationData {
 
 	public void randomLocation(@NotNull final LocationService randomLocation) {
 		this.randomLocation = randomLocation;
+	}
+
+	public boolean drawChapter() {
+		return drawChapter;
+	}
+
+	public void drawChapter(final boolean drawChapter) {
+		this.drawChapter = drawChapter;
 	}
 
 	public boolean netherEnabled() {

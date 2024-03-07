@@ -1,6 +1,6 @@
 package io.github.carlosdiamon.espectraluhc;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loader.Loader;
+import io.github.carlosdiamon.espectraluhc.loader.Loader;
 import io.github.carlosdiamon.espectraluhc.expansion.EspectralPlaceHolderApi;
 import io.github.carlosdiamon.espectraluhc.inject.MainModule;
 import net.kyori.adventure.text.Component;

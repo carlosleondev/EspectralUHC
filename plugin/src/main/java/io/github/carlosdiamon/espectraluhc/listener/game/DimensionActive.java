@@ -1,8 +1,8 @@
 package io.github.carlosdiamon.espectraluhc.listener.game;
 
 import io.github.carlosdiamon.espectraluhc.cooldown.CooldownMap;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
 import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;

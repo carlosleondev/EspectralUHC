@@ -1,6 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.command;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.world.WorldManager;
+import io.github.carlosdiamon.espectraluhc.world.WorldManager;
 import me.fixeddev.commandflow.annotated.CommandClass;
 import me.fixeddev.commandflow.annotated.annotation.Command;
 import me.fixeddev.commandflow.bukkit.annotation.Sender;

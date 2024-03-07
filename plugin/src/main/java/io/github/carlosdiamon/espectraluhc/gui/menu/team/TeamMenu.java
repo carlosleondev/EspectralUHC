@@ -1,8 +1,8 @@
 package io.github.carlosdiamon.espectraluhc.gui.menu.team;
 
 import dev.triumphteam.gui.guis.BaseGui;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.config.TeamConfig;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
 import io.github.carlosdiamon.espectraluhc.team.TeamService;

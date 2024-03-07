@@ -1,8 +1,8 @@
 package io.github.carlosdiamon.espectraluhc.inject.submodules;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.chapter.config.ChapterConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterConfig;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.UhcImpl;
 import team.unnamed.inject.AbstractModule;
 import team.unnamed.inject.Provides;

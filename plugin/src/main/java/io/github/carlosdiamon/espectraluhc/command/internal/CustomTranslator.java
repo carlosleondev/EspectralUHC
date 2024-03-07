@@ -1,7 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.command.internal;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.formatter.Formatter;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.formatter.Formatter;
 import me.fixeddev.commandflow.Namespace;
 import me.fixeddev.commandflow.translator.TranslationProvider;
 import me.fixeddev.commandflow.translator.Translator;

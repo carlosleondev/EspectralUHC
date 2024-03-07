@@ -1,10 +1,10 @@
 package io.github.carlosdiamon.espectraluhc.concurrent.thread;
 
 import io.github.carlosdiamon.espectraluhc.chapter.ChapterManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeamStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.event.GameDrawEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.event.GameEndEvent;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.uhc.event.GameDrawEvent;
+import io.github.carlosdiamon.espectraluhc.uhc.event.GameEndEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.scheduler.BukkitRunnable;
 import team.unnamed.inject.Inject;

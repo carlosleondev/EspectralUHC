@@ -1,7 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.command.part;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeam;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeamStorage;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
 import me.fixeddev.commandflow.CommandContext;
 import me.fixeddev.commandflow.annotated.part.PartFactory;
 import me.fixeddev.commandflow.exception.ArgumentParseException;

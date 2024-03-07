@@ -1,16 +1,15 @@
 package io.github.carlosdiamon.espectraluhc.loader;
 
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.backup.BackupGame;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loader.Loader;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.world.WorldGenerator;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.lobby.Lobby;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.config.UhcConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.PropertiesHandler;
+import io.github.carlosdiamon.espectraluhc.backup.BackupGame;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.world.WorldGenerator;
+import io.github.carlosdiamon.espectraluhc.lobby.Lobby;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
+import io.github.carlosdiamon.espectraluhc.util.PropertiesHandler;
 import io.github.carlosdiamon.espectraluhc.world.UhcWorld;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;

@@ -3,19 +3,17 @@ package io.github.carlosdiamon.espectraluhc.rezero;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.rezero.DeathPlayerData;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.rezero.ReviveService;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeam;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeamStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.monitor.TeamMonitor;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.TeleportUtil;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.manager.TeamManager;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
+import io.github.carlosdiamon.espectraluhc.team.monitor.TeamMonitor;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
+import io.github.carlosdiamon.espectraluhc.team.manager.TeamManager;
 import io.github.carlosdiamon.espectraluhc.teleport.service.ScatterLocationService;
 import io.github.carlosdiamon.espectraluhc.world.UhcWorld;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -113,7 +111,7 @@ public class ReviveServiceImpl
 				}
 
 			}
-
+			target.channel("global");
 			messageHandler.send(player, "scatter.revive.success", DecorationType.SUCCESS, resolver);
 			messageHandler.send(Bukkit.getOnlinePlayers(), "scatter.revive.broadcast", DecorationType.INFO, resolver);
 		});
@@ -197,6 +195,7 @@ public class ReviveServiceImpl
 			TeleportUtil.teleportPlayer(reference, members.get(0).getLocation());
 		}
 
+		target.channel("global");
 		messageHandler.send(player, "scatter.revive.success", DecorationType.SUCCESS, resolver);
 		messageHandler.send(Bukkit.getOnlinePlayers(), "scatter.revive.broadcast", DecorationType.INFO, resolver);
 	}

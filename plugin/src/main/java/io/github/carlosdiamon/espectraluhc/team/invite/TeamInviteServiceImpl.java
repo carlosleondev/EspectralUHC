@@ -2,8 +2,6 @@ package io.github.carlosdiamon.espectraluhc.team.invite;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.invite.TeamInviteService;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.invite.TeamInviteData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

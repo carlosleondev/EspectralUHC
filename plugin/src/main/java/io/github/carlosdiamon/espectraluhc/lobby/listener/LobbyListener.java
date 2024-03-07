@@ -1,9 +1,9 @@
 package io.github.carlosdiamon.espectraluhc.lobby.listener;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.event.UhcPlayerInteractEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.TeleportUtil;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.lobby.Lobby;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.permission.PermissionHelper;
+import io.github.carlosdiamon.espectraluhc.player.event.UhcPlayerInteractEvent;
+import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
+import io.github.carlosdiamon.espectraluhc.lobby.Lobby;
+import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;

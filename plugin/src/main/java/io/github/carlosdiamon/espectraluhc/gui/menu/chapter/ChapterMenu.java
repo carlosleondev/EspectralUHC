@@ -2,12 +2,13 @@ package io.github.carlosdiamon.espectraluhc.gui.menu.chapter;
 
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.BaseGui;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.chapter.config.ChapterConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.ChainIterator;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.PluginUtil;
+import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterConfig;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
+import io.github.carlosdiamon.espectraluhc.util.ChainIterator;
+import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
 import io.github.carlosdiamon.espectraluhc.uhc.GameService;
 import net.kyori.adventure.text.Component;
@@ -27,6 +28,7 @@ public class ChapterMenu extends AbstractMenu {
 	@Inject private ChapterModifyMenu modifyMenu;
 	@Inject private ConfigHandler<ChapterConfig> configHandler;
 	@Inject private Uhc uhc;
+	@Inject private GameConfigurationData data;
 	@Inject private GameService service;
 	public ChapterMenu() {
 		super("chapter", "uhc.host");
@@ -50,7 +52,7 @@ public class ChapterMenu extends AbstractMenu {
 		final var chain = new ChainIterator<>(config.seconds(), uhc.durationChapter());
 
 		gui.setItem(6, 5, createBackItem(player, previousMenu));
-		gui.setItem(20, createItem("time", ComponentArgument.resolveObject(PluginUtil.formatTime(uhc.durationChapter())), action -> {
+		gui.setItem(19, createItem("time", ComponentArgument.resolveObject(PluginUtil.formatTime(uhc.durationChapter())), action -> {
 			final var item = action.getCurrentItem();
 
 			if (item == null || action.isShiftClick()) { // lazy
@@ -65,12 +67,12 @@ public class ChapterMenu extends AbstractMenu {
 				meta.displayName(displayName("time", resolverIntern));
 				meta.lore(lore("time", resolverIntern));
 			});
-			gui.updateItem(20, item);
+			gui.updateItem(19, item);
 		}));
 
-		createOptionItem(gui, 22, "pvp", chapters, uhc.pvpChapter(), pvp -> service.chapterPvp(player, pvp));
-		gui.setItem(24, createItem("chapter-menu", action -> modifyMenu.create((Player) action.getWhoClicked(), gui)));
-
+		createOptionItem(gui, 21, "pvp", chapters, uhc.pvpChapter(), pvp -> service.chapterPvp(player, pvp));
+		gui.setItem(23, createItem("chapter-menu", action -> modifyMenu.create((Player) action.getWhoClicked(), gui)));
+		createBooleanItem(gui, 25, "draw", data.drawChapter(), draw -> data.drawChapter(draw));
 		gui.open(player);
 	}
 

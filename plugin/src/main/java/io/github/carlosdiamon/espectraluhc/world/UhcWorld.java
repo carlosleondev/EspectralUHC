@@ -1,8 +1,8 @@
 package io.github.carlosdiamon.espectraluhc.world;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.config.UhcConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.PropertiesHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
+import io.github.carlosdiamon.espectraluhc.util.PropertiesHandler;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;

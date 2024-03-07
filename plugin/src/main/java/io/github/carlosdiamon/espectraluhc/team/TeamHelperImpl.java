@@ -1,11 +1,9 @@
 package io.github.carlosdiamon.espectraluhc.team;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeam;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.permission.PermissionHelper;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.TeamHelper;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -36,18 +34,26 @@ public class TeamHelperImpl
 
 	@Override
 	public boolean checkMember(final @NotNull UhcPlayer player, final @NotNull UhcTeam team) {
+		return checkMember(player, team, true);
+	}
+
+	@Override
+	public boolean checkMember(
+		final @NotNull UhcPlayer player,
+		final @NotNull UhcTeam team,
+		final boolean bypass
+	) {
 		final var reference = player.player();
 
 		if (reference == null) {
 			return false;
 		}
 
-		if (PermissionHelper.hasPermission(reference, BYPASS_PERMISSION)) {
+		if (PermissionHelper.hasPermission(reference, BYPASS_PERMISSION) && bypass) {
 			return true;
 		}
 
-		return team.contains(player);
-	}
+		return team.contains(player);	}
 
 	@Override
 	public void notifyTeam(

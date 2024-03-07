@@ -1,7 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.loot.listener;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loot.LootManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.RandomUtil;
+import io.github.carlosdiamon.espectraluhc.loot.LootManager;
+import io.github.carlosdiamon.espectraluhc.util.RandomUtil;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;

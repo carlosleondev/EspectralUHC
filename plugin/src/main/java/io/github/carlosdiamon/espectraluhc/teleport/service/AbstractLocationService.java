@@ -1,7 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.teleport.service;
 
 import ca.spottedleaf.concurrentutil.executor.standard.PrioritisedExecutor;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.teleport.LocationService;
+import io.github.carlosdiamon.espectraluhc.teleport.LocationService;
 import io.papermc.paper.chunk.system.ChunkSystem;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -22,10 +22,10 @@ public abstract class AbstractLocationService implements LocationService {
 
 	private final Set<Material> BANNED_BLOCKS = Set.of(
 		Material.CACTUS,
-		Material.LAVA,
-		Material.WATER,
 		Material.POWDER_SNOW,
-		Material.MAGMA_BLOCK
+		Material.MAGMA_BLOCK,
+		Material.JUNGLE_LEAVES,
+		Material.DARK_OAK_LEAVES
 	);
 
 	@Inject protected Logger logger;
@@ -59,7 +59,7 @@ public abstract class AbstractLocationService implements LocationService {
 		final var loadedChunk = serverLevel.chunkSource.getChunkAtIfLoadedImmediately(xChunk, zChunk);
 
 		if (loadedChunk != null) {
-			final var y = findSafeY(world, loadedChunk, xChunk, zChunk);
+			final var y = findSafeY(world, loadedChunk, x, z);
 			if (y == -1) {
 				return CompletableFuture.completedFuture(null);
 			}
@@ -67,52 +67,40 @@ public abstract class AbstractLocationService implements LocationService {
 		}
 
 		final var future = new CompletableFuture<Location>();
-		ChunkSystem.scheduleChunkLoad(
-			serverLevel,
-			xChunk,
-			zChunk,
-			true,
-			ChunkStatus.FULL,
-			true,
-			PrioritisedExecutor.Priority.HIGH,
-			chunkAccess -> {
-				final var y = findSafeY(world, chunkAccess, xChunk, zChunk);
-
-				if (y == -1) {
-					future.complete(null);
-					return;
-				}
-				future.complete(new Location(world, x, y, z));
-			});
+		ChunkSystem.scheduleChunkLoad(serverLevel, xChunk, zChunk, ChunkStatus.FULL, true, PrioritisedExecutor.Priority.NORMAL, chunk -> {
+			final var y = findSafeY(world, chunk, x, z);
+			if (y == -1) {
+				future.complete(null);
+				return;
+			}
+			future.complete(new Location(world, x, y, z));
+		});
 		return future;
 	}
 
-	protected double findSafeY(
+	private int findSafeY(
 		@NotNull final World world,
 		@NotNull final ChunkAccess chunk,
 		final int x,
 		final int z
 	) {
-		final var xInChunk = x & 15;
-		final var zInChunk = z & 15;
+		final var xChunk = x & 15;
+		final var zChunk = z & 15;
 
-		final var min = world.getMinHeight() - 2;
+		final var y = world.getHighestBlockYAt(x, z);
 
-		for (int y = world.getMaxHeight() - 1; y >= min; y--) {
-			final var material = chunk.getBlockState(xInChunk, y, zInChunk).getBukkitMaterial();
-			if (BANNED_BLOCKS.contains(material) || material.isAir()) {
-				continue;
-			}
-			final var blockAbove = chunk.getBlockState(xInChunk, y + 1, zInChunk);
-			final var blockAboveSquared = chunk.getBlockState(xInChunk, y + 2, zInChunk);
-			if (blockAbove.isAir() && blockAboveSquared.isAir()) {
-				logger.info("Found safe location at [x={}, y={}, z={}]", x, y, z);
+		final var blockMaterial = chunk.getBlockState(xChunk, y, zChunk).getBukkitMaterial();
+
+		if (!BANNED_BLOCKS.contains(blockMaterial)) {
+			final var blockAbove = chunk.getBlockState(xChunk, y + 1, zChunk).getBukkitMaterial();
+			final var blockAboveAbove = chunk.getBlockState(xChunk, y + 2, zChunk).getBukkitMaterial();
+			if (blockAbove.isAir() && blockAboveAbove.isAir()) {
+				logger.info("[LocationService]Found safe location. {x= {}, y={}, z= {}}", x, y + 1, z);
 				return y + 1;
-			} else {
-				return -1;
 			}
 		}
 		return -1;
 	}
+
 
 }

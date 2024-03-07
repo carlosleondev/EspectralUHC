@@ -1,6 +1,5 @@
 package io.github.carlosdiamon.espectraluhc.skin;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.skin.SkinStorage;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.Skull;

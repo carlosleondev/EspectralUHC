@@ -1,9 +1,9 @@
 package io.github.carlosdiamon.espectraluhc.gui.menu.user;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.config.PlayerConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.PluginUtil;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.player.config.PlayerConfig;
+import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
 import io.github.carlosdiamon.espectraluhc.player.PlayerService;
 import org.bukkit.Material;

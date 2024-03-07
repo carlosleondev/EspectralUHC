@@ -1,7 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.loader;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loader.Loader;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.recipe.RecipeManager;
+import io.github.carlosdiamon.espectraluhc.recipe.RecipeManager;
 import io.github.carlosdiamon.espectraluhc.recipe.custom.GoldenHead;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;

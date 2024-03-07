@@ -1,7 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.uhc.data;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.config.TeamConfig;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
 

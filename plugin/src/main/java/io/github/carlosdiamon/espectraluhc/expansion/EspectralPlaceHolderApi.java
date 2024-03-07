@@ -1,13 +1,14 @@
 package io.github.carlosdiamon.espectraluhc.expansion;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeamStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.config.TeamConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
+import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
@@ -74,22 +75,26 @@ public class EspectralPlaceHolderApi
 	) {
 		final var team = teamStorage.getTeam(uhcPlayer.teamId());
 
-		if (team == null) {
-			return "";
-		}
-
 		return switch (params) {
-			case "team_name" -> team.name();
-			case "team_icon" -> team.icon();
-			case "team_life" -> String.valueOf(team.isLife());
-			case "team_size" -> String.valueOf(team.members()
-				                                   .size());
-			case "team_kills" -> String.valueOf(team.kills());
-			case "team_color" -> String.valueOf(ChatColor.of(team.hexColor()));
-			case "team_captain" -> team.captain() != null ?
-			                       team.captain()
-				                       .username() :
-			                       "";
+			case "team_name" -> team != null ? team.name() : "";
+			case "team_icon" -> {
+				if (team == null) {
+					yield "";
+				}
+
+				if (!uhcPlayer.isLife()) {
+					yield teamConfig.get().module().deathIcon();
+				} else {
+					yield team.icon();
+				}
+			}
+			case "team_life" -> team != null ? String.valueOf(team.isLife()) : "";
+			case "team_size" -> team != null ? String.valueOf(team.members().size()) : "0";
+			case "team_kills" -> team != null ? String.valueOf(team.kills()) : "0";
+			case "team_color" -> team != null ? String.valueOf(ChatColor.of(team.hexColor())) :
+			                     String.valueOf(ChatColor.of(NamedTextColor.GRAY.asHexString()));
+			case "team_captain" -> team != null && team.captain() != null ?
+			                       team.captain().username() : "";
 			default -> "";
 		};
 	}

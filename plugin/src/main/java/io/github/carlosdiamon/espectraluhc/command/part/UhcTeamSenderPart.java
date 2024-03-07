@@ -1,8 +1,8 @@
 package io.github.carlosdiamon.espectraluhc.command.part;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeamStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.ComponentUtil;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
+import io.github.carlosdiamon.espectraluhc.util.ComponentUtil;
 import me.fixeddev.commandflow.CommandContext;
 import me.fixeddev.commandflow.annotated.part.PartFactory;
 import me.fixeddev.commandflow.bukkit.BukkitCommandManager;

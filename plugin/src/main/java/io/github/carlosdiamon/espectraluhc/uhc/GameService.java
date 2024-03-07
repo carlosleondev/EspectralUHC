@@ -2,17 +2,15 @@ package io.github.carlosdiamon.espectraluhc.uhc;
 
 import io.github.carlosdiamon.espectraluhc.chapter.ChapterManager;
 import io.github.carlosdiamon.espectraluhc.chapter.Chapters;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.chapter.config.ChapterBorder;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.chapter.config.ChapterConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeamStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.ComponentUtil;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.PluginUtil;
+import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterBorder;
+import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterConfig;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
+import io.github.carlosdiamon.espectraluhc.util.ComponentUtil;
+import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
 import me.fixeddev.commandflow.bukkit.annotation.Sender;
@@ -49,6 +47,7 @@ public class GameService {
 		data.setLevelEffect(resis);
 		messageHandler.send(player, "command.chapter.health-effect", DecorationType.SUCCESS, resolver);
 	}
+
 
 	public void chapterHealth(
 		@NotNull final Player player,

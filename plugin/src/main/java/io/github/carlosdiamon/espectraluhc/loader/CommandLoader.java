@@ -5,8 +5,7 @@ import io.github.carlosdiamon.espectraluhc.command.internal.CustomTranslationPro
 import io.github.carlosdiamon.espectraluhc.command.internal.CustomTranslator;
 import io.github.carlosdiamon.espectraluhc.command.internal.CustomUsageBuilder;
 import io.github.carlosdiamon.espectraluhc.command.internal.EspectralPartModule;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.formatter.Formatter;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loader.Loader;
+import io.github.carlosdiamon.espectraluhc.component.formatter.Formatter;
 import me.fixeddev.commandflow.annotated.AnnotatedCommandTreeBuilderImpl;
 import me.fixeddev.commandflow.annotated.CommandClass;
 import me.fixeddev.commandflow.annotated.builder.AnnotatedCommandBuilder;

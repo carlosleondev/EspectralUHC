@@ -1,6 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.teleport.service;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.RandomUtil;
+import io.github.carlosdiamon.espectraluhc.util.RandomUtil;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;

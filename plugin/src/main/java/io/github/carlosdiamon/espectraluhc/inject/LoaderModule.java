@@ -1,29 +1,19 @@
 package io.github.carlosdiamon.espectraluhc.inject;
 
-import io.github.carlosdiamon.espectraluhc.command.ChapterCommand;
-import io.github.carlosdiamon.espectraluhc.command.PlayerCommand;
-import io.github.carlosdiamon.espectraluhc.command.ReviveCommand;
-import io.github.carlosdiamon.espectraluhc.command.TeamCommand;
-import io.github.carlosdiamon.espectraluhc.command.UhcCommand;
-import io.github.carlosdiamon.espectraluhc.command.WorldCommand;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loader.Loader;
+import io.github.carlosdiamon.espectraluhc.channel.listener.AsyncChatListener;
+import io.github.carlosdiamon.espectraluhc.command.*;
+import io.github.carlosdiamon.espectraluhc.loader.*;
 import io.github.carlosdiamon.espectraluhc.listener.MobDeathListener;
 import io.github.carlosdiamon.espectraluhc.listener.game.BedNerf;
 import io.github.carlosdiamon.espectraluhc.listener.game.DimensionActive;
 import io.github.carlosdiamon.espectraluhc.listener.game.StrengthNerf;
 import io.github.carlosdiamon.espectraluhc.listener.game.TridentDrop;
-import io.github.carlosdiamon.espectraluhc.loader.CommandLoader;
-import io.github.carlosdiamon.espectraluhc.loader.GameLoader;
-import io.github.carlosdiamon.espectraluhc.loader.ListenerLoader;
-import io.github.carlosdiamon.espectraluhc.loader.LootLoader;
 import io.github.carlosdiamon.espectraluhc.loot.listener.LootListener;
 import io.github.carlosdiamon.espectraluhc.player.UhcEventDispatcher;
 import io.github.carlosdiamon.espectraluhc.player.listener.PlayerJoinListener;
 import io.github.carlosdiamon.espectraluhc.player.listener.PlayerListener;
 import io.github.carlosdiamon.espectraluhc.scoreboard.listener.ScoreBoardListener;
-import io.github.carlosdiamon.espectraluhc.listener.AsyncChatListener;
 import io.github.carlosdiamon.espectraluhc.listener.CustomItemListener;
-import io.github.carlosdiamon.espectraluhc.loader.RecipeLoader;
 import me.fixeddev.commandflow.annotated.CommandClass;
 import org.bukkit.event.Listener;
 import team.unnamed.inject.AbstractModule;
@@ -57,12 +47,15 @@ public class LoaderModule
 			.to(PlayerCommand.class)
 			.to(ReviveCommand.class)
 			.to(ChapterCommand.class)
+			.to(ChatCommand.class)
 			.to(UhcCommand.class);
 
 		// Loaders
 		multibind(Loader.class)
 			.asSet()
 			.to(GameLoader.class)
+			.to(ChannelLoader.class)
+			.to(ScoreBoardLoader.class)
 			.to(LootLoader.class)
 			.to(ListenerLoader.class)
 			.to(RecipeLoader.class)

@@ -1,7 +1,5 @@
 package io.github.carlosdiamon.espectraluhc.team.invite;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.invite.TeamInviteManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.invite.TeamInviteService;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;

@@ -2,11 +2,11 @@ package io.github.carlosdiamon.espectraluhc.backup.adapter;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.backup.BackupAdapter;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.persistance.json.JsonCodecReader;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.persistance.json.JsonCodecWriter;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.backup.BackupAdapter;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecReader;
+import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecWriter;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.UhcImpl;
 import org.jetbrains.annotations.NotNull;
 import team.unnamed.inject.Inject;

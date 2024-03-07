@@ -1,13 +1,13 @@
 package io.github.carlosdiamon.espectraluhc.command;
 
 import io.github.carlosdiamon.espectraluhc.command.subcommand.ReloadCommand;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.UhcManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.TeleportUtil;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.lobby.Lobby;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.uhc.UhcManager;
+import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
+import io.github.carlosdiamon.espectraluhc.lobby.Lobby;
 import io.github.carlosdiamon.espectraluhc.uhc.GameService;
 import io.github.carlosdiamon.espectraluhc.gui.menu.GameMenu;
 import io.github.carlosdiamon.espectraluhc.world.UhcWorld;

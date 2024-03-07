@@ -3,22 +3,19 @@ package io.github.carlosdiamon.espectraluhc.uhc;
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
 import io.github.carlosdiamon.espectraluhc.concurrent.thread.CountDown;
 import io.github.carlosdiamon.espectraluhc.concurrent.thread.GameThread;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.lobby.Lobby;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.permission.PermissionHelper;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeamStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.teleport.ScatterManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.UhcManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.config.UhcConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.event.GameDrawEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.event.GameStartedEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.TeleportUtil;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.lobby.Lobby;
+import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
+import io.github.carlosdiamon.espectraluhc.teleport.ScatterManager;
+import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
+import io.github.carlosdiamon.espectraluhc.uhc.event.GameDrawEvent;
+import io.github.carlosdiamon.espectraluhc.uhc.event.GameStartedEvent;
+import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
 import io.github.carlosdiamon.espectraluhc.listener.ListenerManager;
 import io.github.carlosdiamon.espectraluhc.lobby.listener.LobbyListener;
 import io.github.carlosdiamon.espectraluhc.uhc.listener.UhcListener;
@@ -28,6 +25,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.GameRule;
 import org.bukkit.World;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import team.unnamed.inject.Inject;
@@ -101,6 +100,13 @@ public class UhcManagerImpl
 							})
 		);
 
+		pluginExecutor.run(() -> world.getEntities()
+			                              .stream()
+			                              .filter(entity -> entity.getType()
+			                                                == EntityType.DROPPED_ITEM)
+			                              .forEach(Entity::remove)
+		);
+
 		messageHandler.send(player, "game.world-ready", DecorationType.INFO);
 		listenerManager.unload(lobbyListener);
 		listenerManager.load(uhcListener);
@@ -147,12 +153,13 @@ public class UhcManagerImpl
 						if (memberPlayer != null) {
 							memberPlayer.setGameMode(GameMode.SURVIVAL);
 							memberPlayer.getInventory().clear();
+							memberPlayer.getActivePotionEffects().clear();
+							memberPlayer.setWalkSpeed(0F);
 							memberPlayer.setInvulnerable(true);
-							memberPlayer.getPassengers().clear();
+							memberPlayer.setAllowFlight(false);
 							memberPlayer.setGlowing(false);
 							memberPlayer.setFlying(false);
-							memberPlayer.setAllowFlight(false);
-							memberPlayer.setWalkSpeed(0F);
+							memberPlayer.getPassengers().clear();
 						}
 					});
 			}

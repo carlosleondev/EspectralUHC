@@ -2,13 +2,13 @@ package io.github.carlosdiamon.espectraluhc.backup.adapter;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.backup.BackupAdapter;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.PluginUtil;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.persistance.json.JsonCodecReader;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.persistance.json.JsonCodecWriter;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.backup.BackupAdapter;
+import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
+import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecReader;
+import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecWriter;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerImpl;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
 import net.kyori.adventure.key.InvalidKeyException;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
@@ -36,6 +36,7 @@ public class PlayerAdapter implements BackupAdapter<Collection<UhcPlayer>> {
 					                                           .writeNumber("kills", player.kills())
 					                                           .writeBoolean("life", player.isLife())
 					                                           .writeBoolean("ride", player.isLife())
+					                                           .writeString("channel", player.channel())
 					                                           .addJsonElement("sound", serializeSound(player.sound()))
 					                                           .write())
 			       .write();
@@ -64,7 +65,8 @@ public class PlayerAdapter implements BackupAdapter<Collection<UhcPlayer>> {
 					       jsonPlayerReader.readInt("kills", 0),
 					       jsonPlayerReader.readBoolean("life", true),
 					       jsonPlayerReader.readBoolean("ride", true),
-					       deserializeSound(jsonPlayerReader.readObject("sound", JsonElement::getAsJsonObject))
+					       deserializeSound(jsonPlayerReader.readObject("sound", JsonElement::getAsJsonObject)),
+					       jsonPlayerReader.readString("channel", "global")
 				       );
 							 }, HashSet::new);
 	}

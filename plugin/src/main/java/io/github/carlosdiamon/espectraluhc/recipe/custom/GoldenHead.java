@@ -1,6 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.recipe.custom;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.recipe.CustomRecipe;
+import io.github.carlosdiamon.espectraluhc.recipe.CustomRecipe;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;

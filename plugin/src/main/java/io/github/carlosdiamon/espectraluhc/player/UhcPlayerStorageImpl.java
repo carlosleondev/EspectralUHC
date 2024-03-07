@@ -1,7 +1,5 @@
 package io.github.carlosdiamon.espectraluhc.player;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;

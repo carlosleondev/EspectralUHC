@@ -1,16 +1,14 @@
 package io.github.carlosdiamon.espectraluhc.world;
 
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.config.UhcConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.PropertiesHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.world.WorldGenerator;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.world.WorldManager;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
+import io.github.carlosdiamon.espectraluhc.util.PropertiesHandler;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.WorldType;

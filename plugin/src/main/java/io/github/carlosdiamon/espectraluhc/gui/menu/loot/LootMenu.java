@@ -1,8 +1,8 @@
 package io.github.carlosdiamon.espectraluhc.gui.menu.loot;
 
 import dev.triumphteam.gui.guis.BaseGui;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loot.LootManager;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.loot.LootManager;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
 import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
 import org.bukkit.entity.Player;

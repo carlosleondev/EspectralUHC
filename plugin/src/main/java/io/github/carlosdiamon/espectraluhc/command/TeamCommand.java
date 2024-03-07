@@ -1,14 +1,16 @@
 package io.github.carlosdiamon.espectraluhc.command;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ColorHex;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeam;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.inventory.TeamInventoryHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.invite.TeamInviteHandle;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.manager.TeamManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.monitor.TeamMonitor;
+import io.github.carlosdiamon.espectraluhc.component.ColorHex;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.team.TeamService;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
+import io.github.carlosdiamon.espectraluhc.team.inventory.TeamInventoryHandler;
+import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteHandle;
+import io.github.carlosdiamon.espectraluhc.team.manager.TeamManager;
+import io.github.carlosdiamon.espectraluhc.team.monitor.TeamMonitor;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
 import me.fixeddev.commandflow.annotated.CommandClass;
 import me.fixeddev.commandflow.annotated.annotation.Command;
@@ -25,7 +27,7 @@ public class TeamCommand
 	@Inject private TeamInviteHandle inviteHandle;
 	@Inject private TeamMonitor monitor;
 	@Inject private TeamManager manager;
-
+	@Inject private TeamService teamService;
 	@Inject private MessageHandler messageHandler;
 	@Inject private TeamConfigurationData teamConfigurationData;
 
@@ -57,6 +59,20 @@ public class TeamCommand
 		final ColorHex color
 	) {
 		monitor.recolorTeam(uhcSender, player, team, color);
+	}
+
+	@Command(names = "promote", desc = "promote a player to captain.")
+	public void promoteTeam(
+		@Sender final UhcPlayer uhcSender,
+		@Sender final Player player,
+		@Sender final UhcTeam team,
+		final UhcPlayer target
+	) {
+		final var targetPlayer = target.player();
+		if (targetPlayer == null) {
+			return;
+		}
+		monitor.promotePlayer(uhcSender, player, target, targetPlayer, team);
 	}
 
 	@Command(names = "disband", desc = "disband a team.")
@@ -170,6 +186,31 @@ public class TeamCommand
 		final UhcTeam team
 	) {
 		manager.disbandTeam(reference, player, team);
+	}
+
+	@Command(names = "delete-all", permission = "espectral.host", desc = "delete all teams.")
+	public void deleteAllTeams(@Sender final Player player) {
+		teamService.deleteAllTeams(player);
+	}
+
+	@Command(names = "red-vs-blue", permission = "espectral.host", desc = "create teams red vs blue.")
+	public void redVsBlue(@Sender final Player player) {
+		teamService.generateTeamRedVsBlue(player);
+	}
+
+	@Command(names = "random", permission = "espectral.host", desc = "create random teams.")
+	public void random(@Sender final Player player) {
+		teamService.generateTeamRandom(player);
+	}
+
+	@Command(names = "size", permission = "espectral.host", desc = "change the team size.")
+	public void size(@Sender final Player player, final int size) {
+		if (size < 1) {
+			messageHandler.send(player, "team.error.size", DecorationType.ERROR);
+			return;
+		}
+		teamConfigurationData.teamSize(size);
+		messageHandler.send(player, "team.size", DecorationType.SUCCESS, ComponentArgument.resolveObject(size));
 	}
 
 	@Command(names = {"inv", "inventory", "backpack"}, desc = "open the team inventory.")

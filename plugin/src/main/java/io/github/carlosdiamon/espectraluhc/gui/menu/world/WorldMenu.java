@@ -1,9 +1,9 @@
 package io.github.carlosdiamon.espectraluhc.gui.menu.world;
 
 import dev.triumphteam.gui.guis.BaseGui;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.teleport.LocationService;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.config.UhcConfig;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.teleport.LocationService;
+import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
 import io.github.carlosdiamon.espectraluhc.teleport.service.EdgesLocationService;
 import io.github.carlosdiamon.espectraluhc.teleport.service.ScatterLocationService;

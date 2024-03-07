@@ -1,6 +1,5 @@
 package io.github.carlosdiamon.espectraluhc.player;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
 import net.kyori.adventure.sound.Sound;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -18,7 +17,7 @@ public class UhcPlayerImpl
 	private boolean life;
 	private boolean ride;
 	private Sound sound;
-	private boolean teamChat;
+	private String channel;
 
 	public UhcPlayerImpl(@NotNull final Player player) {
 		this.uniqueId = player.getUniqueId();
@@ -26,9 +25,9 @@ public class UhcPlayerImpl
 		this.username = player.getName();
 		this.life = true;
 		this.kill = 0;
-		this.teamChat = false;
 		this.ride = true;
 		this.sound = null;
+		this.channel = "global";
 	}
 
 	public UhcPlayerImpl(
@@ -38,7 +37,8 @@ public class UhcPlayerImpl
 		final int kill,
 		final boolean life,
 		final boolean ride,
-		final Sound sound
+		final Sound sound,
+		final String channel
 	) {
 		this.uniqueId = uniqueId;
 		this.teamId = teamId;
@@ -47,6 +47,7 @@ public class UhcPlayerImpl
 		this.life = life;
 		this.ride = ride;
 		this.sound = sound;
+		this.channel = channel;
 	}
 
 	@Override
@@ -85,16 +86,6 @@ public class UhcPlayerImpl
 	}
 
 	@Override
-	public boolean isTeamChat() {
-		return teamChat;
-	}
-
-	@Override
-	public void teamChat(final boolean teamChat) {
-		this.teamChat = teamChat;
-	}
-
-	@Override
 	public void life(final boolean life) {
 		this.life = life;
 	}
@@ -122,6 +113,16 @@ public class UhcPlayerImpl
 	@Override
 	public void ride(final boolean ride) {
 		this.ride = ride;
+	}
+
+	@Override
+	public void channel(final @Nullable String channel) {
+		this.channel = channel;
+	}
+
+	@Override
+	public @NotNull String channel() {
+		return channel;
 	}
 
 	@Override

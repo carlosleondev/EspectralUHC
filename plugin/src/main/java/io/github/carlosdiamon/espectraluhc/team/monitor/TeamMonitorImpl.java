@@ -1,24 +1,22 @@
 package io.github.carlosdiamon.espectraluhc.team.monitor;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ColorHex;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeam;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.TeamHelper;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.config.TeamConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.monitor.TeamMonitor;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.component.ColorHex;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.team.TeamHelper;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import team.unnamed.inject.Inject;
 
-import java.util.Objects;
 import java.util.regex.Pattern;
 
 public class TeamMonitorImpl
@@ -36,7 +34,7 @@ public class TeamMonitorImpl
 		@NotNull final UhcTeam team
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
-			messageHandler.send(uhcPlayer, "command.error.game-active", DecorationType.ERROR);
+			messageHandler.send(uhcPlayer, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
 		final var resolver = TagResolver.resolver(
@@ -62,12 +60,12 @@ public class TeamMonitorImpl
 		@NotNull final UhcPlayer target,
 		@NotNull final UhcTeam team
 	) {
-		if (team.contains(target)) {
+		if (teamHelper.checkMember(target, team)) {
 			messageHandler.send(player, "team.error.already", DecorationType.ERROR);
 			return;
 		}
 
-		if (teamHelper.checkOwner(uhcPlayer, team)) {
+		if (!teamHelper.checkOwner(uhcPlayer, team)) {
 			messageHandler.send(player, "command.error.no-permission", DecorationType.ERROR);
 			return;
 		}
@@ -114,7 +112,7 @@ public class TeamMonitorImpl
 			return;
 		}
 
-		if (!target.hasTeam() || !Objects.equals(uhcPlayer.teamId(), target.teamId())) {
+		if (!(target.hasTeam() || teamHelper.checkMember(target, team))) {
 			messageHandler.send(player, "team.error.no-same", DecorationType.ERROR,
 			                    resolver
 			);
@@ -135,11 +133,11 @@ public class TeamMonitorImpl
 		final @NotNull String name
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
-			messageHandler.send(player, "command.error.active-game", DecorationType.ERROR);
+			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
 
-		if (teamHelper.checkOwner(uhcPlayer, team)) {
+		if (!teamHelper.checkOwner(uhcPlayer, team)) {
 			messageHandler.send(player, "command.error.no-permission", DecorationType.ERROR);
 			return;
 		}
@@ -169,11 +167,11 @@ public class TeamMonitorImpl
 		final @NotNull ColorHex color
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
-			messageHandler.send(player, "command.error.active-game", DecorationType.ERROR);
+			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
 
-		if (teamHelper.checkOwner(uhcPlayer, team)) {
+		if (!teamHelper.checkOwner(uhcPlayer, team)) {
 			messageHandler.send(player, "command.error.no-permission", DecorationType.ERROR);
 			return;
 		}
@@ -192,7 +190,7 @@ public class TeamMonitorImpl
 		final @NotNull UhcTeam team
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
-			messageHandler.send(player, "command.error.active-game", DecorationType.ERROR);
+			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
 
@@ -202,10 +200,13 @@ public class TeamMonitorImpl
 			ComponentArgument.resolve(team)
 		);
 
-		if (Objects.equals(team.captain(), uhcPlayer)) {
-			messageHandler.send(player, "team.error.captain-leave", DecorationType.ERROR,
-			                    resolver
-			);
+		if (teamHelper.checkOwner(uhcPlayer, team)) {
+			messageHandler.send(player, "team.error.captain-leave", DecorationType.ERROR, resolver);
+			return;
+		}
+
+		if (team.captain() == null) {
+			messageHandler.send(player, "team.error.rigged-action", DecorationType.ERROR, resolver);
 			return;
 		}
 
@@ -226,6 +227,7 @@ public class TeamMonitorImpl
 			messageHandler.send(playerReference, "command.error.active-game", DecorationType.ERROR);
 			return;
 		}
+
 		final var resolver = TagResolver.resolver(
 			ComponentArgument.resolveObject(playerTarget.name(), playerReference.name()),
 			ComponentArgument.resolve(team),
@@ -237,13 +239,18 @@ public class TeamMonitorImpl
 			return;
 		}
 
-		if (teamHelper.checkOwner(reference, team)) {
+		if (!teamHelper.checkOwner(reference, team)) {
 			messageHandler.send(playerReference, "command.error.no-permission", DecorationType.ERROR);
 			return;
 		}
 
 		if (!target.hasTeam()) {
 			messageHandler.send(playerReference, "team.error.no-team", DecorationType.ERROR, resolver);
+			return;
+		}
+
+		if (!teamHelper.checkMember(target, team)) {
+			messageHandler.send(playerReference, "team.error.no-same", DecorationType.ERROR, resolver);
 			return;
 		}
 

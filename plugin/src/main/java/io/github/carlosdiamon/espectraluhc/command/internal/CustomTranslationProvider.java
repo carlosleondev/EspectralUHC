@@ -1,6 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.command.internal;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
 import me.fixeddev.commandflow.Namespace;
 import me.fixeddev.commandflow.translator.TranslationProvider;
 import team.unnamed.inject.Inject;

@@ -1,10 +1,9 @@
 package io.github.carlosdiamon.espectraluhc.player;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.event.UhcPlayerDeathEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.event.UhcPlayerInteractEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.player.event.UhcPlayerDeathEvent;
+import io.github.carlosdiamon.espectraluhc.player.event.UhcPlayerInteractEvent;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;

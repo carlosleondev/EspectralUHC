@@ -1,12 +1,12 @@
 package io.github.carlosdiamon.espectraluhc.player.listener;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.lobby.config.LobbyConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.permission.PermissionHelper;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.lobby.config.LobbyConfig;
+import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerImpl;
 import org.bukkit.GameMode;
 import org.bukkit.event.EventHandler;
@@ -32,6 +32,11 @@ public class PlayerJoinListener
 	public void onPlayerJoin(final PlayerJoinEvent event) {
 		final var player = event.getPlayer();
 		var uhcPlayer = playerStorage.getPlayer(player.getUniqueId());
+
+		if (player.getGameMode() != GameMode.SURVIVAL) { // scatter
+			player.setWalkSpeed(0.2F);
+			player.setInvulnerable(false);
+		}
 
 		if (uhcPlayer != null) {
 

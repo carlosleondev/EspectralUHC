@@ -1,17 +1,17 @@
 package io.github.carlosdiamon.espectraluhc.player.listener;
 
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.event.UhcPlayerDeathEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.permission.PermissionHelper;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.rezero.ReviveService;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeamStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.event.DeathTeamEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.config.UhcConfig;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.player.event.UhcPlayerDeathEvent;
+import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.rezero.ReviveService;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
+import io.github.carlosdiamon.espectraluhc.team.event.DeathTeamEvent;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
 import io.github.carlosdiamon.espectraluhc.skin.PlayerHeadProvider;
 import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
 import org.bukkit.Bukkit;
@@ -62,14 +62,14 @@ public class PlayerListener implements Listener {
 		final var sound = uhcPlayer.sound();
 
 		if (sound != null) {
-			pluginExecutor.runAsync(() -> {
-				Bukkit.getOnlinePlayers().forEach(reference -> reference.playSound(
-					sound,
-					player.getLocation().getBlockX(),
-					player.getLocation().getBlockY(),
-					player.getLocation().getBlockZ()
-				));
-			});
+			pluginExecutor.runAsync(() ->
+				                        Bukkit.getOnlinePlayers().forEach(reference -> reference.playSound(
+																	sound,
+																	player.getLocation().getBlockX(),
+																	player.getLocation().getBlockY(),
+																	player.getLocation().getBlockZ()
+				                        ))
+			);
 		}
 
 		uhcPlayer.life(false);
@@ -86,7 +86,7 @@ public class PlayerListener implements Listener {
 
 		final var location = player.getLocation();
 		reviveService.addPlayer(player, uhcPlayer, location);
-		uhcPlayer.teamChat(false);
+		uhcPlayer.channel("spectator");
 		player.setGameMode(GameMode.SPECTATOR);
 		deathStructure(player, location);
 

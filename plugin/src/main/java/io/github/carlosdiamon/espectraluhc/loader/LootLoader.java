@@ -1,14 +1,13 @@
 package io.github.carlosdiamon.espectraluhc.loader;
 
 import com.google.gson.JsonParser;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loot.LootManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loot.recipe.LootItem;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loot.recipe.LootStructure;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loader.Loader;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.loot.LootManager;
+import io.github.carlosdiamon.espectraluhc.loot.recipe.LootItem;
+import io.github.carlosdiamon.espectraluhc.loot.recipe.LootStructure;
 import io.github.carlosdiamon.espectraluhc.loot.recipe.LootStructureImpl;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.persistance.json.JsonCodecReader;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.config.UhcConfig;
+import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecReader;
+import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
 import org.bukkit.NamespacedKey;
 import org.slf4j.Logger;
 import team.unnamed.inject.Inject;

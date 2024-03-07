@@ -1,8 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.recipe;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.recipe.CustomRecipe;
 import io.github.carlosdiamon.espectraluhc.listener.ListenerManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.recipe.RecipeManager;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;

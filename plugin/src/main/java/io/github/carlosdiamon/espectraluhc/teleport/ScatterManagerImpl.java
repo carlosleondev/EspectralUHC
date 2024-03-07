@@ -1,11 +1,9 @@
 package io.github.carlosdiamon.espectraluhc.teleport;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeam;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.teleport.LocationService;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.teleport.ScatterManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.TeleportUtil;
+import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;

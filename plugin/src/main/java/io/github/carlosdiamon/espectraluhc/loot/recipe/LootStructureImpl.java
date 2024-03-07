@@ -1,7 +1,5 @@
 package io.github.carlosdiamon.espectraluhc.loot.recipe;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loot.recipe.LootItem;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loot.recipe.LootStructure;
 import org.bukkit.NamespacedKey;
 import org.checkerframework.checker.nullness.qual.NonNull;
 

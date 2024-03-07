@@ -1,8 +1,8 @@
 package io.github.carlosdiamon.espectraluhc.command.part;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ColorHex;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.config.TeamConfig;
+import io.github.carlosdiamon.espectraluhc.component.ColorHex;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
 import me.fixeddev.commandflow.CommandContext;
 import me.fixeddev.commandflow.annotated.part.PartFactory;
 import me.fixeddev.commandflow.exception.ArgumentParseException;

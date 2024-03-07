@@ -1,8 +1,8 @@
 package io.github.carlosdiamon.espectraluhc.command;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.rezero.ReviveService;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeam;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.rezero.ReviveService;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import me.fixeddev.commandflow.annotated.CommandClass;
 import me.fixeddev.commandflow.annotated.annotation.Command;
 import me.fixeddev.commandflow.annotated.annotation.OptArg;

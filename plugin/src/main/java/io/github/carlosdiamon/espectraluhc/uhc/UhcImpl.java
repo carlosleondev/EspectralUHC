@@ -1,7 +1,5 @@
 package io.github.carlosdiamon.espectraluhc.uhc;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
 import org.jetbrains.annotations.NotNull;
 import team.unnamed.inject.Singleton;
 

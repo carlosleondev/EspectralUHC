@@ -1,23 +1,23 @@
 package io.github.carlosdiamon.espectraluhc.uhc.listener;
 
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.event.GameDrawEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.event.DeathTeamEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.config.UhcConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.event.GameEndEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.event.GameStartedEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.ComponentUtil;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.PluginUtil;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.scoreboard.ScoreboardManager;
+import io.github.carlosdiamon.espectraluhc.uhc.event.GameDrawEvent;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.team.event.DeathTeamEvent;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
+import io.github.carlosdiamon.espectraluhc.uhc.event.GameEndEvent;
+import io.github.carlosdiamon.espectraluhc.uhc.event.GameStartedEvent;
+import io.github.carlosdiamon.espectraluhc.util.ComponentUtil;
+import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import io.github.carlosdiamon.espectraluhc.listener.ListenerManager;
 import io.github.carlosdiamon.espectraluhc.lobby.listener.LobbyListener;
-import io.github.carlosdiamon.espectraluhc.scoreboard.ScoreboardManager;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -76,7 +76,7 @@ public class UhcListener
 				                              player.playSound(sound);
 				                              player.setWalkSpeed(0.2F);
 																			ironPlayers.add(player.getUniqueId());
-				                              scoreboardManager.addPlayer(player, Stage.UHC.name().toLowerCase());
+				                              scoreboardManager.assignBoard(player, Stage.UHC.name().toLowerCase());
 																		}), 5L
 		);
 	}
@@ -107,7 +107,7 @@ public class UhcListener
 			pluginExecutor.runAsync(() -> Bukkit.getOnlinePlayers()
 				                              .forEach(player -> {
 																				player.showTitle(title);
-																				scoreboardManager.addPlayer(player, Stage.END.name().toLowerCase());
+																				scoreboardManager.assignBoard(player, Stage.END.name().toLowerCase());
 				                              })
 			);
 		}
@@ -125,7 +125,7 @@ public class UhcListener
 		);
 		pluginExecutor.runAsync(() -> Bukkit.getOnlinePlayers().forEach(player -> {
 			player.showTitle(title);
-			scoreboardManager.addPlayer(player, Stage.END.name().toLowerCase());
+			scoreboardManager.assignBoard(player, Stage.END.name().toLowerCase());
 		}));
 		final var resolver = ComponentArgument.resolveObject(teams);
 		listenerManager.unload(uhcListener);

@@ -1,7 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.chapter;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.chapter.Chapter;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.chapter.config.ChapterBorder;
+import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterBorder;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

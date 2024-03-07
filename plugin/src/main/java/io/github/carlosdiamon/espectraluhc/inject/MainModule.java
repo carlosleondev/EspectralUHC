@@ -2,53 +2,55 @@ package io.github.carlosdiamon.espectraluhc.inject;
 
 import io.github.carlosdiamon.espectraluhc.Core;
 import io.github.carlosdiamon.espectraluhc.backup.BackupGameImpl;
+import io.github.carlosdiamon.espectraluhc.channel.ChannelManager;
+import io.github.carlosdiamon.espectraluhc.channel.ChannelManagerImpl;
 import io.github.carlosdiamon.espectraluhc.chapter.ChapterManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.backup.BackupGame;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.formatter.DefaultFormatter;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.formatter.Formatter;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.formatter.MiniFormatter;
+import io.github.carlosdiamon.espectraluhc.backup.BackupGame;
+import io.github.carlosdiamon.espectraluhc.component.formatter.DefaultFormatter;
+import io.github.carlosdiamon.espectraluhc.component.formatter.Formatter;
+import io.github.carlosdiamon.espectraluhc.component.formatter.MiniFormatter;
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.loot.LootManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.invite.TeamInviteHandle;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.invite.TeamInviteManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.teleport.ScatterManager;
+import io.github.carlosdiamon.espectraluhc.loot.LootManager;
+import io.github.carlosdiamon.espectraluhc.scoreboard.ScoreboardManager;
+import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteHandle;
+import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteManager;
+import io.github.carlosdiamon.espectraluhc.teleport.ScatterManager;
 import io.github.carlosdiamon.espectraluhc.inject.submodules.MessageModule;
 import io.github.carlosdiamon.espectraluhc.loot.LootManagerImpl;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorageImpl;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.TeamHelper;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.rezero.ReviveService;
+import io.github.carlosdiamon.espectraluhc.team.TeamHelper;
+import io.github.carlosdiamon.espectraluhc.rezero.ReviveService;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorageImpl;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.inventory.TeamInventoryHandler;
+import io.github.carlosdiamon.espectraluhc.team.inventory.TeamInventoryHandler;
 import io.github.carlosdiamon.espectraluhc.team.manager.TeamManagerImpl;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.teleport.LocationService;
+import io.github.carlosdiamon.espectraluhc.teleport.LocationService;
 import io.github.carlosdiamon.espectraluhc.teleport.ScatterManagerImpl;
 import io.github.carlosdiamon.espectraluhc.uhc.UhcManagerImpl;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.PropertiesHandler;
+import io.github.carlosdiamon.espectraluhc.util.PropertiesHandler;
 import io.github.carlosdiamon.espectraluhc.inject.submodules.UhcModule;
 import io.github.carlosdiamon.espectraluhc.inject.util.PathBinder;
 import io.github.carlosdiamon.espectraluhc.listener.ListenerManager;
 import io.github.carlosdiamon.espectraluhc.lobby.FaweLobby;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.lobby.Lobby;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.recipe.RecipeManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.skin.DefaultSkinStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.skin.SkinRestorerStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.skin.SkinStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.UhcTeamStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.world.WorldGenerator;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.world.WorldManager;
+import io.github.carlosdiamon.espectraluhc.lobby.Lobby;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.recipe.RecipeManager;
+import io.github.carlosdiamon.espectraluhc.skin.DefaultSkinStorage;
+import io.github.carlosdiamon.espectraluhc.skin.SkinRestorerStorage;
+import io.github.carlosdiamon.espectraluhc.skin.SkinStorage;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
+import io.github.carlosdiamon.espectraluhc.world.WorldGenerator;
+import io.github.carlosdiamon.espectraluhc.world.WorldManager;
 import io.github.carlosdiamon.espectraluhc.team.TeamHelperImpl;
 import io.github.carlosdiamon.espectraluhc.recipe.RecipeManagerImpl;
 import io.github.carlosdiamon.espectraluhc.rezero.ReviveServiceImpl;
-import io.github.carlosdiamon.espectraluhc.scoreboard.ScoreBoardBuilder;
 import io.github.carlosdiamon.espectraluhc.team.inventory.TeamInventoryHandlerImpl;
 import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteHandleImpl;
 import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteManagerImpl;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.manager.TeamManager;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.team.monitor.TeamMonitor;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.UhcManager;
+import io.github.carlosdiamon.espectraluhc.team.manager.TeamManager;
+import io.github.carlosdiamon.espectraluhc.team.monitor.TeamMonitor;
+import io.github.carlosdiamon.espectraluhc.uhc.UhcManager;
 import io.github.carlosdiamon.espectraluhc.inject.submodules.ConfigModule;
-import io.github.carlosdiamon.espectraluhc.scoreboard.ScoreboardManager;
+import io.github.carlosdiamon.espectraluhc.scoreboard.ScoreboardManagerImpl;
 import io.github.carlosdiamon.espectraluhc.team.monitor.TeamMonitorImpl;
 import io.github.carlosdiamon.espectraluhc.teleport.service.EdgesLocationService;
 import io.github.carlosdiamon.espectraluhc.teleport.service.ScatterLocationService;
@@ -58,9 +60,9 @@ import io.github.carlosdiamon.espectraluhc.world.WorldManagerImpl;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
 import net.megavex.scoreboardlibrary.api.exception.NoPacketAdapterAvailableException;
+import net.megavex.scoreboardlibrary.api.noop.NoopScoreboardLibrary;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import team.unnamed.inject.AbstractModule;
 import team.unnamed.inject.Provides;
@@ -122,12 +124,12 @@ public class MainModule
 
 	@Provides
 	@Singleton
-	public @Nullable ScoreboardLibrary scoreboardLibrary(final Logger logger) {
+	public @NotNull ScoreboardLibrary scoreboardLibrary(final Logger logger) {
 		try {
 			return ScoreboardLibrary.loadScoreboardLibrary(core);
 		} catch (NoPacketAdapterAvailableException exception) {
-			logger.error("No packet adapter scoreboard available", exception);
-			return null;
+			logger.warn("No packet adapter scoreboard available", exception);
+			return new NoopScoreboardLibrary();
 		}
 	}
 
@@ -178,6 +180,8 @@ public class MainModule
 
 		bind(PluginExecutor.class).singleton();
 
+		bind(ScoreboardManager.class).to(ScoreboardManagerImpl.class).singleton();
+
 		bind(LootManager.class).to(LootManagerImpl.class).singleton();
 
 		bind(ScatterManager.class).to(ScatterManagerImpl.class).singleton();
@@ -199,7 +203,6 @@ public class MainModule
 		bind(TeamInviteManager.class).to(TeamInviteManagerImpl.class)
 			.singleton();
 
-
 		bind(TeamInventoryHandler.class).to(TeamInventoryHandlerImpl.class)
 			.singleton();
 
@@ -220,9 +223,7 @@ public class MainModule
 		bind(WorldManager.class).to(WorldManagerImpl.class)
 			.singleton();
 
-		bind(ScoreBoardBuilder.class).singleton();
-
-		bind(ScoreboardManager.class).singleton();
+		bind(ChannelManager.class).to(ChannelManagerImpl.class).singleton();
 
 		bind(ReviveService.class).to(ReviveServiceImpl.class).singleton();
 		bind(BackupGame.class).to(BackupGameImpl.class).singleton();

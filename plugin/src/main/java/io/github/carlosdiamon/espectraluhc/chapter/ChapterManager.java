@@ -1,18 +1,18 @@
 package io.github.carlosdiamon.espectraluhc.chapter;
 
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.chapter.config.ChapterBorder;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.chapter.config.ChapterConfig;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.event.GameDrawEvent;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.InventoryUtil;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.util.PluginUtil;
+import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterBorder;
+import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterConfig;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.uhc.event.GameDrawEvent;
+import io.github.carlosdiamon.espectraluhc.util.InventoryUtil;
+import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
 import io.github.carlosdiamon.espectraluhc.world.UhcWorld;
 import org.bukkit.Bukkit;
@@ -84,7 +84,7 @@ public class ChapterManager {
 			Bukkit.getOnlinePlayers().forEach(player -> player.playSound(announceSound));
 		}
 
-		if (chapterId == uhc.finalChapter()) { // draw
+		if (chapterId >= uhc.finalChapter() && gameConfigurationData.drawChapter()) {
 			Bukkit.getPluginManager().callEvent(new GameDrawEvent(new ArrayList<>(uhcPlayers)));
 			Bukkit.getScheduler().cancelTask(uhc.taskId());
 			return;

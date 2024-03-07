@@ -1,7 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.command.internal;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.formatter.Formatter;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.component.formatter.Formatter;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
 import me.fixeddev.commandflow.CommandContext;
 import me.fixeddev.commandflow.usage.UsageBuilder;
 import net.kyori.adventure.text.Component;

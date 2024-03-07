@@ -1,14 +1,13 @@
 package io.github.carlosdiamon.espectraluhc.player;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.ComponentArgument;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.decoration.DecorationType;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayer;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
+import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
+import io.github.carlosdiamon.espectraluhc.uhc.Stage;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import org.bukkit.entity.Player;
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import team.unnamed.inject.Inject;
 
 public class PlayerService {
@@ -26,6 +25,11 @@ public class PlayerService {
 			return;
 		}
 
+		if (!PermissionHelper.hasPermission(player, "player.ride")) {
+			messageHandler.send(player, "player.error.no-permission", DecorationType.ERROR);
+			return;
+		}
+
 		uhcPlayer.ride(ride);
 		messageHandler.send(player, "player.ride", DecorationType.SUCCESS, ComponentArgument.resolveObject(ride));
 	}
@@ -36,6 +40,11 @@ public class PlayerService {
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
 			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
+			return;
+		}
+
+		if (!PermissionHelper.hasPermission(player, "player.fly")) {
+			messageHandler.send(player, "player.error.no-permission", DecorationType.ERROR);
 			return;
 		}
 
@@ -52,38 +61,13 @@ public class PlayerService {
 			return;
 		}
 
-		player.setGlowing(glow);
-		messageHandler.send(player, "player.glow", DecorationType.SUCCESS, ComponentArgument.resolveObject(glow));
-	}
-
-	public void changeChannel(
-		@NonNull final UhcPlayer uhcPlayer,
-		@NonNull final Player player,
-		@Nullable final String channel
-	) {
-		if (!uhcPlayer.hasTeam()) {
-			messageHandler.send(player, "team.error.no-team", DecorationType.ERROR);
+		if (!PermissionHelper.hasPermission(player, "player.glow")) {
+			messageHandler.send(player, "player.error.no-permission", DecorationType.ERROR);
 			return;
 		}
 
-		if (channel != null) {
-			switch (channel.toLowerCase()) {
-				case "global" -> uhcPlayer.teamChat(false);
-				case "team" -> uhcPlayer.teamChat(true);
-				default -> {
-					messageHandler.send(player, "player.error.channel-unknown", DecorationType.ERROR,
-					                    ComponentArgument.resolveObject(channel)
-					);
-					return;
-				}
-			}
-		} else {
-			uhcPlayer.teamChat(!uhcPlayer.isTeamChat());
-		}
-
-		messageHandler.send(player, "player.chat", DecorationType.INFO,
-		                    ComponentArgument.resolveObject(uhcPlayer.isTeamChat() ? "Team" : "Global")
-		);
+		player.setGlowing(glow);
+		messageHandler.send(player, "player.glow", DecorationType.SUCCESS, ComponentArgument.resolveObject(glow));
 	}
 
 }

@@ -1,9 +1,9 @@
 package io.github.carlosdiamon.espectraluhc.inject.submodules;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.formatter.Formatter;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.component.handler.MessageHandlerImpl;
-import io.github.carlosdiamon.espectraluhc.espectraluhc.config.FileConfig;
+import io.github.carlosdiamon.espectraluhc.component.formatter.Formatter;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandlerImpl;
+import io.github.carlosdiamon.espectraluhc.config.FileConfig;
 import team.unnamed.inject.AbstractModule;
 import team.unnamed.inject.Named;
 import team.unnamed.inject.Provides;

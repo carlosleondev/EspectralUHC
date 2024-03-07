@@ -1,6 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.command.part;
 
-import io.github.carlosdiamon.espectraluhc.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
 import me.fixeddev.commandflow.CommandContext;
 import me.fixeddev.commandflow.annotated.part.PartFactory;
 import me.fixeddev.commandflow.exception.ArgumentParseException;
