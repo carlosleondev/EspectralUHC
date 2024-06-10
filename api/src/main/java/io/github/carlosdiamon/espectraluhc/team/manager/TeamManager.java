@@ -4,6 +4,7 @@ import io.github.carlosdiamon.espectraluhc.component.ColorHex;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,6 +39,11 @@ public interface TeamManager {
 		@NotNull final UhcPlayer uhcPlayer,
 		@NotNull final Player player,
 		@NotNull final UhcTeam team
+	);
+
+	@NotNull Inventory createInventory(
+		@NotNull final String name,
+		@NotNull final ColorHex color
 	);
 
 }

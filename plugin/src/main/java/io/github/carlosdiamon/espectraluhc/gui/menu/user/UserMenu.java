@@ -1,5 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.gui.menu.user;
 
+import dev.triumphteam.gui.guis.BaseGui;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.player.config.PlayerConfig;
 import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
@@ -9,6 +10,7 @@ import io.github.carlosdiamon.espectraluhc.player.PlayerService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
 
@@ -23,11 +25,11 @@ public class UserMenu
 
 
 	public UserMenu() {
-		super("player-setting", "espectral.player.menu");
+		super("player-setting", "player.menu");
 	}
 
 	@Override
-	public void create(final @NotNull Player player) {
+	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
 		final var uhcplayer = storage.getPlayer(player.getUniqueId());
 		if (uhcplayer == null) {
 			return;
@@ -36,7 +38,7 @@ public class UserMenu
 		final var gui = createGui(player);
 		filler(gui, Material.BLUE_STAINED_GLASS_PANE);
 		gui.setItem(11,
-			createItem("fly", action -> service.playerFly(player, !player.getAllowFlight()))
+		            createItem("fly", action -> service.playerFly(player, !player.getAllowFlight()))
 		);
 		gui.setItem(13, createItem("ride", action -> service.playerRide(uhcplayer, player, !uhcplayer.isRide())));
 		gui.setItem(15, createItem("glint", action -> service.playerGlow(player, !player.isGlowing())));
@@ -47,11 +49,11 @@ public class UserMenu
 			final var sound = magicSound.sound();
 
 			if (sound == null) { // lazy xd
-				uhcplayer.sound(null);
+				uhcplayer.soundKey(null);
 			} else {
-				final var kyoriSound = PluginUtil.parseSound(sound.key(), 1, 1);
+				final var kyoriSound = PluginUtil.parseSound(sound.key(), 100, 0f);
 				player.playSound(kyoriSound);
-				uhcplayer.sound(kyoriSound);
+				uhcplayer.soundKey(sound.key());
 			}
 
 		});

@@ -2,6 +2,7 @@ package io.github.carlosdiamon.espectraluhc.gui.menu.chapter;
 
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.BaseGui;
+import io.github.carlosdiamon.espectraluhc.chapter.ChapterService;
 import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterConfig;
 import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
@@ -10,7 +11,6 @@ import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
 import io.github.carlosdiamon.espectraluhc.util.ChainIterator;
 import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
-import io.github.carlosdiamon.espectraluhc.uhc.GameService;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -29,15 +29,11 @@ public class ChapterMenu extends AbstractMenu {
 	@Inject private ConfigHandler<ChapterConfig> configHandler;
 	@Inject private Uhc uhc;
 	@Inject private GameConfigurationData data;
-	@Inject private GameService service;
+	@Inject private ChapterService service;
 	public ChapterMenu() {
-		super("chapter", "uhc.host");
+		super("chapter", "host");
 	}
 
-	@Override
-	public void create(final @NotNull Player player) {
-		create(player, null);
-	}
 	@Override
 	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
 		final var gui = createGui(player);

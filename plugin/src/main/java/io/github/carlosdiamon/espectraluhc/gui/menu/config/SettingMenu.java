@@ -1,9 +1,9 @@
 package io.github.carlosdiamon.espectraluhc.gui.menu.config;
 
 import dev.triumphteam.gui.guis.BaseGui;
+import io.github.carlosdiamon.espectraluhc.chapter.ChapterService;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
 import io.github.carlosdiamon.espectraluhc.gui.menu.loot.LootMenu;
-import io.github.carlosdiamon.espectraluhc.uhc.GameService;
 import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -17,17 +17,11 @@ import java.util.List;
 @Singleton
 public class SettingMenu
 	extends AbstractMenu {
-
 	@Inject private GameConfigurationData data;
-	@Inject private GameService gameService;
+	@Inject private ChapterService chapterService;
 	@Inject private LootMenu lootMenu;
 	public SettingMenu() {
-		super("settings", "uhc.host");
-	}
-
-	@Override
-	public void create(final @NotNull Player player) {
-		create(player, null);
+		super("settings", "host");
 	}
 
 	@Override
@@ -41,7 +35,7 @@ public class SettingMenu
 		createBooleanItem(gui, 13, "end", data.endEnabled(), end -> data.endEnabled(end));
 		createBooleanItem(gui, 15, "nerf-strength", data.nerfStrength(), pvp -> data.nerfStrength(pvp));
 		createBooleanItem(gui, 29, "nerf-bed", data.bedNerfEnabled(), bed -> data.bedNerfEnabled(bed));
-		createOptionItem(gui, 31, "health", levels, data.levelEffect(), level -> gameService.healthEffect(player, level));
+		createOptionItem(gui, 31, "health", levels, data.levelEffect(), level -> chapterService.healthEffect(player, level));
 		gui.setItem(33, createItem("loot", action -> lootMenu.create(player, gui)));
 		gui.open(player);
 	}

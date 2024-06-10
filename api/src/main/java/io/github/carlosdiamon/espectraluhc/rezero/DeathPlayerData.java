@@ -4,15 +4,16 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
 public record DeathPlayerData(
-	UUID teamId,
-	ItemStack[] items,
-	ItemStack[] armor,
+	@Nullable UUID teamId,
+	@Nullable ItemStack @NotNull [] items,
+	@Nullable ItemStack @NotNull [] armor,
 	int level,
-	Location location
+	@NotNull Location location
 ) {
 
 	public void restore(@NotNull final Player player) {

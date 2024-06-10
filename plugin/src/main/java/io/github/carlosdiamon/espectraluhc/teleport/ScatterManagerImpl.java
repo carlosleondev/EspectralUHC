@@ -1,6 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.teleport;
 
 import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
@@ -80,6 +81,7 @@ public class ScatterManagerImpl
 					       logger.error("[ScatterManager] Error while scattering team.", throwable);
 					       return Collections.emptyList();
 				       }
+
 							 logger.info("[ScatterManager] Team {} has been scattered to {}.", team.name(), location);
 				       return teleportTeam(team, location);
 			       }));
@@ -98,6 +100,7 @@ public class ScatterManagerImpl
 					       logger.error("[ScatterManager] Error while scattering teams.", throwable);
 					       return Collections.emptyList();
 				       }
+
 							 final var list = new ArrayList<Player>();
 				       final var iterator = locations.iterator();
 				       teams.forEach(team -> {
@@ -114,11 +117,13 @@ public class ScatterManagerImpl
 
 	private List<Player> teleportTeam(UhcTeam team, Location location) {
 		final var players = new ArrayList<Player>(team.members().size());
-		for (final var uhcPlayer : team.members()) {
-			final var player = uhcPlayer.player();
+		for (final var memberId : team.members()) {
+			final var player = Bukkit.getPlayer(memberId);
+
 			if (player == null) {
 				continue;
 			}
+
 			TeleportUtil.teleportPlayer(player, location);
 			players.add(player);
 		}

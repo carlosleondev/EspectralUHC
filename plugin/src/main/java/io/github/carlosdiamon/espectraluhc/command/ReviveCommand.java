@@ -15,7 +15,7 @@ import team.unnamed.inject.Inject;
 public class ReviveCommand implements CommandClass {
 
 	@Inject private ReviveService reviveService;
-	@Command(names = "player", desc = "revive a player using his data or by placing him directly on the map.")
+	@Command(names = {"", "player"}, desc = "revive a player using his data or by placing him directly on the map.")
 	public void revive(
 		@Sender final Player player,
 		final UhcPlayer target,

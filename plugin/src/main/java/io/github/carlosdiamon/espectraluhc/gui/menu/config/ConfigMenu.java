@@ -2,8 +2,8 @@ package io.github.carlosdiamon.espectraluhc.gui.menu.config;
 
 import dev.triumphteam.gui.guis.BaseGui;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
+import io.github.carlosdiamon.espectraluhc.gui.menu.game.GameInfoMenu;
 import io.github.carlosdiamon.espectraluhc.gui.menu.team.TeamMenu;
-import io.github.carlosdiamon.espectraluhc.uhc.GameService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
@@ -18,16 +18,11 @@ public class ConfigMenu
 	extends AbstractMenu {
 
 	@Inject private TeamMenu teamMenu;
-	@Inject private GameService gameService;
+	@Inject private GameInfoMenu gameInfoMenu;
 
 	private static final Component NOT_IMPLEMENTED = Component.text("No Implement", NamedTextColor.RED);
 	public ConfigMenu() {
-		super("config", "uhc.host");
-	}
-
-	@Override
-	public void create(final @NotNull Player player) {
-		create(player, null);
+		super("config", "host");
 	}
 
 	@Override
@@ -43,7 +38,7 @@ public class ConfigMenu
 		gui.setItem(14,
 		            createItem(
 			            "info",
-			            action -> gameService.infoGame(player)));
+			            action -> gameInfoMenu.create(player, gui)));
 		gui.setItem(
 			29,
 			createItem(

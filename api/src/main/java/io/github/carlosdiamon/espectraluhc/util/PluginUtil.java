@@ -4,6 +4,9 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
 
 public final class PluginUtil {
 
@@ -16,11 +19,13 @@ public final class PluginUtil {
 		final var minutes = (totalSeconds % 3600) / 60;
 		final var seconds = totalSeconds % 60;
 
-		if (hours == 0) {
+		if (minutes == 0) {
+			return "%02d".formatted(seconds);
+		} else if (hours == 0) {
 			return "%02d:%02d".formatted(minutes, seconds);
+		} else {
+			return "%02d:%02d:%02d".formatted(hours, minutes, seconds);
 		}
-
-		return "%02d:%02d:%02d".formatted(hours, minutes, seconds);
 	}
 
 	public static @NotNull Sound parseSound(
@@ -31,4 +36,10 @@ public final class PluginUtil {
 		return Sound.sound(name, Sound.Source.AMBIENT, volume, pitch);
 	}
 
+	public static @NotNull UUID dasheUUID(@NotNull final String uuid) {
+		return UUID.fromString(uuid.replaceFirst(
+			"(\\p{XDigit}{8})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}+)",
+			"$1-$2-$3-$4-$5"
+		));
+	}
 }

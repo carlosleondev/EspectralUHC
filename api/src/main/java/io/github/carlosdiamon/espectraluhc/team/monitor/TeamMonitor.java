@@ -43,6 +43,13 @@ public interface TeamMonitor {
 		@NotNull final ColorHex color
 	);
 
+	void iconTeam(
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final Player player,
+		@NotNull final UhcTeam team,
+		@NotNull final String icon
+	);
+
 	void leavePlayer(
 		@NotNull final UhcPlayer uhcPlayer,
 		@NotNull final Player player,
@@ -50,10 +57,10 @@ public interface TeamMonitor {
 	);
 
 	void kickPlayerToTeam(
-		@NotNull final UhcPlayer reference,
-		@NotNull final Player playerReference,
-		@NotNull final UhcPlayer target,
-		@NotNull final Player playerTarget,
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final Player player,
+		@NotNull final UhcPlayer uhcTarget,
+		@NotNull final Player target,
 		@NotNull final UhcTeam team
 	);
 

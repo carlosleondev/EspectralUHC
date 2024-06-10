@@ -17,13 +17,9 @@ public final class PermissionHelper {
 	 * @return true if the permissible has the permission.
 	 */
 	public static boolean hasPermission(
-		@NotNull final  Permissible permissible,
+		@NotNull final Permissible permissible,
 		@NotNull final String ... permissions
 	) {
-		if (permissions.length == 0) {
-			return true;
-		}
-
 		if (permissible.isOp()) {
 			return true;
 		}

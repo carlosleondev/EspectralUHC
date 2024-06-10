@@ -1,11 +1,12 @@
 package io.github.carlosdiamon.espectraluhc.component.resolver;
 
-import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -39,12 +40,14 @@ public class MemberResolver {
 			return Component.text(player.getHealth() + " " + player.getName(), NamedTextColor.GRAY);
 		}
 
-		final var memberPlayer = member.player();
+		final var name = member.getName().length() > 15 ? member.getName().substring(0, 15) : member.getName();
 
-		return Component.text(((memberPlayer == null) ? "0" : memberPlayer.getHealth()) + " " + member.username(), NamedTextColor.GRAY);
+		final var memberPlayer = member.getPlayer();
+
+		return Component.text((memberPlayer != null ? (int) memberPlayer.getHealth()+ " " + name : name), NamedTextColor.GRAY);
 	}
 
-	private @Nullable UhcPlayer getMember(@NotNull final Player player, @Nullable final UhcTeam team) {
+	private @Nullable OfflinePlayer getMember(@NotNull final Player player, @Nullable final UhcTeam team) {
 		if (team == null) {
 			return null;
 		}
@@ -60,7 +63,7 @@ public class MemberResolver {
 		}
 
 		lastMembers.put(player.getUniqueId(), showMember);
-		return team.members().get(showMember);
+		return Bukkit.getOfflinePlayer(team.members().get(showMember));
 	}
 
 }

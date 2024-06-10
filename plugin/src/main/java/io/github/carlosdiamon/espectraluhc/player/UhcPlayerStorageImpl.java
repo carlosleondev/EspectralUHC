@@ -8,6 +8,7 @@ import team.unnamed.inject.Inject;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -55,7 +56,14 @@ public class UhcPlayerStorageImpl implements UhcPlayerStorage {
 	}
 
 	@Override
-	public @NotNull Collection<UhcPlayer> lifePlayers() {
+	public @NotNull Collection<UhcPlayer> playersWithoutTeam() {
+		return players.values().stream()
+			       .filter(uhcPlayer -> !uhcPlayer.hasTeam())
+			       .toList();
+	}
+
+	@Override
+	public @NotNull Collection<UhcPlayer> alivePlayers() {
 		return players.values()
 			       .stream()
 			       .filter(UhcPlayer::isLife)

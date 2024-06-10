@@ -52,7 +52,7 @@ public class TeamInviteHandleImpl implements TeamInviteHandle {
 
 		final var resolver = TagResolver.resolver(
 			ComponentArgument.resolveObject(team.name(), playerReference.name()),
-			Placeholder.styling("team_color", team.colorKyori()),
+			Placeholder.styling("team_color", team.color().kyori()),
 			Placeholder.component("max_size", ComponentUtil.parserObject(teamSize)),
 			ComponentArgument.resolve(team)
 		);
@@ -112,7 +112,7 @@ public class TeamInviteHandleImpl implements TeamInviteHandle {
 			ComponentArgument.resolveObject(team.name(), player.name()),
 			ComponentArgument.resolve(team),
 			Placeholder.component("max_size", ComponentUtil.parserObject(teamSize)),
-			Placeholder.styling("team_color", team.colorKyori())
+			Placeholder.styling("team_color", team.color().kyori())
 		);
 
 		if (invite == null) {
@@ -145,7 +145,7 @@ public class TeamInviteHandleImpl implements TeamInviteHandle {
 		final var tagTeam = TagResolver.resolver(
 			ComponentArgument.resolveObject(team.name()),
 			ComponentArgument.resolve(team),
-			Placeholder.styling("team_color", team.colorKyori())
+			Placeholder.styling("team_color", team.color().kyori())
 		);
 
 		if (service == null) {

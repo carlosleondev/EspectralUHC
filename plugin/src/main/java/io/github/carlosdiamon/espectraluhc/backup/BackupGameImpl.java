@@ -4,17 +4,15 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import io.github.carlosdiamon.espectraluhc.backup.adapter.BorderAdapter;
+import es.revengenetwork.storage.gson.codec.JsonReader;
+import es.revengenetwork.storage.gson.codec.JsonWriter;
 import io.github.carlosdiamon.espectraluhc.backup.adapter.ChapterAdapter;
 import io.github.carlosdiamon.espectraluhc.backup.adapter.GameAdapter;
 import io.github.carlosdiamon.espectraluhc.backup.adapter.PlayerAdapter;
 import io.github.carlosdiamon.espectraluhc.backup.adapter.TeamAdapter;
-import io.github.carlosdiamon.espectraluhc.chapter.Chapters;
+import io.github.carlosdiamon.espectraluhc.chapter.ChapterManager;
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
 import io.github.carlosdiamon.espectraluhc.concurrent.thread.GameThread;
-import io.github.carlosdiamon.espectraluhc.chapter.Chapter;
-import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecReader;
-import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecWriter;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
@@ -32,8 +30,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Base64;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 public class BackupGameImpl
 	implements BackupGame {
@@ -42,7 +38,7 @@ public class BackupGameImpl
 	@Inject @Named("backup") private Path path;
 	@Inject private UhcPlayerStorage playerStorage;
 	@Inject private UhcTeamStorage teamStorage;
-	@Inject private Chapters chapters;
+	@Inject private ChapterManager chapterManager;
 	@Inject private GameConfigurationData gameConfigurationData;
 	@Inject private TeamConfigurationData teamSettings;
 	@Inject private Logger logger;
@@ -50,14 +46,12 @@ public class BackupGameImpl
 
 	@Inject private GameThread gameThread;
 	@Inject private PluginExecutor pluginExecutor;
-
-	@Inject private BorderAdapter borderAdapter;
 	@Inject private ChapterAdapter chapterAdapter;
 	@Inject private GameAdapter gameAdapter;
 	@Inject private PlayerAdapter playerAdapter;
 	@Inject private TeamAdapter teamAdapter;
 
-	@InjectIgnore private final Gson GSON;
+	private final Gson GSON;
 
 	public BackupGameImpl() {
 		GSON = new Gson();
@@ -78,7 +72,6 @@ public class BackupGameImpl
 		jsonMain.add("player", playerAdapter.serialize());
 		jsonMain.add("team", teamAdapter.serialize());
 		jsonMain.add("chapter", chapterAdapter.serialize());
-		jsonMain.add("border", borderAdapter.serialize());
 		jsonMain.add("settings", saveSettings());
 
 		final var encoded = Base64.getEncoder().encode(GSON.toJson(jsonMain).getBytes());
@@ -119,40 +112,23 @@ public class BackupGameImpl
 			players.forEach(player -> playerStorage.savePlayer(player));
 			final var teams = teamAdapter.deserialize(json.getAsJsonObject("team"));
 
-			for (final var player : players) {
-				if (!player.hasTeam()) {
-					continue;
-				}
-				for (final var team : teams) {
-					if (team.contains(player.teamId())) {
-						team.addPlayer(player);
-					}
-					if (Objects.equals(team.captain(), player)) {
-						team.captain(player);
-					}
-				}
-			}
-
 			teams.forEach(team -> teamStorage.saveTeam(team));
 
 			final var adaptChapters = chapterAdapter.deserialize(json.getAsJsonObject("chapter"));
-			chapters.customChapters(adaptChapters.stream().collect(Collectors.toMap(Chapter::chapterId,c -> c)));
-			final var borders = borderAdapter.deserialize(json.getAsJsonObject("border"));
-			chapters.border(borders);
+			adaptChapters.forEach(chapter -> chapterManager.addChapter(chapter));
 
 			final var jsonSettings = json.getAsJsonObject("settings");
 
-			final var gameReader = JsonCodecReader.create(jsonSettings.getAsJsonObject("game"));
+			final var gameReader = JsonReader.create(jsonSettings.getAsJsonObject("game"));
 			gameConfigurationData.bedNerfEnabled(gameReader.readBoolean("bedNerf"));
 			gameConfigurationData.tridentDrop(gameReader.readBoolean("tridentDrop"));
 			gameConfigurationData.netherEnabled(gameReader.readBoolean("nether"));
 			gameConfigurationData.endEnabled(gameReader.readBoolean("end"));
 			gameConfigurationData.nerfStrength(gameReader.readBoolean("strengthNerf"));
-			gameConfigurationData.spectatorEnabled(gameReader.readBoolean("spectator"));
 
-			final var teamReader = JsonCodecReader.create(jsonSettings.getAsJsonObject("team"));
+			final var teamReader = JsonReader.create(jsonSettings.getAsJsonObject("team"));
 			teamSettings.teamInventory(teamReader.readBoolean("teamInventory"));
-			teamSettings.teamSize(teamReader.readInt("teamSize", 1));
+			teamSettings.teamSize(teamReader.readInt("teamSize"));
 			teamSettings.friendlyFire(teamReader.readBoolean("friendlyFire"));
 
 			pluginExecutor.bukkitRunnableTimer(gameThread, 0, 20L);
@@ -180,25 +156,23 @@ public class BackupGameImpl
 	}
 
 	private @NotNull JsonElement saveSettings() {
-		final var writerGame = JsonCodecWriter.create()
+		final var writerGame = JsonWriter.create()
 			                       .writeBoolean("bedNerf", gameConfigurationData.bedNerfEnabled())
 			                       .writeBoolean("tridentDrop", gameConfigurationData.tridentDrop())
 			                       .writeBoolean("nether", gameConfigurationData.netherEnabled())
 			                       .writeBoolean("end", gameConfigurationData.endEnabled())
 			                       .writeBoolean("strengthNerf", gameConfigurationData.nerfStrength())
-			                       .writeBoolean("spectator", gameConfigurationData.spectatorEnabled())
-			                       .write();
+			                       .end();
 
-		final var writerTeam = JsonCodecWriter.create()
+		final var writerTeam = JsonWriter.create()
 			                       .writeBoolean("teamInventory", teamSettings.teamInventory())
 			                       .writeNumber("teamSize", teamSettings.teamSize())
 			                       .writeBoolean("friendlyFire", teamSettings.friendlyFire())
-			                       .write();
-
-		return JsonCodecWriter.create()
-			       .addJsonElement("game", writerGame)
-			       .addJsonElement("team", writerTeam)
-			       .write();
+			                       .end();
+		final var json = new JsonObject();
+		json.add("game", writerGame);
+		json.add("team", writerTeam);
+		return json;
 	}
 
 }

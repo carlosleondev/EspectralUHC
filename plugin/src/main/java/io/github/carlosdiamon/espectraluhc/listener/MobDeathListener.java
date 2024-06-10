@@ -1,7 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.listener;
 
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
+import io.github.carlosdiamon.espectraluhc.world.config.WorldConfig;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.EventHandler;
@@ -12,11 +12,11 @@ import team.unnamed.inject.Inject;
 
 public class MobDeathListener implements Listener {
 
-	@Inject private ConfigHandler<UhcConfig> configHandler;
+	@Inject private ConfigHandler<WorldConfig> configHandler;
 
 	@EventHandler
 	public void onMobDeath(EntityDeathEvent event) {
-		if (!configHandler.get().uhc().ghastDropGold()) {
+		if (!configHandler.get().ghastDropGold()) {
 			return;
 		}
 

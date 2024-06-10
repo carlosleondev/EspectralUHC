@@ -1,6 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.util;
 
 import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -19,8 +20,8 @@ public final class TeleportUtil {
 		@NotNull final UhcTeam team,
 		@NotNull final Location location
 	) {
-		for (final var uhcPlayer : team.members()) {
-			final var player = uhcPlayer.player();
+		for (final var memberId : team.members()) {
+			final var player = Bukkit.getPlayer(memberId);
 			if (player == null) {
 				continue;
 			}

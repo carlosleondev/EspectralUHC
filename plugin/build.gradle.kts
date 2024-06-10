@@ -19,6 +19,9 @@ paper {
 	apiVersion = "1.20"
 	foliaSupported = false
 	serverDependencies {
+		register("Chunky") {
+			required = false
+		}
 		register("FastAsyncWorldEdit") {
 			required = true
 			joinClasspath = true
@@ -66,15 +69,19 @@ dependencies {
 	implementation(projects.espectralUHCApi)
 	compileOnlyApi(libs.paper)
 	compileOnly(libs.placeholderapi) // expansion
+	compileOnly(libs.skinrestorer)
 
 	implementation(libs.gson)
+
+	implementation(libs.storage.codec)
+	implementation(libs.storage.gson)
 
 	runtimeOnly(libs.scoreboard.impl)
 	runtimeOnly(libs.scoreboard.packet)
 
 	api(libs.commandflow)
 
-	// TODO: mejorar implementación
+	// TODO: Mejorar implementación
 	implementation(platform("com.intellectualsites.bom:bom-newest:1.40"))
 	compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Core")
 	compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit") { isTransitive = false }

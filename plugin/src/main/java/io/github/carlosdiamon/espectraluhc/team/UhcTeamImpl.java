@@ -2,128 +2,123 @@ package io.github.carlosdiamon.espectraluhc.team;
 
 import io.github.carlosdiamon.espectraluhc.component.ColorHex;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
-import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.inventory.Inventory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 public class UhcTeamImpl
 	implements UhcTeam {
 
 	private final UUID uniqueId;
 	private String name;
-	private ColorHex colorHex;
+	private ColorHex color;
 	private String icon;
-	private UhcPlayer captain;
-	private List<UhcPlayer> members;
-	private Inventory inventory;
-	private int kills;
+	private UUID owner;
+	private final ArrayList<UUID> members;
 	private boolean life;
+	private int kills;
+	private Inventory inventory;
 
 	public UhcTeamImpl(
-		@NotNull final String name,
-		@NotNull final ColorHex colorHex,
-		@NotNull final String icon,
-		@NotNull final UhcPlayer captain
-	) {
-		this.uniqueId = UUID.randomUUID();
-		this.name = name;
-		this.colorHex = colorHex;
-		this.icon = icon;
-		this.captain = captain;
-		this.members = new ArrayList<>();
-		this.kills = 0;
-		this.inventory = null;
-		this.life = true;
-		captain.teamId(this.uniqueId);
-		this.members.add(captain);
-	}
-
-	public UhcTeamImpl(
-		@NotNull final UUID uuid,
+		final UUID uniqueId,
+		final UUID owner,
 		final String name,
-		final ColorHex colorHex,
 		final String icon,
-		final int kills,
-		final boolean life
+		final ColorHex color,
+		final Inventory inventory,
+		final boolean life,
+		final int kills
 	) {
-		this.uniqueId = uuid;
+		this.uniqueId = uniqueId;
 		this.name = name;
-		this.captain = null;
-		this.members = new ArrayList<>();
-		this.colorHex = colorHex;
 		this.icon = icon;
-		this.kills = kills;
-		this.inventory = null;
+		this.color = color;
+		this.owner = owner;
+		this.members = new ArrayList<>();
+		this.inventory = inventory;
 		this.life = life;
+		this.kills = kills;
 	}
 
 	public UhcTeamImpl(
 		@NotNull final String name,
-		@NotNull final ColorHex colorHex,
-		@NotNull final String icon
+		@NotNull final String icon,
+		@NotNull final ColorHex color,
+		@NotNull final Inventory inventory
 	) {
-		this.uniqueId = UUID.randomUUID();
-		this.name = name;
-		this.colorHex = colorHex;
-		this.icon = icon;
-		this.captain = null;
-		this.members = new ArrayList<>();
-		this.kills = 0;
-		this.inventory = null;
-		this.life = true;
+		this(UUID.randomUUID(), null, name, icon, color, inventory, true, 0);
+	}
+
+	public UhcTeamImpl(
+		@NotNull final UhcPlayer owner,
+		@NotNull final String name,
+		@NotNull final String icon,
+		@NotNull final ColorHex color,
+		@NotNull final Inventory inventory
+	) {
+		this(UUID.randomUUID(), owner.uniqueId(), name, icon, color, inventory, true, 0);
+		owner.teamId(this.uniqueId);
+		this.members.add(owner.uniqueId());
 	}
 
 	@Override
-	public boolean addPlayer(@NotNull final UhcPlayer player) {
-		if (members.contains(player)) {
-			return false;
+	public void addMember(@NotNull final UhcPlayer member) {
+		if (contains(member.uniqueId())) {
+			return;
 		}
-
-		player.teamId(this.uniqueId);
-		return members.add(player);
+		member.teamId(this.uniqueId);
+		members.add(member.uniqueId());
 	}
 
 	@Override
-	public boolean removePlayer(@NotNull final UhcPlayer player) {
-		if (Objects.equals(captain, player)) {
-			captain = null;
+	public void addMember(final @NotNull UUID memberId) {
+		if (contains(memberId)) {
+			return;
 		}
-
-		player.teamId(null);
-		return members.remove(player);
+		members.add(memberId);
 	}
 
 	@Override
-	public boolean removePlayer(final @NotNull UUID uuid) {
-		if (Objects.equals(captain.uniqueId(), uuid)) {
-			members.remove(captain);
-			captain = null;
-			return true;
-		}
+	public void removeMember(@NotNull final UhcPlayer member) {
+		members.remove(member.uniqueId());
+		member.teamId(null);
+	}
 
-		for (final var member : members) {
-			if (member.uniqueId().equals(uuid)) {
-				member.teamId(null);
-				return members.remove(member);
-			}
-		}
-		return false;
+	@Override
+	public void removeMember(final @NotNull UUID memberId) {
+		members.remove(memberId);
+	}
+
+	@Override
+	public @NotNull List<UUID> members() {
+		return members;
+	}
+
+	@Override
+	public boolean contains(@NotNull final UUID uniqueId) {
+		return members.contains(uniqueId);
+	}
+
+	@Override
+	public void owner(final @Nullable UUID ownerId) {
+		this.owner = ownerId;
+	}
+
+	@Override
+	public @Nullable UUID owner() {
+		return owner;
 	}
 
 	@Override
 	public @NotNull UUID uniqueId() {
-		return this.uniqueId;
+		return uniqueId;
 	}
 
 	@Override
 	public @NotNull String name() {
-		return this.name;
+		return name;
 	}
 
 	@Override
@@ -132,53 +127,23 @@ public class UhcTeamImpl
 	}
 
 	@Override
-	public @NotNull TextColor colorKyori() {
-		return colorHex.color();
-	}
-
-	@Override
 	public @NotNull ColorHex color() {
-		return colorHex;
+		return color;
 	}
 
 	@Override
-	public void color(final @NotNull ColorHex colorHex) {
-		this.colorHex = colorHex;
-	}
-
-	@Override
-	public @NotNull String hexColor() {
-		return colorHex.hex();
+	public void color(final @NotNull ColorHex color) {
+		this.color = color;
 	}
 
 	@Override
 	public @NotNull String icon() {
-		return this.icon;
+		return icon;
 	}
 
 	@Override
 	public void icon(final @NotNull String icon) {
 		this.icon = icon;
-	}
-
-	@Override
-	public @Nullable UhcPlayer captain() {
-		return this.captain;
-	}
-
-	@Override
-	public void captain(final @NotNull UhcPlayer captain) {
-		this.captain = captain;
-	}
-
-	@Override
-	public @NotNull List<UhcPlayer> members() {
-		return this.members;
-	}
-
-	@Override
-	public void members(final @NotNull List<UhcPlayer> members) {
-		this.members = members;
 	}
 
 	@Override
@@ -192,17 +157,22 @@ public class UhcTeamImpl
 	}
 
 	@Override
-	public void incrementKill() {
-		this.kills++;
-	}
-
-	@Override
 	public int kills() {
 		return kills;
 	}
 
 	@Override
-	public Inventory inventory() {
+	public void incrementKill() {
+		kills++;
+	}
+
+	@Override
+	public void kills(final int kills) {
+		this.kills = kills;
+	}
+
+	@Override
+	public @NotNull Inventory inventory() {
 		return inventory;
 	}
 
@@ -212,45 +182,13 @@ public class UhcTeamImpl
 	}
 
 	@Override
-	public boolean contains(final @NotNull UhcPlayer player) {
-		for (final var member : members) {
-			if (member.uniqueId()
-				    .equals(player.uniqueId())) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	@Override
-	public boolean contains(final @Nullable UUID uuid) {
-		if (uuid == null) {
-			return false;
-		}
-		for (final var member : members) {
-			if (member.uniqueId()
-				    .equals(uuid)) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	@Override
 	public boolean equals(final Object o) {
-		if (this == o) {
+		if (this == o)
 			return true;
-		}
-		if (o == null || getClass() != o.getClass()) {
+		if (o == null || getClass() != o.getClass())
 			return false;
-		}
-		UhcTeamImpl uhcTeam = (UhcTeamImpl) o;
-		return Objects.equals(uniqueId, uhcTeam.uniqueId);
-	}
-
-	@Override
-	public String toString() {
-		return name;
+		final var team = (UhcTeamImpl) o;
+		return uniqueId.equals(team.uniqueId);
 	}
 
 	@Override
@@ -258,4 +196,8 @@ public class UhcTeamImpl
 		return Objects.hash(uniqueId);
 	}
 
+	@Override
+	public String toString() {
+		return name;
+	}
 }

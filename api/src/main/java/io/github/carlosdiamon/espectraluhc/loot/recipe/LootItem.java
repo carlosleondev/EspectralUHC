@@ -8,13 +8,9 @@ public record LootItem(
 	int max,
 	boolean add
 ) {
+
 	@Override
 	public String toString() {
-		return "LootItem{" +
-		       "key=" + key +
-		       ", min=" + min +
-		       ", max=" + max +
-		       ", add=" + add +
-		       '}';
+		return key.asString();
 	}
 }

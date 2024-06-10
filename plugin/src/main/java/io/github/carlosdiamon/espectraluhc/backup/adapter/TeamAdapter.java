@@ -2,86 +2,84 @@ package io.github.carlosdiamon.espectraluhc.backup.adapter;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import es.revengenetwork.storage.gson.codec.JsonReader;
+import es.revengenetwork.storage.gson.codec.JsonWriter;
 import io.github.carlosdiamon.espectraluhc.backup.BackupAdapter;
 import io.github.carlosdiamon.espectraluhc.component.ColorHex;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
-import io.github.carlosdiamon.espectraluhc.team.inventory.TeamInventoryHandler;
-import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecReader;
-import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecWriter;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamImpl;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
-import io.github.carlosdiamon.espectraluhc.util.InventoryUtil;
-import org.bukkit.inventory.ItemStack;
+import io.github.carlosdiamon.espectraluhc.team.manager.TeamManager;
 import org.jetbrains.annotations.NotNull;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.UUID;
 
 @Singleton
 public class TeamAdapter implements BackupAdapter<Collection<UhcTeam>> {
 
 	@Inject private UhcTeamStorage storage;
-	@Inject private TeamInventoryHandler inventoryHandler;
+	@Inject private TeamManager teamManager;
 
 	@Override
 	public @NotNull JsonElement serialize() {
 		final var teams = storage.teams();
-		return JsonCodecWriter.create()
-			       .writeCollection("team", teams, team -> JsonCodecWriter.create()
-				                                               .writeUUID("_id", team.uniqueId())
-				                                               .writeString("name", team.name())
-				                                               .addJsonElement("color", serializeColor(team.color()))
-				                                               .writeString("icon", team.icon())
-				                                               .writeBoolean("life", team.isLife())
-				                                               .writeUUID("captain",
-					                                               team.captain() != null ?
-					                                               team.captain().uniqueId() : null)
-				                                               .writePrimitiveCollection("inventory",
-				                                                                InventoryUtil.itemsToBase64(team.inventory() != null ? team.inventory().getContents() : null)
-				                                               )
-				                                               .write())
-			       .write();
-	}
-
-	private @NotNull JsonElement serializeColor(final @NotNull ColorHex color) {
-		return JsonCodecWriter.create()
-			       .writeString("name", color.name())
-			       .writeString("hex", color.hex())
-			       .write();
+		return JsonWriter.create()
+			       .writeCollection("team", teams, team -> {
+							 return JsonWriter.create()
+								        .writeUuid("_id", team.uniqueId())
+								        .writeString("name", team.name())
+								        .writeObject("color", team.color(), color -> {
+									        return JsonWriter.create()
+										               .writeString("name", color.name())
+										               .writeString("hex", color.hex())
+										               .end();
+								        })
+								        .writeNumber("kills", team.kills())
+								        .writeUuid("owner", team.owner())
+								        .writeRawCollection("members", team.members())
+								        .end();
+			       })
+			       .end();
 	}
 
 	@Override
 	public @NotNull Collection<UhcTeam> deserialize(final @NotNull JsonObject jsonObject) {
-		return JsonCodecReader.create(jsonObject)
-			       .readCollection("team", jt -> {
-							 final var jsonTeamReader = JsonCodecReader.create(jt.getAsJsonObject());
-				       final var team =  new UhcTeamImpl(
-					       jsonTeamReader.readUUID("_id"),
-					       jsonTeamReader.readString("name"),
-					       jsonTeamReader.readObject("color", element -> {
-									 final var obj = element.getAsJsonObject();
-									 final var name = obj.get("name").getAsString();
-									 final var hex = obj.get("hex").getAsString();
-									 return ColorHex.of(name, hex);
-					       }),
-					       jsonTeamReader.readString("icon"),
-					       jsonTeamReader.readInt("kills", 0),
-					       jsonTeamReader.readBoolean("life")
-				       );
+		final var collection = JsonReader.create(jsonObject)
+			                       .readCollection("team", HashSet::new, serialized -> {
+				                       final var reader = JsonReader.create(serialized);
+				                       final var uniqueId = reader.readUuid("_id");
+				                       var name = reader.readString("name");
 
-							 inventoryHandler.createInventory(team);
-							 final var items = InventoryUtil.itemsFromBase64(
-								 jsonTeamReader.readCollection(
-									 "inventory", JsonElement::getAsString, ArrayList::new)
-							 );
+															 final var colorReader = JsonReader.create(serialized.getAsJsonObject("color"));
 
-							 team.inventory().addItem(items.toArray(ItemStack[]::new));
+				                       final var color = ColorHex.of(colorReader.readString("name"), colorReader.readString("hex"));
+				                       final var icon = reader.readString("icon");
+				                       final var life = reader.readBoolean("life");
+				                       final var owner = reader.readUuid("owner");
+															 final var kills = reader.readInt("kills");
 
-							 return team;
-			       }, HashSet::new);
+															 if (name == null) {
+																 name = "???";
+															 }
 
+															 final var inventory = teamManager.createInventory(name, color);
+															 final var team = new UhcTeamImpl(uniqueId, owner, name, icon, color, inventory, life, kills);
+
+															 final var members = reader.readRawCollection("members", UUID.class, ArrayList::new);
+
+															 if (members != null && !members.isEmpty()) {
+																 members.forEach(team::addMember);
+															 }
+
+															 return (UhcTeam) team;
+			                       });
+
+		return collection == null ? Collections.emptyList() : collection;
 	}
 }

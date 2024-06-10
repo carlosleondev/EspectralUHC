@@ -41,7 +41,7 @@ public class AsyncChatListener implements Listener {
 		final var channelId = uhcPlayer.channel();
 
 		if ("global".equals(channelId)) {
-			if (!(uhcPlayer.isLife() && PermissionHelper.hasPermission(player, "chat.bypass"))) {
+			if (!(uhcPlayer.isLife() || PermissionHelper.hasPermission(player, "chat.bypass"))) {
 				event.setCancelled(true);
 				messageHandler.send(player, "channel.error.global", DecorationType.ERROR);
 			}

@@ -7,7 +7,6 @@ import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.team.TeamService;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
-import io.github.carlosdiamon.espectraluhc.team.inventory.TeamInventoryHandler;
 import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteHandle;
 import io.github.carlosdiamon.espectraluhc.team.manager.TeamManager;
 import io.github.carlosdiamon.espectraluhc.team.monitor.TeamMonitor;
@@ -23,7 +22,6 @@ import team.unnamed.inject.Inject;
 public class TeamCommand
 	implements CommandClass {
 
-	@Inject private TeamInventoryHandler inventoryHandle;
 	@Inject private TeamInviteHandle inviteHandle;
 	@Inject private TeamMonitor monitor;
 	@Inject private TeamManager manager;
@@ -59,6 +57,16 @@ public class TeamCommand
 		final ColorHex color
 	) {
 		monitor.recolorTeam(uhcSender, player, team, color);
+	}
+
+	@Command(names = "reico", permission = "espectral.team.icon", desc = "icon a team.")
+	public void iconTeam(
+		@Sender final UhcPlayer uhcSender,
+		@Sender final Player player,
+		@Sender final UhcTeam team,
+		final String icon
+	) {
+		monitor.iconTeam(uhcSender, player, team, icon);
 	}
 
 	@Command(names = "promote", desc = "promote a player to captain.")
@@ -216,10 +224,9 @@ public class TeamCommand
 	@Command(names = {"inv", "inventory", "backpack"}, desc = "open the team inventory.")
 	public void teamInventory(
 		@Sender final Player player,
-		@Sender final UhcPlayer uhcPlayer,
 		@Sender final UhcTeam team
 	) {
-		inventoryHandle.openInventory(uhcPlayer, player, team);
+		teamService.openInventory(player, team);
 	}
 
 }

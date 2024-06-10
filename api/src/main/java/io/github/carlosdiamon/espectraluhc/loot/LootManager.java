@@ -1,7 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.loot;
 
 import io.github.carlosdiamon.espectraluhc.loot.recipe.LootStructure;
-import org.bukkit.NamespacedKey;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
@@ -11,7 +10,7 @@ public interface LootManager {
 
 	void addStructure(@NonNull LootStructure structure);
 
-	@Nullable LootStructure structure(@NonNull final NamespacedKey key);
+	@Nullable LootStructure structure(@NonNull final String key);
 
 	void removeStructure(@NonNull LootStructure structure);
 

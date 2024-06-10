@@ -37,9 +37,15 @@ public class ScoreboardManagerImpl implements ScoreboardManager {
 
 	@Override
 	public void assignBoard(final @NonNull Player player, final @NonNull String templateId) {
+		var scoreBoard = players.get(player.getUniqueId());
+
+		if (scoreBoard != null) {
+			scoreBoard.close();
+		}
+
 		final var sidebar = scoreboardLibrary.createSidebar();
 
-		final var scoreBoard = new ScoreBoardImpl(sidebar, templateId);
+		scoreBoard = new ScoreBoardImpl(sidebar, templateId);
 
 		scoreBoard.viewer(player);
 		this.players.put(player.getUniqueId(), scoreBoard);

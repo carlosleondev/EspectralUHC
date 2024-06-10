@@ -1,6 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.command;
 
-import io.github.carlosdiamon.espectraluhc.uhc.GameService;
+import io.github.carlosdiamon.espectraluhc.chapter.ChapterService;
 import io.github.carlosdiamon.espectraluhc.gui.menu.chapter.ChapterModifyMenu;
 import me.fixeddev.commandflow.annotated.CommandClass;
 import me.fixeddev.commandflow.annotated.annotation.Command;
@@ -11,7 +11,7 @@ import team.unnamed.inject.Inject;
 
 @Command(names = "chapter", permission = "espectral.host")
 public class ChapterCommand implements CommandClass {
-	@Inject private GameService service;
+	@Inject private ChapterService service;
 	@Inject private ChapterModifyMenu menu;
 
 	@Command(names = "set", desc = "Set the current game chapter.")

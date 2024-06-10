@@ -22,11 +22,6 @@ public class TeamInviteServiceImpl
 		this.idTeam = idTeam;
 		this.cache = Caffeine.newBuilder()
 			             .expireAfterWrite(1, TimeUnit.MINUTES)
-			             .removalListener((key, value, cause) -> {
-										 if (cause.wasEvicted()) {
-											 System.out.println("TEST_EXPIRO :v");
-										 }
-			             })
 			             .executor(executor)
 			             .build();
 	}

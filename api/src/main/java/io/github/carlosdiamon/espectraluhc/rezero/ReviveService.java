@@ -23,9 +23,14 @@ public interface ReviveService {
 	);
 
 	void addPlayer(
-		@NotNull final Player player,
 		@NotNull final UhcPlayer uhcPlayer,
-		@NotNull final Location deathLocation
+		@NotNull final DeathPlayerData data
+	);
+
+	void addPlayer(
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final Player player,
+		@NotNull final Location location
 	);
 
 	void removePlayer(

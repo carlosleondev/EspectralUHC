@@ -32,7 +32,7 @@ public class PlayerCommand
 		playerService.playerGlow(player, !player.isGlowing());
 	}
 
-	@Command(names = "ride", permission = "espectral.player.rider", desc = "Enable or disable the ride mode")
+	@Command(names = "ride", permission = "espectral.player.passenger", desc = "Enable or disable the ride mode")
 	public void playerRide(
 		@Sender final UhcPlayer uhcPlayer,
 		@Sender final Player player,

@@ -78,6 +78,33 @@ public final class ComponentUtil {
 		return Component.text(obj.toString());
 	}
 
+	public static @NotNull Title title(
+		@NotNull final Component title,
+		final long fadeIn,
+		final long stay,
+		final long fadeOut
+	) {
+		return Title.title(
+			title,
+			Component.empty(),
+			titleDuration(fadeIn, stay, fadeOut)
+		);
+	}
+
+	public static @NotNull Title title(
+		@NotNull final Component title,
+		@NotNull final Component subtitle,
+		final long fadeIn,
+		final long stay,
+		final long fadeOut
+	) {
+		return Title.title(
+			title,
+			subtitle,
+			titleDuration(fadeIn, stay, fadeOut)
+		);
+	}
+
 	public static @NotNull Title.Times titleDuration(
 		@NotNull final TemporalUnit unit,
 		final long fadeIn,

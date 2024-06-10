@@ -5,8 +5,8 @@ import org.jetbrains.annotations.NotNull;
 
 public interface UhcManager {
 
-	void uhcStart(@NotNull final Player player);
+	void startGame(@NotNull final Player reference);
 
-	void uhcStop(@NotNull final Player player);
+	void stopGame(@NotNull final Player reference);
 
 }

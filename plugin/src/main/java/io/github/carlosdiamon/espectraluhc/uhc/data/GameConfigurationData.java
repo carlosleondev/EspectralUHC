@@ -1,5 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.uhc.data;
 
+import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterConfig;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.teleport.LocationService;
 import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
@@ -23,19 +24,18 @@ public class GameConfigurationData {
 	private boolean endEnabled;
 	private boolean tridentDrop;
 
-	private boolean spectatorEnabled;
-
 	private PotionEffect effect;
 
 	@Inject
 	public GameConfigurationData(
-		ConfigHandler<UhcConfig> configHandler,
+		ConfigHandler<ChapterConfig> chapterHandler,
+		ConfigHandler<UhcConfig> uhcHandler,
 		ScatterLocationService scatterService
 	) {
-		final var conf = configHandler.get();
-		this.drawChapter = conf.uhc().drawChapter();
-		this.borderSize = conf.world().defaultBorderSize();
-		this.spectatorEnabled = conf.uhc().spectateOnDeath();
+		final var chapterConf = chapterHandler.get();
+		final var uhcConf = uhcHandler.get();
+		this.drawChapter = chapterConf.module().drawChapter();
+		this.borderSize = uhcConf.borderSize();
 		this.randomLocation = scatterService;
 		this.bedNerfEnabled = false;
 		this.nerfStrength = false;
@@ -59,14 +59,6 @@ public class GameConfigurationData {
 
 	public void nerfStrength(final boolean nerfStrength) {
 		this.nerfStrength = nerfStrength;
-	}
-
-	public boolean spectatorEnabled() {
-		return spectatorEnabled;
-	}
-
-	public void spectatorEnabled(final boolean spectatorEnabled) {
-		this.spectatorEnabled = spectatorEnabled;
 	}
 
 	public boolean tridentDrop() {

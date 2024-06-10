@@ -32,7 +32,7 @@ public class ChatCommand implements CommandClass {
 		@Sender final Player player,
 		@Sender final UhcPlayer uhcPlayer
 	) {
-		if (!(uhcPlayer.isLife() && PermissionHelper.hasPermission(player, "chat.bypass"))) {
+		if (!(uhcPlayer.isLife() || PermissionHelper.hasPermission(player, "chat.bypass"))) {
 			messageHandler.send(player, "channel.error.global", DecorationType.ERROR);
 			return;
 		}
@@ -46,7 +46,7 @@ public class ChatCommand implements CommandClass {
 		@Sender final Player player,
 		@Sender final UhcPlayer uhcPlayer
 	) {
-		if (!(uhcPlayer.isLife() && PermissionHelper.hasPermission(player, "chat.bypass"))) {
+		if (!(uhcPlayer.isLife() || uhcPlayer.hasTeam())) {
 			messageHandler.send(player, "channel.error.no-permission", DecorationType.ERROR);
 			return;
 		}
@@ -76,6 +76,5 @@ public class ChatCommand implements CommandClass {
 		uhcPlayer.channel("spectator");
 		messageHandler.send(player, "channel.changed", DecorationType.SUCCESS, ComponentArgument.resolveObject(uhcPlayer.channel()));
 	}
-
 
 }

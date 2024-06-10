@@ -2,14 +2,11 @@ package io.github.carlosdiamon.espectraluhc.player;
 
 import io.github.carlosdiamon.espectraluhc.player.event.UhcPlayerDeathEvent;
 import io.github.carlosdiamon.espectraluhc.player.event.UhcPlayerInteractEvent;
-import io.github.carlosdiamon.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import team.unnamed.inject.Inject;
@@ -18,7 +15,6 @@ public class UhcEventDispatcher
 	implements Listener {
 
 	@Inject private UhcPlayerStorage storage;
-	@Inject private Uhc uhc;
 
 	@EventHandler(priority = EventPriority.LOWEST)
 	public void onInteract(final PlayerInteractAtEntityEvent event) {
@@ -40,20 +36,6 @@ public class UhcEventDispatcher
 				uhcEntity,
 				target
 			));
-	}
-
-	@EventHandler(priority = EventPriority.LOWEST)
-	public void onDamage(final EntityDamageEvent event) {
-		if (!(event.getEntity() instanceof Player)) {
-			return;
-		}
-
-		if (uhc.stage() == Stage.LOBBY
-		    && (event.getCause() != EntityDamageEvent.DamageCause.SUICIDE &&
-		        event.getCause() != EntityDamageEvent.DamageCause.VOID)
-		) {
-			event.setCancelled(true);
-		}
 	}
 
 	@EventHandler(priority = EventPriority.LOWEST)

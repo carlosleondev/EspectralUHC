@@ -5,8 +5,8 @@ import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.world.block.BlockTypes;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.lobby.config.LobbyConfig;
 import io.github.carlosdiamon.espectraluhc.util.WorldEditUtil;
+import io.github.carlosdiamon.espectraluhc.world.config.WorldConfig;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +22,7 @@ import java.util.concurrent.CompletableFuture;
 public class FaweLobby
 	implements Lobby {
 
-	@Inject private ConfigHandler<LobbyConfig> configHandler;
+	@Inject private ConfigHandler<WorldConfig> configHandler;
 	@Inject private Logger logger;
 	@Inject @Named("schematic") private Path path;
 	private Location location;
@@ -30,8 +30,9 @@ public class FaweLobby
 
 	@Override
 	public @NotNull CompletableFuture<Location> build(@NotNull final World world) {
-		final var fileName = configHandler.get().schematic();
-		final var y = world.getSpawnLocation().getBlockY() + configHandler.get().upperBlocks();
+		final var config = configHandler.get().lobby();
+		final var fileName = config.schematic();
+		final var y = world.getSpawnLocation().getBlockY() + config.upperBlocks();
 		final var x = world.getSpawnLocation().getBlockX();
 		final var z = world.getSpawnLocation().getBlockZ();
 

@@ -28,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import team.unnamed.inject.Inject;
 
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -77,7 +78,7 @@ public class ReviveServiceImpl
 			return;
 		}
 
-		final var data = cache.getIfPresent(player.getUniqueId());
+		final var data = cache.getIfPresent(reference.getUniqueId());
 
 		target.life(true);
 		reference.setHealth(20);
@@ -152,7 +153,7 @@ public class ReviveServiceImpl
 		final var resolver = TagResolver.resolver(
 			ComponentArgument.resolveObject(target.username()),
 			ComponentArgument.resolve(team),
-			Placeholder.styling("team_color", team.colorKyori())
+			Placeholder.styling("team_color", team.color().kyori())
 		);
 
 		if (target.isLife()) {
@@ -180,8 +181,12 @@ public class ReviveServiceImpl
 		}
 
 		target.life(true);
-		final var members = team.members().stream().filter(UhcPlayer::isLife)
-			                    .map(UhcPlayer::player).toList();
+		final var members = team.members()
+			                    .stream()
+			                    .map(Bukkit::getPlayer)
+			                    .filter(Objects::nonNull)
+			                    .filter(member -> !member.getGameMode().equals(GameMode.SPECTATOR))
+			                    .toList();
 
 		if (members.isEmpty()) {
 			final var world = uhcWorld.world();
@@ -211,26 +216,28 @@ public class ReviveServiceImpl
 
 	@Override
 	public void addPlayer(
-		@NotNull final Player player,
 		@NotNull final UhcPlayer uhcPlayer,
-		@NotNull final Location deathLocation
+		@NotNull final DeathPlayerData data
 	) {
-		if (uhc.stage() == Stage.LOBBY) {
-			return;
-		}
+		cache.put(uhcPlayer.uniqueId(), data);
+		logger.info("Player {} added to revive cache.", uhcPlayer);
+	}
 
-		final var inventory = player.getInventory();
-
+	@Override
+	public void addPlayer(
+		final @NotNull UhcPlayer uhcPlayer,
+		final @NotNull Player player,
+		final @NotNull Location location
+	) {
 		final var data = new DeathPlayerData(
 			uhcPlayer.teamId(),
-			inventory.getContents(),
-			inventory.getArmorContents(),
+			player.getInventory().getContents(),
+			player.getInventory().getArmorContents(),
 			player.getLevel(),
-			deathLocation
+			location
 		);
 
-		cache.put(player.getUniqueId(), data);
-		logger.info("Player {} added to revive cache.", player.getName());
+		addPlayer(uhcPlayer, data);
 	}
 
 	@Override

@@ -1,22 +1,19 @@
 package io.github.carlosdiamon.espectraluhc.world;
 
-import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
 import io.github.carlosdiamon.espectraluhc.util.PropertiesHandler;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 import team.unnamed.inject.Inject;
+import team.unnamed.inject.Singleton;
 
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
+@Singleton
 public class UhcWorld {
 
 	@Inject private PropertiesHandler propertiesHandler;
-	@Inject private ConfigHandler<UhcConfig> configHandler;
-
 
 	public String name() {
 		return propertiesHandler.getProperty("level-name");
@@ -26,20 +23,10 @@ public class UhcWorld {
 		return Bukkit.getWorld(name());
 	}
 
-	public @NotNull Set<String> ignoreWorlds() {
-		return configHandler.get().world()
-			       .blackList();
-	}
-
-
-	public @NotNull List<World> worldsNotIgnored() {
-		if (ignoreWorlds().isEmpty()) {
-			return Bukkit.getWorlds();
-		}
-
+	public @NotNull List<World> worlds() {
 		return Bukkit.getWorlds()
 			       .stream()
-			       .filter(world -> !ignoreWorlds().contains(world.getName()))
+			       .filter(world -> world.getName().contains(name()))
 			       .collect(Collectors.toList());
 	}
 }

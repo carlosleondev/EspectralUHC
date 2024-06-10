@@ -23,12 +23,7 @@ public class TeamMenu
 	@Inject private TeamService teamService;
 
 	public TeamMenu() {
-		super("team", "uhc.host");
-	}
-
-	@Override
-	public void create(final @NotNull Player player) {
-		create(player, null);
+		super("team", "host");
 	}
 
 	@Override

@@ -2,10 +2,10 @@ package io.github.carlosdiamon.espectraluhc.backup.adapter;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import es.revengenetwork.storage.gson.codec.JsonReader;
+import es.revengenetwork.storage.gson.codec.JsonWriter;
 import io.github.carlosdiamon.espectraluhc.backup.BackupAdapter;
 import io.github.carlosdiamon.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecReader;
-import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecWriter;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.UhcImpl;
 import org.jetbrains.annotations.NotNull;
@@ -18,34 +18,34 @@ public class GameAdapter implements BackupAdapter<Uhc> {
 
 	@Override
 	public @NotNull JsonElement serialize() {
-		return JsonCodecWriter.create()
-			       .writeUUID("_id", uhc.uhcGameId())
+		return JsonWriter.create()
+			       .writeUuid("_id", uhc.uhcGameId())
 			       .writeString("host", uhc.host())
 			       .writeNumber("currentChapter", uhc.currentChapter())
-			       .writeEnum("stage", uhc.stage())
+			       .writeString("stage", uhc.stage().name())
 			       .writeNumber("currentChapterTime", uhc.currentChapterTime())
 			       .writeNumber("durationChapter", uhc.durationChapter())
 			       .writeNumber("pvpChapter", uhc.pvpChapter())
 			       .writeNumber("finalChapter", uhc.finalChapter())
 			       .writeNumber("healthChapter", uhc.healthChapter())
 			       .writeNumber("aliveTeams", uhc.aliveTeams())
-			       .write();
+			       .end();
 	}
 
 	@Override
 	public @NotNull Uhc deserialize(@NotNull final JsonObject jsonObject) {
-		final var jsonGameReader = JsonCodecReader.create(jsonObject);
+		final var reader = JsonReader.create(jsonObject);
 		return new UhcImpl(
-			jsonGameReader.readUUID("_id"),
-			jsonGameReader.readString("host"),
-			jsonGameReader.readEnum("stage", Stage.class),
-			jsonGameReader.readInt("currentChapter", 0),
-			jsonGameReader.readInt("currentChapterTime", 0),
-			jsonGameReader.readInt("durationChapter", 0),
-			jsonGameReader.readInt("pvpChapter", 0),
-			jsonGameReader.readInt("finalChapter", 0),
-			jsonGameReader.readInt("healthChapter", 0),
-			jsonGameReader.readInt("aliveTeams", 0)
+			reader.readUuid("_id"),
+			reader.readString("host"),
+			Stage.valueOf(reader.readString("stage")),
+			reader.readInt("currentChapter"),
+			reader.readInt("currentChapterTime"),
+			reader.readInt("durationChapter"),
+			reader.readInt("pvpChapter"),
+			reader.readInt("finalChapter"),
+			reader.readInt("healthChapter"),
+			reader.readInt("aliveTeams")
 		);
 	}
 }

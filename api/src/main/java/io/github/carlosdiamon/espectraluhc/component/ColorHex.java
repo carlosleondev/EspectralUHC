@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 
 public record ColorHex(
 	String name,
-	TextColor color,
+	TextColor kyori,
 	String hex
 ) {
 	private static final String HEX_REGEX = "^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$";
@@ -35,6 +35,11 @@ public record ColorHex(
 			return false;
 		ColorHex colorHex = (ColorHex) o;
 		return Objects.equals(name, colorHex.name) && Objects.equals(hex, colorHex.hex);
+	}
+
+	@Override
+	public String toString() {
+		return name;
 	}
 
 	@Override

@@ -18,13 +18,24 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
-public abstract class AbstractLocationService implements LocationService {
+public abstract class AbstractLocationService
+	implements LocationService {
 
 	private final Set<Material> BANNED_BLOCKS = Set.of(
 		Material.CACTUS,
 		Material.POWDER_SNOW,
-		Material.MAGMA_BLOCK,
+		Material.MAGMA_BLOCK
+	);
+
+	private final Set<Material> LEAVES = Set.of(
+		Material.OAK_LEAVES,
+		Material.SPRUCE_LEAVES,
+		Material.BIRCH_LEAVES,
 		Material.JUNGLE_LEAVES,
+		Material.ACACIA_LEAVES,
+		Material.MANGROVE_LEAVES,
+		Material.AZALEA_LEAVES,
+		Material.CHERRY_LEAVES,
 		Material.DARK_OAK_LEAVES
 	);
 
@@ -45,7 +56,6 @@ public abstract class AbstractLocationService implements LocationService {
 			       .thenApply(ignored -> Arrays.stream(futures)
 				                             .map(future -> (Location) future.join())
 				                             .toList());
-
 	}
 
 	protected @NotNull CompletableFuture<Location> chunkLoad(
@@ -55,7 +65,7 @@ public abstract class AbstractLocationService implements LocationService {
 	) {
 		final var xChunk = x >> 4;
 		final var zChunk = z >> 4;
-		final var serverLevel =((CraftWorld) world).getHandle();
+		final var serverLevel = ((CraftWorld) world).getHandle();
 		final var loadedChunk = serverLevel.chunkSource.getChunkAtIfLoadedImmediately(xChunk, zChunk);
 
 		if (loadedChunk != null) {
@@ -67,13 +77,14 @@ public abstract class AbstractLocationService implements LocationService {
 		}
 
 		final var future = new CompletableFuture<Location>();
-		ChunkSystem.scheduleChunkLoad(serverLevel, xChunk, zChunk, ChunkStatus.FULL, true, PrioritisedExecutor.Priority.NORMAL, chunk -> {
+		ChunkSystem.scheduleChunkLoad(serverLevel, xChunk, zChunk, ChunkStatus.FULL, true,
+		                              PrioritisedExecutor.Priority.NORMAL, chunk -> {
 			final var y = findSafeY(world, chunk, x, z);
-			if (y == -1) {
-				future.complete(null);
-				return;
-			}
-			future.complete(new Location(world, x, y, z));
+				if (y == -1) {
+					future.complete(null);
+					return;
+				}
+				future.complete(new Location(world, x, y, z));
 		});
 		return future;
 	}
@@ -87,20 +98,22 @@ public abstract class AbstractLocationService implements LocationService {
 		final var xChunk = x & 15;
 		final var zChunk = z & 15;
 
-		final var y = world.getHighestBlockYAt(x, z);
+		var y = world.getHighestBlockYAt(x, z);
+		var block = chunk.getBlockState(xChunk, y, zChunk).getBukkitMaterial();
 
-		final var blockMaterial = chunk.getBlockState(xChunk, y, zChunk).getBukkitMaterial();
+		while (LEAVES.contains(block) && y > world.getMinHeight()) {
+			y--;
+			block = chunk.getBlockState(xChunk, y, zChunk).getBukkitMaterial();
+		}
 
-		if (!BANNED_BLOCKS.contains(blockMaterial)) {
+		if (!BANNED_BLOCKS.contains(block) && block.isSolid()) {
 			final var blockAbove = chunk.getBlockState(xChunk, y + 1, zChunk).getBukkitMaterial();
 			final var blockAboveAbove = chunk.getBlockState(xChunk, y + 2, zChunk).getBukkitMaterial();
 			if (blockAbove.isAir() && blockAboveAbove.isAir()) {
-				logger.info("[LocationService]Found safe location. {x= {}, y={}, z= {}}", x, y + 1, z);
+				logger.info("[LocationService] Found safe location. {x= {}, y={}, z= {}}", x, y + 1, z);
 				return y + 1;
 			}
 		}
 		return -1;
 	}
-
-
 }

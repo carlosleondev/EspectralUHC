@@ -6,9 +6,9 @@ import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
 import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.uhc.Stage;
-import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
 import io.github.carlosdiamon.espectraluhc.util.PropertiesHandler;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.world.config.WorldConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.WorldType;
@@ -32,7 +32,7 @@ public class WorldManagerImpl implements WorldManager {
 	@Inject private WorldGenerator worldGenerator;
 	@Inject private PluginExecutor pluginExecutor;
 	@Inject private MessageHandler messageHandler;
-	@Inject private ConfigHandler<UhcConfig> configHandler;
+	@Inject private ConfigHandler<WorldConfig> configHandler;
 	@Inject private UhcWorld uhcWorld;
 	@Inject private Logger logger;
 	@Inject private Uhc uhc;
@@ -47,14 +47,17 @@ public class WorldManagerImpl implements WorldManager {
 			return;
 		}
 
-		final var worldName = configHandler.get().world().levelNameFormat().formatted(UUID.randomUUID().getMostSignificantBits());
+		final var config = configHandler.get();
+
+		final var worldName = config.worldCreator().levelNameFormat()
+			                      .formatted(UUID.randomUUID().getMostSignificantBits());
 		Bukkit.getServer().setWhitelist(true);
 		properties.setProperty("level-seed", String.valueOf(seed));
 
 		pluginExecutor.run(() -> {
 
 			try {
-				addDatapack(worldName);
+				addDatapack(worldName, config.worldCreator().datapacks());
 			} catch (IOException e) {
 				logger.error("[WorldManager] Error adding the data-pack", e);
 			}
@@ -99,11 +102,12 @@ public class WorldManagerImpl implements WorldManager {
 	}
 
 	// ._.xd
-	private void addDatapack(@NotNull final String worldName) throws IOException {
+	private void addDatapack(
+		@NotNull final String worldName,
+		@NotNull final List<String> datapacks
+	) throws IOException {
 		// TODO: 27-02-2024 | Improve this implementation when it is required to create world.
-		final var datapacks = configHandler.get().world().datapacks();
-
-		if (datapacks == null || datapacks.isEmpty()) {
+		if (datapacks.isEmpty()) {
 			logger.info("[DatapackLoader] The config data-packs is empty");
 			return;
 		}

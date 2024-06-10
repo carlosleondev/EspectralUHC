@@ -7,9 +7,11 @@ import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
 import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
+import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.md_5.bungee.api.ChatColor;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -24,6 +26,12 @@ public class EspectralPlaceHolderApi
 	@Inject private TeamConfigurationData teamConfigurationData;
 	@Inject private UhcTeamStorage teamStorage;
 	@Inject private Uhc uhc;
+
+	private final static LegacyComponentSerializer LEGACY_COMPONENT_SERIALIZER =
+		LegacyComponentSerializer.builder().extractUrls()
+			.hexColors()
+			.useUnusualXRepeatedCharacterHexFormat()
+			.build();
 
 	@Override
 	public @NotNull String getIdentifier() {
@@ -58,22 +66,21 @@ public class EspectralPlaceHolderApi
 			case "life" -> String.valueOf(uhcPlayer.isLife() ? "" : teamConfig.get().module().deathIcon());
 			case "kills" -> String.valueOf(uhcPlayer.kills());
 			case "chapter" -> String.valueOf(uhc.currentChapter());
-			case "current_time" -> parseTime(uhc.currentChapterTime());
+			case "current_time" -> PluginUtil.formatTime(uhc.currentChapterTime());
 			case "team_max_size" -> String.valueOf(teamConfigurationData.teamSize());
-			case "friendly_fire" -> String.valueOf(teamConfigurationData.friendlyFire()
-				                                       );
+			case "friendly_fire" -> String.valueOf(teamConfigurationData.friendlyFire());
 			case "pvp_chapter" -> String.valueOf(uhc.pvpChapter());
 			case "final_chapter" -> String.valueOf(uhc.finalChapter());
 			default -> handleTeamParams(uhcPlayer, params);
 		};
 	}
 
-	@SuppressWarnings("deprecation")
 	private String handleTeamParams(
 		@NotNull final UhcPlayer uhcPlayer,
 		@NotNull final String params
 	) {
 		final var team = teamStorage.getTeam(uhcPlayer.teamId());
+		final var owner = team != null ? team.owner() : null;
 
 		return switch (params) {
 			case "team_name" -> team != null ? team.name() : "";
@@ -91,27 +98,14 @@ public class EspectralPlaceHolderApi
 			case "team_life" -> team != null ? String.valueOf(team.isLife()) : "";
 			case "team_size" -> team != null ? String.valueOf(team.members().size()) : "0";
 			case "team_kills" -> team != null ? String.valueOf(team.kills()) : "0";
-			case "team_color" -> team != null ? String.valueOf(ChatColor.of(team.hexColor())) :
-			                     String.valueOf(ChatColor.of(NamedTextColor.GRAY.asHexString()));
-			case "team_captain" -> team != null && team.captain() != null ?
-			                       team.captain().username() : "";
+			case "team_color" -> team != null ? parseColor(team.color().kyori()) : parseColor(NamedTextColor.GRAY);
+			case "team_captain" -> owner != null ? owner.toString() : "";
 			default -> "";
 		};
 	}
 
-	private String parseTime(long time) {
-		if (time < 0) {
-			return "";
-		}
-
-		final var hours = time / 3600;
-		final var minutes = (time % 3600) / 60;
-		final var seconds = time % 60;
-
-		if (hours == 0) {
-			return String.format("%02d:%02d", minutes, seconds);
-		}
-
-		return String.format("%02d:%02d:%02d", hours, minutes, seconds);
+	private String parseColor(final TextColor color) {
+		return "&" + color.asHexString();
 	}
+
 }

@@ -11,6 +11,7 @@ import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
 import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
 import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
 import io.github.carlosdiamon.espectraluhc.config.FileConfig;
+import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
 import io.github.carlosdiamon.espectraluhc.util.ChainIterator;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
@@ -60,16 +61,23 @@ public abstract class AbstractMenu
 	public GuiItem createItem(
 		@NotNull final String keyItem,
 		@NotNull final TagResolver resolver,
-		@NotNull final GuiAction<InventoryClickEvent> action
+		@Nullable final GuiAction<InventoryClickEvent> action
 	) {
 		return createItem(keyItem, resolver, 1, action);
 	}
 
 	public GuiItem createItem(
 		@NotNull final String keyItem,
+		@NotNull final TagResolver resolver
+	) {
+		return createItem(keyItem, resolver, 1, null);
+	}
+
+	public GuiItem createItem(
+		@NotNull final String keyItem,
 		@NotNull final TagResolver resolver,
 		final boolean glow,
-		@NotNull final GuiAction<InventoryClickEvent> action
+		@Nullable final GuiAction<InventoryClickEvent> action
 	) {
 		return createItem(keyItem, resolver, 1, glow, action);
 	}
@@ -78,7 +86,7 @@ public abstract class AbstractMenu
 		@NotNull final String keyItem,
 		@NotNull final TagResolver resolver,
 		final int amount,
-		@NotNull final GuiAction<InventoryClickEvent> action
+		@Nullable final GuiAction<InventoryClickEvent> action
 	) {
 		return createItem(keyItem, null, resolver, amount, false, action);
 	}
@@ -88,7 +96,7 @@ public abstract class AbstractMenu
 		@NotNull final TagResolver resolver,
 		final int amount,
 		final boolean glow,
-		@NotNull final GuiAction<InventoryClickEvent> action
+		@Nullable final GuiAction<InventoryClickEvent> action
 	) {
 		return createItem(keyItem, null, resolver, amount, glow, action);
 	}
@@ -99,7 +107,7 @@ public abstract class AbstractMenu
 		@NotNull final TagResolver resolver,
 		final int amount,
 		final boolean glow,
-		@NotNull final GuiAction<InventoryClickEvent> action
+		@Nullable final GuiAction<InventoryClickEvent> action
 	) {
 		final var name = displayName(keyItem, audience, resolver);
 		final var lore = lore(keyItem, audience, resolver);
@@ -120,12 +128,17 @@ public abstract class AbstractMenu
 		builder.flags(ItemFlag.HIDE_ENCHANTS);
 		builder.flags(ItemFlag.HIDE_ATTRIBUTES);
 		builder.flags(ItemFlag.HIDE_ITEM_SPECIFICS);
+
+		if (action == null) {
+			return builder.asGuiItem();
+		}
+
 		return builder.asGuiItem(action);
 	}
 
 	public GuiItem createItem(
 		@NotNull final String keyItem,
-		@NotNull final GuiAction<InventoryClickEvent> action
+		@Nullable final GuiAction<InventoryClickEvent> action
 	) {
 		return createItem(keyItem, TagResolver.empty(), action);
 	}
@@ -338,11 +351,18 @@ public abstract class AbstractMenu
 	}
 
 	public Gui createGui(@NotNull final Player player) {
+		return createGui(player, MAX_ROWS);
+	}
+
+	public Gui createGui(
+		@NotNull final Player player,
+		int rows
+	) {
 		final var gui = Gui.gui()
 			                .disableAllInteractions()
 			                .type(GuiType.CHEST)
 			                .title(menuTittle(player))
-			                .rows(MAX_ROWS)
+			                .rows(Math.min(MAX_ROWS, rows))
 			                .create();
 
 		permission(gui);
@@ -365,7 +385,7 @@ public abstract class AbstractMenu
 		}
 		gui.setOpenGuiAction(action -> {
 			final var reference = action.getPlayer();
-			if (reference.hasPermission(permission)) {
+			if (PermissionHelper.hasPermission(reference, permission)) {
 				return;
 			}
 			action.setCancelled(true);

@@ -1,7 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.player.event;
 
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
-import org.bukkit.entity.Player;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
@@ -12,14 +12,14 @@ public class UhcPlayerDeathEvent extends Event {
 	private static final HandlerList HANDLERS = new HandlerList();
 
 	private final UhcPlayer uhcPlayer;
-	private final Player player;
-	private final Player damager;
+	private final OfflinePlayer player;
+	private final OfflinePlayer damager;
 	private final UhcPlayer uhcDamager;
 
 	public UhcPlayerDeathEvent(
 		@NotNull final UhcPlayer uhcPlayer,
-		@NotNull final Player player,
-		@Nullable final Player damager,
+		@NotNull final OfflinePlayer player,
+		@Nullable final OfflinePlayer damager,
 		@Nullable final UhcPlayer uhcDamager
 	) {
 		this.uhcPlayer = uhcPlayer;
@@ -28,15 +28,22 @@ public class UhcPlayerDeathEvent extends Event {
 		this.uhcDamager = uhcDamager;
 	}
 
+	public UhcPlayerDeathEvent(
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final OfflinePlayer player
+	) {
+		this(uhcPlayer, player, null, null);
+	}
+
 	public @NotNull UhcPlayer uhcPlayer() {
 		return uhcPlayer;
 	}
 
-	public @NotNull Player player() {
+	public @NotNull OfflinePlayer player() {
 		return player;
 	}
 
-	public @Nullable Player damager() {
+	public @Nullable OfflinePlayer damager() {
 		return damager;
 	}
 

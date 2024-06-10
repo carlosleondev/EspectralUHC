@@ -9,7 +9,6 @@ import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
 import io.github.carlosdiamon.espectraluhc.util.ComponentUtil;
-import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
@@ -59,15 +58,32 @@ public class PlaceholderHelper {
 			       .tag("pvp_chapter", Tag.selfClosingInserting(ComponentUtil.parserObject(uhc.pvpChapter())))
 			       .tag("health_chapter", Tag.selfClosingInserting(ComponentUtil.parserObject(uhc.healthChapter())))
 			       .tag("final_chapter", Tag.selfClosingInserting(ComponentUtil.parserObject(uhc.finalChapter())))
-			       .tag("life_players", Tag.selfClosingInserting(ComponentUtil.parserObject(playerStorage.lifePlayers().size())))
+			       .tag("life_players", Tag.selfClosingInserting(ComponentUtil.parserObject(playerStorage.alivePlayers().size())))
 			       .tag("player_name", Tag.selfClosingInserting(ComponentUtil.parserObject(player.getName())))
 			       .tag("chapter", Tag.selfClosingInserting(ComponentUtil.parserObject(uhc.currentChapter())))
-			       .tag("chapter_time", Tag.preProcessParsed(PluginUtil.formatTime(uhc.currentChapterTime())))
-			       .tag("chapter_left", Tag.preProcessParsed(PluginUtil.formatTime(((long) uhc.currentChapter() * uhc.durationChapter()) - uhc.currentChapterTime())))
+			       .tag("chapter_time", Tag.preProcessParsed(formatTime(uhc.currentChapterTime())))
+			       .tag("chapter_left", Tag.preProcessParsed(formatTime(((long) uhc.currentChapter() * uhc.durationChapter()) - uhc.currentChapterTime())))
 			       .tag("world", Tag.preProcessParsed(world.getName()))
 			       .tag("world_border", Tag.selfClosingInserting(ComponentUtil.parserObject(borderSize)))
 			       .resolver(userResolver)
 			       .resolver(memResolver)
 			       .build();
 	}
+
+	private String formatTime(final long totalSeconds) {
+		if (totalSeconds < 0) {
+			return "00:00";
+		}
+
+		final var hours = totalSeconds / 3600;
+		final var minutes = (totalSeconds % 3600) / 60;
+		final var seconds = totalSeconds % 60;
+
+		if (hours == 0) {
+			return "%02d:%02d".formatted(minutes, seconds);
+		} else {
+			return "%02d:%02d:%02d".formatted(hours, minutes, seconds);
+		}
+	}
+
 }

@@ -2,9 +2,10 @@ package io.github.carlosdiamon.espectraluhc.team;
 
 import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
 import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -16,63 +17,62 @@ public class TeamHelperImpl
 	implements TeamHelper {
 
 	@Inject private MessageHandler messageHandler;
-	@Override
-	public boolean checkOwner(final @NotNull UhcPlayer player, final @NotNull UhcTeam team) {
-		final var reference = player.player();
-
-		if (reference == null) {
-			return false;
-		}
-
-		if (PermissionHelper.hasPermission(reference, BYPASS_PERMISSION)) {
-			return true;
-		}
-
-		final var captain = team.captain();
-		return !(captain == null || !captain.uniqueId().equals(player.uniqueId()));
-	}
 
 	@Override
-	public boolean checkMember(final @NotNull UhcPlayer player, final @NotNull UhcTeam team) {
-		return checkMember(player, team, true);
-	}
-
-	@Override
-	public boolean checkMember(
-		final @NotNull UhcPlayer player,
-		final @NotNull UhcTeam team,
-		final boolean bypass
+	public boolean checkOwner(
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final UhcTeam team
 	) {
-		final var reference = player.player();
+		final var ownerId = team.owner();
+		return ownerId != null && ownerId.equals(uhcPlayer.uniqueId());
+	}
 
-		if (reference == null) {
+	@Override
+	public boolean checkOwner(
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final Player player,
+		@NotNull final UhcTeam team
+	) {
+		if (PermissionHelper.hasPermission(player, BYPASS_PERMISSION)) {
 			return false;
 		}
 
-		if (PermissionHelper.hasPermission(reference, BYPASS_PERMISSION) && bypass) {
-			return true;
-		}
-
-		return team.contains(player);	}
+		return checkOwner(uhcPlayer, team);
+	}
 
 	@Override
 	public void notifyTeam(
-		final @NotNull String key,
-		final @NotNull UhcTeam team,
-		final @Nullable TagResolver resolver,
+		@NotNull final String key,
+		@NotNull final UhcTeam team,
+		@Nullable final TagResolver resolver
+	) {
+		notifyTeam(key, team, resolver, false);
+	}
+
+	@Override
+	public void notifyTeam(
+		@NotNull final String key,
+		@NotNull final UhcTeam team,
+		@Nullable final TagResolver resolver,
 		final boolean excludeOwner
 	) {
 		final var members = team.members();
 		final var players = new ArrayList<Player>(members.size());
+		final var ownerId = team.owner();
+		final var ownerPly = ownerId != null ? Bukkit.getPlayer(ownerId) : null;
 
-		for (final UhcPlayer member : members) {
-			final var player = member.player();
+		if (ownerId != null && !excludeOwner) {
+			players.add(ownerPly);
+		}
 
-			if (player == null || !player.isOnline()) {
+		for (final var memberId : members) {
+			if (memberId.equals(team.owner())) {
 				continue;
 			}
 
-			if (excludeOwner && player.getUniqueId().equals(team.captain().uniqueId())) {
+			final var player = Bukkit.getPlayer(memberId);
+
+			if (player == null || !player.isOnline()) {
 				continue;
 			}
 

@@ -6,22 +6,28 @@ import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Event called when the game ends
+ */
 public class GameEndEvent extends Event {
 
 	private static final HandlerList HANDLER_LIST = new HandlerList();
+	private final UhcTeam winner;
 
-	private UhcTeam team;
-
-	public GameEndEvent(@Nullable final UhcTeam team) {
-		this.team = team;
+	/**
+	 * Create a new GameEndEvent with the given winner
+	 * @param winner the winner of the game, or null if it's a tie.
+	 */
+	public GameEndEvent(@Nullable final UhcTeam winner) {
+		this.winner = winner;
 	}
 
-	public UhcTeam team() {
-		return team;
+	public GameEndEvent() {
+		this(null);
 	}
 
-	public void team(final UhcTeam team) {
-		this.team = team;
+	public @Nullable UhcTeam winner() {
+		return winner;
 	}
 
 	@Override
@@ -32,5 +38,4 @@ public class GameEndEvent extends Event {
 	public static HandlerList getHandlerList() {
 		return HANDLER_LIST;
 	}
-
 }

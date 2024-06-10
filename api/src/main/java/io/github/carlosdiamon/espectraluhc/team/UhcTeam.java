@@ -5,79 +5,71 @@ import io.github.carlosdiamon.espectraluhc.component.argument.TagArgument;
 import io.github.carlosdiamon.espectraluhc.component.argument.TagMap;
 import io.github.carlosdiamon.espectraluhc.component.argument.TagMapImpl;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
-import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.inventory.Inventory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.Serializable;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 public interface UhcTeam extends TagArgument, Serializable {
 	@Override
 	default @NotNull TagMap holders() {
-		final var map = new TagMapImpl("team", 5);
+		final var map = new TagMapImpl("team", 8);
 		map.prePut("name", name());
 		map.put("icon", icon());
-		map.put("captain", captain());
+		map.put("owner", owner());
+		map.put("color", color().hex());
 		map.put("members", members());
-		map.put("kills", kills());
+		map.put("is_life", isLife());
 		map.put("size", members().size());
+		map.put("kills", kills());
 		return map;
 	}
-	boolean addPlayer(@NotNull final UhcPlayer player);
 
-	boolean removePlayer(@NotNull final UhcPlayer player);
+	void addMember(@NotNull final UhcPlayer member);
 
-	boolean removePlayer(@NotNull final UUID uuid);
+	void addMember(@NotNull final UUID memberId);
+
+	void removeMember(@NotNull final UhcPlayer member);
+
+	void removeMember(@NotNull final UUID memberId);
+
+	@NotNull List<UUID> members();
+
+	boolean contains(@NotNull final UUID uniqueId);
+
+	void owner(@Nullable final UUID ownerId);
+
+	@Nullable UUID owner();
 
 	@NotNull UUID uniqueId();
-
+	
 	@NotNull String name();
-	void name(@NotNull final String name);
 
-	@NotNull TextColor colorKyori();
+	void name(@NotNull final String name);
 
 	@NotNull ColorHex color();
 
-	void color(@NotNull final ColorHex colorHex);
-
-	@NotNull String hexColor();
+	void color(@NotNull final ColorHex color);
 
 	@NotNull String icon();
 
 	void icon(@NotNull final String icon);
 
-	UhcPlayer captain();
-
-	void captain(@NotNull final UhcPlayer captain);
-
-	@NotNull List<UhcPlayer> members();
-
-	void members(@NotNull final List<UhcPlayer> members);
-
 	boolean isLife();
 
 	void life(final boolean life);
 
-	void incrementKill();
-
 	int kills();
 
-	Inventory inventory();
+	void incrementKill();
+
+	void kills(final int kills);
+
+	@NotNull Inventory inventory();
 
 	void inventory(@NotNull final Inventory inventory);
-
-	boolean contains(@NotNull final UhcPlayer player);
-
-	boolean contains(@Nullable final UUID uuid);
-
-	default List<UhcPlayer> lifePlayers() {
-		return members().stream()
-			.filter(UhcPlayer::isLife)
-			.toList();
-	}
 
 }

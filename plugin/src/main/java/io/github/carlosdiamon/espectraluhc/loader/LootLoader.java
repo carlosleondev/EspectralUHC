@@ -1,14 +1,16 @@
 package io.github.carlosdiamon.espectraluhc.loader;
 
 import com.google.gson.JsonParser;
+import es.revengenetwork.storage.gson.codec.JsonReader;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.loot.LootManager;
 import io.github.carlosdiamon.espectraluhc.loot.recipe.LootItem;
 import io.github.carlosdiamon.espectraluhc.loot.recipe.LootStructure;
 import io.github.carlosdiamon.espectraluhc.loot.recipe.LootStructureImpl;
-import io.github.carlosdiamon.espectraluhc.persistance.json.JsonCodecReader;
-import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
+import io.github.carlosdiamon.espectraluhc.world.config.WorldConfig;
+import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
+import org.intellij.lang.annotations.Subst;
 import org.slf4j.Logger;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Named;
@@ -24,7 +26,7 @@ public class LootLoader implements Loader {
 	@Inject private LootManager lootManager;
 	@Inject @Named("loot-table") private Path path;
 	@Inject private Logger logger;
-	@Inject private ConfigHandler<UhcConfig> configHandler;
+	@Inject private ConfigHandler<WorldConfig> configHandler;
 
 	@Override
 	public void load() {
@@ -61,7 +63,6 @@ public class LootLoader implements Loader {
 		});
 	}
 
-	// TODO: lazy mode, refactor in future....
 	private LootStructure loadLootTable(final Path path) throws IOException {
 		if (!Files.exists(path)) {
 			logger.error("[LootLoader] Loot table {} does not exist.", path.getFileName());
@@ -71,45 +72,57 @@ public class LootLoader implements Loader {
 		final var json = Files.readString(path, StandardCharsets.UTF_8);
 		final var jsonObject = JsonParser.parseString(json).getAsJsonObject();
 
-		final var reader = JsonCodecReader.create(jsonObject);
 
-		final var structureKey = reader.readObject("loot_type", obj -> NamespacedKey.fromString(obj.getAsString()));
+		final var reader = JsonReader.create(jsonObject);
+		@Subst(Key.MINECRAFT_NAMESPACE)
+		final var stringKey = reader.readString("loot_type");
 
-		if (structureKey == null) {
-			logger.error("[LootLoader] Loot table {} does not have a loot_type.", path.getFileName());
+		if (stringKey == null) {
+			logger.error("[LootLoader] Loot table {} It does not have NamespacedKey, it is empty.", path.getFileName());
 			return null;
 		}
 
-		final var name = reader.readString("name", "unnamed-loot-table");
+		final var key = NamespacedKey.fromString(stringKey);
 
-		final var lootStructure = new LootStructureImpl(structureKey, name);
-
-		ArrayList<LootItem> items = reader.readObject("items", obj -> {
-			final var arr = obj.getAsJsonArray();
-
-			if (arr == null || arr.isEmpty()) {
-				return new ArrayList<>();
-			}
-			final var arrList = new ArrayList<LootItem>();
-
-			arr.forEach(item -> {
-				final var itemObj = item.getAsJsonObject();
-				final var objReader = JsonCodecReader.create(itemObj);
-				arrList.add(new LootItem(
-					NamespacedKey.fromString(itemObj.get("item").getAsString()),
-					objReader.readInt("min", 1),
-					objReader.readInt("max", 1),
-					objReader.readBoolean("add", true)
-				));
-			});
-			return arrList;
-		});
-
-		if (items != null && !items.isEmpty()) {
-			items.forEach(lootStructure::addLoot);
+		if (key == null) {
+			logger.error("[LootLoader] Loot table {} NamespacedKey provided not valid.", path.getFileName());
+			return null;
 		}
 
-		return lootStructure;
+		final var name = reader.readString("name");
+		final var active = reader.readBoolean("active");
+
+		final var structure = new LootStructureImpl(key, name, active);
+
+		final var loots = reader.readCollection("items", ArrayList::new, loot -> {
+			final var readerLoot = JsonReader.create(loot);
+
+			@Subst(Key.MINECRAFT_NAMESPACE)
+			final var lootStrKey = readerLoot.readString("item");
+			final var min = readerLoot.readInt("min");
+			final var max = readerLoot.readInt("max");
+			final var add = readerLoot.readBoolean("add");
+
+			if (lootStrKey == null) {
+				throw new IllegalArgumentException("[LootLoader] The loot table %s, an item does not have a NamespacedKey, it is empty.".formatted(path.getFileName()));
+			}
+
+			final var lootKey = NamespacedKey.fromString(lootStrKey);
+
+			if (lootKey == null) {
+				throw new IllegalArgumentException("[LootLoader] The loot table %s, an item NamespacedKey provided not valid.".formatted(path.getFileName()));
+			}
+
+			return new LootItem(lootKey, min, max, add);
+		});
+
+		if (loots == null || loots.isEmpty()) {
+			logger.error("[LootLoader] Loot table {} does not have any loot.", path.getFileName());
+			return null;
+		}
+
+		loots.forEach(structure::addLoot);
+		return structure;
 	}
 
 }

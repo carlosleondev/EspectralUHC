@@ -17,7 +17,7 @@ public class LootListener implements Listener {
 
 	@EventHandler(priority = EventPriority.LOWEST)
 	public void onLoot(final LootGenerateEvent event) {
-		final var structure = manager.structure(event.getLootTable().getKey());
+		final var structure = manager.structure(event.getLootTable().getKey().asString());
 		if (structure == null || !structure.isActive()) {
 			return;
 		}

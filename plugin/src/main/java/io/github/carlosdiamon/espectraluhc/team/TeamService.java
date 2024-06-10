@@ -10,7 +10,6 @@ import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
 import io.github.carlosdiamon.espectraluhc.team.manager.TeamManager;
 import io.github.carlosdiamon.espectraluhc.uhc.Stage;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -33,13 +32,19 @@ public class TeamService {
 	@Inject private Uhc uhc;
 
 	public void deleteAllTeams(@NotNull final Player player) {
-		if (uhc.stage() != Stage.UHC) {
+		if (uhc.stage() == Stage.UHC) {
 			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
 
-		teamStorage.removeAll();
+		clearTeams();
 		messageHandler.send(player, "team.delete-all", DecorationType.SUCCESS);
+	}
+
+	private void clearTeams() {
+		playerStorage.players().forEach(uhcPlayer -> uhcPlayer.teamId(null));
+		teamStorage.removeAll();
+		uhc.aliveTeams(0);
 	}
 
 	public void generateTeamRandom(@NotNull final Player player) {
@@ -48,9 +53,8 @@ public class TeamService {
 			return;
 		}
 
-		teamStorage.removeAll();
-
 		pluginExecutor.run(() -> {
+			clearTeams();
 			final var players = new ArrayList<>(playerStorage.players());
 			Collections.shuffle(players);
 
@@ -62,7 +66,7 @@ public class TeamService {
 
 				if (team != null) {
 					for (int j = i + 1; j < i + teamSize && j < players.size(); j++) {
-						team.addPlayer(players.get(j));
+						team.addMember(players.get(j));
 					}
 				} else {
 					messageHandler.send(player, "team.error.create", DecorationType.ERROR);
@@ -79,26 +83,28 @@ public class TeamService {
 			return;
 		}
 
-		teamStorage.removeAll();
-
 		pluginExecutor.run(() -> {
+			clearTeams();
 			final var players = new ArrayList<>(playerStorage.players());
 			Collections.shuffle(players);
 			final var maxSize = players.size() / 2;
 
-			final var config = configHandler.get();
+			final var config = configHandler.get().creator();
+
+			final var readCreator = config.redTeam();
+			final var blueCreator = config.blueTeam();
 
 			final var teamRed = teamManager.createRiggedTeam(
-				config.redTeam().name(),
-				config.redTeam().color(),
-				config.redTeam().icon(),
+				readCreator.name(),
+				readCreator.color(),
+				readCreator.icon(),
 				true
 			);
 
 			final var blue = teamManager.createRiggedTeam(
-				config.blueTeam().name(),
-				config.blueTeam().color(),
-				config.blueTeam().icon(),
+				blueCreator.name(),
+				blueCreator.color(),
+				blueCreator.icon(),
 				true
 			);
 
@@ -109,14 +115,40 @@ public class TeamService {
 
 			for (int i = 0; i < players.size(); i++) {
 				if (i < maxSize) {
-					teamRed.addPlayer(players.get(i));
+					teamRed.addMember(players.get(i));
 				} else {
-					blue.addPlayer(players.get(i));
+					blue.addMember(players.get(i));
 				}
 			}
 
 			messageHandler.send(player, "team.shuffle", DecorationType.SUCCESS);
 		});
+	}
+
+	public void openInventory(
+		@NotNull final Player player,
+		@NotNull final UhcTeam team
+	) {
+		if (uhc.stage() == Stage.LOBBY) {
+			messageHandler.send(player, "game.error.game-inactive", DecorationType.ERROR);
+			return;
+		}
+
+		final var resolver = ComponentArgument.resolveObject(team.name());
+
+		if (!data.teamInventory()) {
+			messageHandler.send(player, "team.error.inventory", DecorationType.INFO, resolver);
+			return;
+		}
+
+		if (!team.contains(player.getUniqueId())) {
+			messageHandler.send(player, "team.error.no-same-team", DecorationType.ERROR, resolver);
+			return;
+		}
+
+		final var inventory = team.inventory();
+
+		player.openInventory(inventory);
 	}
 
 }

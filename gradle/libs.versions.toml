@@ -3,7 +3,7 @@
 # Gradle Plugins
 shadow = "8.1.1"
 pluginyml = "0.6.0"
-paperdev = "1.5.3"
+paperdev = "1.5.13"
 
 # Utilities
 annotation = "24.1.0"
@@ -23,7 +23,7 @@ miniplaceholders = "2.2.3"
 
 placeholderapi = "2.11.5"
 
-skinrestorer = "15.0.4"
+skinrestorer = "15.0.11"
 
 adventure = "4.14.0"
 
@@ -31,9 +31,11 @@ slf4j = "2.0.9"
 
 gson = "2.10.1"
 
-scoreboard = "2.1.1"
+scoreboard = "2.1.2"
 
 cache = "3.1.8"
+
+storage = "3.6.0"
 
 [libraries]
 
@@ -67,6 +69,10 @@ scoreboard-impl = { group = "com.github.megavexnetwork.scoreboard-library", name
 scoreboard-packet = { group = "com.github.megavexnetwork.scoreboard-library", name = "scoreboard-library-modern", version.ref = "scoreboard" }
 
 cache = { group = "com.github.ben-manes.caffeine", name = "caffeine", version.ref = "cache" }
+
+storage-api = { group = "es.revengenetwork", name = "storage-api", version.ref = "storage" }
+storage-codec = { group = "es.revengenetwork", name = "storage-api-codec", version.ref = "storage" }
+storage-gson = { group = "es.revengenetwork", name = "storage-gson-dist", version.ref = "storage" }
 
 [plugins]
 

@@ -4,6 +4,7 @@ import io.github.carlosdiamon.espectraluhc.component.ColorHex;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Comment;
 
+import java.util.Arrays;
 import java.util.List;
 
 @ConfigSerializable
@@ -14,12 +15,24 @@ public class TeamConfig {
 	private TeamModule module = new TeamModule();
 	@Comment("Config Module")
 	private TeamSetting setting = new TeamSetting();
-
+	@Comment("Team Creator Module")
+	private TeamCreatorModule creator = new TeamCreatorModule();
 	@Comment("Inventory Module")
 	private TeamInventory inventory = new TeamInventory();
 
-	private TeamCustom redTeam = new TeamCustom("[R]", "Red", ColorHex.of("red_team", "#E12112"));
-	private TeamCustom blueTeam = new TeamCustom("[B]", "Blue",ColorHex.of("blue_team", "#123BE1"));
+	@ConfigSerializable
+	public static class TeamCreatorModule {
+		private TeamCustom redTeam = new TeamCustom("[R]", "Red", ColorHex.of("red_team", "#E12112"));
+		private TeamCustom blueTeam = new TeamCustom("[B]", "Blue",ColorHex.of("blue_team", "#123BE1"));
+
+		public TeamCustom redTeam() {
+			return redTeam;
+		}
+
+		public TeamCustom blueTeam() {
+			return blueTeam;
+		}
+	}
 
 	@ConfigSerializable
 	public static class TeamModule {
@@ -27,7 +40,7 @@ public class TeamConfig {
 		@Comment("Characters that a device name can accept [https://regexr.com/]")
 		private String regex = "^[a-zA-Z0-9_]{3,12}$";
 		private String deathIcon = "[Death]";
-		private List<String> icons = List.of(
+		private List<String> icons = Arrays.asList(
 			"[A]",
 			"[B]",
 			"[C]",
@@ -40,7 +53,7 @@ public class TeamConfig {
 			"[J]"
 		);
 
-		private List<ColorHex> colors = List.of(
+		private List<ColorHex> colors = Arrays.asList(
 			ColorHex.of("red", "#E12112"),
 			ColorHex.of("orange", "#E18612"),
 			ColorHex.of("green", "#47E112"),
@@ -163,15 +176,11 @@ public class TeamConfig {
 		return setting;
 	}
 
-	public TeamCustom redTeam() {
-		return redTeam;
+	public TeamCreatorModule creator() {
+		return creator;
 	}
 
 	public TeamInventory inventory() {
 		return inventory;
-	}
-
-	public TeamCustom blueTeam() {
-		return blueTeam;
 	}
 }

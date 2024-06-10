@@ -4,8 +4,8 @@ import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.BaseGui;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
-import io.github.carlosdiamon.espectraluhc.chapter.ChapterManager;
 import io.github.carlosdiamon.espectraluhc.chapter.Chapter;
+import io.github.carlosdiamon.espectraluhc.chapter.ChapterManager;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
 import net.kyori.adventure.text.Component;
@@ -27,11 +27,6 @@ public class ChapterModifyMenu
 
 	public ChapterModifyMenu() {
 		super("chapter-menu", "uhc.host");
-	}
-
-	@Override
-	public void create(final @NotNull Player player) {
-		create(player, null);
 	}
 
 	@Override
@@ -82,17 +77,13 @@ public class ChapterModifyMenu
 					                    .hasCustomModelData());
 			});
 
-			final var chapter = manager.chapters()
-				                    .getChapter(chapterId);
+			final var chapter = manager.chapter(chapterId);
 
-			if (chapter != null && chapter.items()
-				                       .size() > 0) {
+			if (chapter != null && chapter.items().size() > 0) {
 				storage.addItem(chapter.items()
 					                .stream()
-					                .map(item -> ItemBuilder.from(item)
-						                             .asGuiItem())
-					                .toArray(
-						                GuiItem[]::new));
+					                .map(item -> ItemBuilder.from(item).asGuiItem())
+					                .toArray(GuiItem[]::new));
 			}
 
 			storage.setCloseGuiAction(action -> {
@@ -114,11 +105,9 @@ public class ChapterModifyMenu
 					return;
 				}
 
-				final var ref = manager.chapters()
-					                .getChapter(chapterId);
+				final var ref = manager.chapter(chapterId);
 				if (ref == null) {
-					manager.chapters()
-						.addChapter(new Chapter(chapterId, items));
+					manager.addChapter(new Chapter(chapterId, items));
 				} else {
 					ref.items(items);
 				}

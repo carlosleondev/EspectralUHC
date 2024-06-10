@@ -20,6 +20,8 @@ public interface UhcPlayerStorage {
 
 	@NotNull Collection<UhcPlayer> players();
 
-	@NotNull Collection<UhcPlayer> lifePlayers();
+	@NotNull Collection<UhcPlayer> playersWithoutTeam();
+
+	@NotNull Collection<UhcPlayer> alivePlayers();
 
 }

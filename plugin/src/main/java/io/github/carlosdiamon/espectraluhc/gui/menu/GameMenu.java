@@ -1,5 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.gui.menu;
 
+import dev.triumphteam.gui.guis.BaseGui;
 import io.github.carlosdiamon.espectraluhc.gui.menu.config.SettingMenu;
 import io.github.carlosdiamon.espectraluhc.gui.menu.world.WorldMenu;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
@@ -9,6 +10,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
 
@@ -22,7 +24,7 @@ public class GameMenu extends AbstractMenu {
 	@Inject private WorldMenu worldMenu;
 
 	public GameMenu() {
-		super("uhc", "uhc.host");
+		super("uhc", "host");
 	}
 
 	@Override
@@ -34,6 +36,11 @@ public class GameMenu extends AbstractMenu {
 		gui.setItem(30, createItem("settings", action -> settingMenu.create(player, gui)));
 		gui.setItem(32, createItem("world", action -> worldMenu.create(player, gui)));
 		gui.open(player);
+	}
+
+	@Override
+	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
+		create(player);
 	}
 
 }

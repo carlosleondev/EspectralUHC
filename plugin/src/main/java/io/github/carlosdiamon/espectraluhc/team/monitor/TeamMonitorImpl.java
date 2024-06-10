@@ -29,27 +29,27 @@ public class TeamMonitorImpl
 
 	@Override
 	public void addPlayer(
-		@NotNull final UhcPlayer player,
-		@NotNull final Player uhcPlayer,
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final Player player,
 		@NotNull final UhcTeam team
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
-			messageHandler.send(uhcPlayer, "game.error.game-active", DecorationType.ERROR);
+			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
 		final var resolver = TagResolver.resolver(
-			ComponentArgument.resolveObject(team.name(), uhcPlayer.name()),
-			Placeholder.styling("team_color", team.colorKyori()),
+			ComponentArgument.resolveObject(team.name(), player.name()),
+			Placeholder.styling("team_color", team.color().kyori()),
 			ComponentArgument.resolve(team)
 		);
 
-		if (player.hasTeam()) {
-			messageHandler.send(uhcPlayer, "team.error.already", DecorationType.ERROR, resolver);
+		if (uhcPlayer.hasTeam()) {
+			messageHandler.send(player, "team.error.already", DecorationType.ERROR, resolver);
 			return;
 		}
 
-		team.addPlayer(player);
-		messageHandler.send(uhcPlayer, "team.join", DecorationType.SUCCESS, resolver);
+		team.addMember(uhcPlayer);
+		messageHandler.send(player, "team.join", DecorationType.SUCCESS, resolver);
 		teamHelper.notifyTeam("team.joined", team, resolver, false);
 	}
 
@@ -60,23 +60,23 @@ public class TeamMonitorImpl
 		@NotNull final UhcPlayer target,
 		@NotNull final UhcTeam team
 	) {
-		if (teamHelper.checkMember(target, team)) {
+		if (team.uniqueId().equals(target.uniqueId())) {
 			messageHandler.send(player, "team.error.already", DecorationType.ERROR);
 			return;
 		}
 
-		if (!teamHelper.checkOwner(uhcPlayer, team)) {
+		if (teamHelper.checkOwner(uhcPlayer, player, team)) {
 			messageHandler.send(player, "command.error.no-permission", DecorationType.ERROR);
 			return;
 		}
 
 		final var resolver = TagResolver.resolver(
 			ComponentArgument.resolveObject(target.username()),
-			Placeholder.styling("team_color", team.colorKyori()),
+			Placeholder.styling("team_color", team.color().kyori()),
 			ComponentArgument.resolve(team)
 		);
 
-		team.addPlayer(target);
+		team.addMember(target);
 		messageHandler.send(player, "team.join", DecorationType.SUCCESS, resolver);
 		teamHelper.notifyTeam("team.joined", team, resolver, false);
 	}
@@ -94,43 +94,39 @@ public class TeamMonitorImpl
 			return;
 		}
 
-		if (!teamHelper.checkOwner(uhcPlayer, team)) {
+		if (teamHelper.checkOwner(uhcPlayer, player, team)) {
 			messageHandler.send(player, "command.error.no-permission", DecorationType.ERROR);
 			return;
 		}
 
 		final var resolver = TagResolver.resolver(
 			ComponentArgument.resolveObject(playerTarget.name()),
-			Placeholder.styling("team_color", team.colorKyori()),
+			Placeholder.styling("team_color", team.color().kyori()),
 			ComponentArgument.resolve(team)
 		);
 
-		if (uhcPlayer.equals(team.captain())) {
-			messageHandler.send(player, "team.error.already-captain", DecorationType.ERROR,
+		if (!team.uniqueId().equals(target.uniqueId())) {
+			messageHandler.send(player, "team.error.no-same-team", DecorationType.ERROR,
 			                    resolver
 			);
 			return;
 		}
 
-		if (!(target.hasTeam() || teamHelper.checkMember(target, team))) {
-			messageHandler.send(player, "team.error.no-same", DecorationType.ERROR,
-			                    resolver
-			);
+		if (target.uniqueId().equals(team.owner())) {
+			messageHandler.send(player, "team.error.already-captain", DecorationType.ERROR, resolver);
 			return;
 		}
 
-		team.captain(uhcPlayer);
-		team.addPlayer(uhcPlayer);
-
-		teamHelper.notifyTeam("team.promote", team, resolver, false);
+		team.owner(uhcPlayer.uniqueId());
+		teamHelper.notifyTeam("team.promote", team, resolver);
 	}
 
 	@Override
 	public void renameTeam(
-		final @NotNull UhcPlayer uhcPlayer,
-		final @NotNull Player player,
-		final @NotNull UhcTeam team,
-		final @NotNull String name
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final Player player,
+		@NotNull final UhcTeam team,
+		@NotNull final String name
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
 			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
@@ -156,7 +152,7 @@ public class TeamMonitorImpl
 		}
 
 		team.name(name);
-		teamHelper.notifyTeam("team.rename", team, resolver, false);
+		teamHelper.notifyTeam("team.rename", team, resolver);
 	}
 
 	@Override
@@ -178,16 +174,44 @@ public class TeamMonitorImpl
 
 		team.color(color);
 		teamHelper.notifyTeam("team.recolor", team,
-		                      TagResolver.resolver(ComponentArgument.resolveObject(color.toString()),
-		                                           ComponentArgument.resolve(team))
-			, false);
+		                      TagResolver.resolver(
+														ComponentArgument.resolveObject(color),
+														ComponentArgument.resolve(team),
+														Placeholder.styling("team_color", team.color().kyori())
+		                      ));
+	}
+
+	@Override
+	public void iconTeam(
+		final @NotNull UhcPlayer uhcPlayer,
+		final @NotNull Player player,
+		final @NotNull UhcTeam team,
+		final @NotNull String icon
+	) {
+		if (uhc.stage() != Stage.LOBBY) {
+			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
+			return;
+		}
+
+		if (!teamHelper.checkOwner(uhcPlayer, team)) {
+			messageHandler.send(player, "command.error.no-permission", DecorationType.ERROR);
+			return;
+		}
+
+		team.icon(icon);
+		teamHelper.notifyTeam("team.icon", team,
+		                      TagResolver.resolver(
+														ComponentArgument.resolveObject(icon),
+			                      ComponentArgument.resolve(team),
+			                      Placeholder.styling("team_color", team.color().kyori())
+		                      ));
 	}
 
 	@Override
 	public void leavePlayer(
-		final @NotNull UhcPlayer uhcPlayer,
-		final @NotNull Player player,
-		final @NotNull UhcTeam team
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final Player player,
+		@NotNull final UhcTeam team
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
 			messageHandler.send(player, "game.error.game-active", DecorationType.ERROR);
@@ -196,7 +220,7 @@ public class TeamMonitorImpl
 
 		final var resolver = TagResolver.resolver(
 			ComponentArgument.resolveObject(player.name()),
-			Placeholder.styling("team_color", team.colorKyori()),
+			Placeholder.styling("team_color", team.color().kyori()),
 			ComponentArgument.resolve(team)
 		);
 
@@ -205,60 +229,53 @@ public class TeamMonitorImpl
 			return;
 		}
 
-		if (team.captain() == null) {
+		if (team.owner() == null) {
 			messageHandler.send(player, "team.error.rigged-action", DecorationType.ERROR, resolver);
 			return;
 		}
 
-		team.removePlayer(uhcPlayer);
+		team.removeMember(uhcPlayer);
 		messageHandler.send(player, "team.leave", DecorationType.INFO, resolver);
 		teamHelper.notifyTeam("team.left", team, resolver, false);
 	}
 
 	@Override
 	public void kickPlayerToTeam(
-		@NotNull final UhcPlayer reference,
-		@NotNull final Player playerReference,
-		@NotNull final UhcPlayer target,
-		@NotNull final Player playerTarget,
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final Player player,
+		@NotNull final UhcPlayer uhcTarget,
+		@NotNull final Player target,
 		@NotNull final UhcTeam team
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
-			messageHandler.send(playerReference, "command.error.active-game", DecorationType.ERROR);
+			messageHandler.send(player, "command.error.active-game", DecorationType.ERROR);
 			return;
 		}
 
 		final var resolver = TagResolver.resolver(
-			ComponentArgument.resolveObject(playerTarget.name(), playerReference.name()),
+			ComponentArgument.resolveObject(team.name(), target.name(), player.name()),
 			ComponentArgument.resolve(team),
-			Placeholder.styling("team_color", team.colorKyori())
+			Placeholder.styling("team_color", team.color().kyori())
 		);
 
-		if (reference.equals(target)) {
-			messageHandler.send(playerReference, "command.error.no-self", DecorationType.ERROR);
+		if (uhcPlayer.equals(uhcTarget)) {
+			messageHandler.send(player, "command.error.no-self", DecorationType.ERROR);
 			return;
 		}
 
-		if (!teamHelper.checkOwner(reference, team)) {
-			messageHandler.send(playerReference, "command.error.no-permission", DecorationType.ERROR);
+		if (teamHelper.checkOwner(uhcPlayer, player, team)) {
+			messageHandler.send(player, "command.error.no-permission", DecorationType.ERROR);
 			return;
 		}
 
-		if (!target.hasTeam()) {
-			messageHandler.send(playerReference, "team.error.no-team", DecorationType.ERROR, resolver);
+		if (!team.uniqueId().equals(uhcTarget.teamId())) {
+			messageHandler.send(player, "team.error.no-same-team", DecorationType.ERROR, resolver);
 			return;
 		}
 
-		if (!teamHelper.checkMember(target, team)) {
-			messageHandler.send(playerReference, "team.error.no-same", DecorationType.ERROR, resolver);
-			return;
-		}
-
-		team.removePlayer(target);
-
-		messageHandler.send(playerReference, "team.kick", DecorationType.INFO, resolver);
-		messageHandler.send(playerReference, "team.leave", DecorationType.INFO, resolver);
-
-		teamHelper.notifyTeam("team.left", team, resolver, false);
+		team.removeMember(uhcTarget);
+		messageHandler.send(player, "team.kick", DecorationType.INFO, resolver);
+		messageHandler.send(target, "team.kicked", DecorationType.INFO, resolver);
+		teamHelper.notifyTeam("team.left", team, resolver);
 	}
 }

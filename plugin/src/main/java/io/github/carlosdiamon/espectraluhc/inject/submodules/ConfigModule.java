@@ -8,11 +8,13 @@ import io.github.carlosdiamon.espectraluhc.config.FileConfig;
 import io.github.carlosdiamon.espectraluhc.config.serializer.ColorHexTypeSerializer;
 import io.github.carlosdiamon.espectraluhc.config.serializer.ItemStackTypeSerializer;
 import io.github.carlosdiamon.espectraluhc.config.serializer.PotionEffectTypeSerializer;
+import io.github.carlosdiamon.espectraluhc.config.serializer.SoundTypeSerializer;
 import io.github.carlosdiamon.espectraluhc.player.config.PlayerConfig;
 import io.github.carlosdiamon.espectraluhc.scoreboard.config.BoardConfig;
 import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
 import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
-import io.github.carlosdiamon.espectraluhc.lobby.config.LobbyConfig;
+import io.github.carlosdiamon.espectraluhc.world.config.WorldConfig;
+import net.kyori.adventure.sound.Sound;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.slf4j.Logger;
@@ -46,11 +48,11 @@ public class ConfigModule
 
 	@Provides
 	@Singleton
-	public ConfigHandler<LobbyConfig> lobbyConfig(
+	public ConfigHandler<WorldConfig> worldConfig(
 		final Logger logger,
 		final Path path
 	) {
-		return ConfigHandler.load(logger, path, LobbyConfig.class, "lobby.conf");
+		return ConfigHandler.load(logger, path, WorldConfig.class, "world.conf");
 	}
 
 	@Provides
@@ -71,7 +73,11 @@ public class ConfigModule
 					                                                 PotionEffect.class,
 					                                                 PotionEffectTypeSerializer.INSTANCE)
 			                                    )
-		);
+			                                    .serializers(builder ->
+				                                                 builder.register(
+					                                                 Sound.class,
+					                                                 SoundTypeSerializer.INSTANCE)
+			                                    ));
 	}
 
 	@Provides
@@ -80,7 +86,19 @@ public class ConfigModule
 		final Logger logger,
 		final Path path
 	) {
-		return ConfigHandler.load(logger, path, UhcConfig.class, "uhc.conf");
+		return ConfigHandler.load(logger, path, UhcConfig.class, "uhc.conf",
+		                          loader -> loader.shouldCopyDefaults(true)
+			                                    .serializers(builder ->
+				                                                 builder.register(
+					                                                 PotionEffect.class,
+					                                                 PotionEffectTypeSerializer.INSTANCE)
+			                                    )
+			                                    .serializers(builder ->
+				                                                 builder.register(
+					                                                 Sound.class,
+					                                                 SoundTypeSerializer.INSTANCE)
+			                                    )
+		);
 	}
 
 	@Provides

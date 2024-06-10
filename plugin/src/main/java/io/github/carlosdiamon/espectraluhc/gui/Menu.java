@@ -7,10 +7,13 @@ import org.jetbrains.annotations.Nullable;
 
 public interface Menu {
 
-	void create(@NotNull final Player player);
-
-	default void create(@NotNull final Player player, @Nullable final BaseGui previousMenu) {
-		create(player);
+	default void create(@NotNull final Player player) {
+		create(player, null);
 	}
+
+	void create(
+		@NotNull final Player player,
+		@Nullable final BaseGui previousMenu
+	);
 
 }

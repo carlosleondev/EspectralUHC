@@ -8,7 +8,7 @@ import io.github.carlosdiamon.espectraluhc.config.FileConfig;
 import io.github.carlosdiamon.espectraluhc.scoreboard.config.BoardConfig;
 import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
 import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
-import io.github.carlosdiamon.espectraluhc.lobby.config.LobbyConfig;
+import io.github.carlosdiamon.espectraluhc.world.config.WorldConfig;
 import me.fixeddev.commandflow.annotated.CommandClass;
 import me.fixeddev.commandflow.annotated.annotation.Command;
 import me.fixeddev.commandflow.bukkit.annotation.Sender;
@@ -24,7 +24,7 @@ public class ReloadCommand
 
 	@Inject private MessageHandler messageHandler;
 	@Inject private ConfigHandler<BoardConfig> boardConfig;
-	@Inject private ConfigHandler<LobbyConfig> lobbyConfig;
+	@Inject private ConfigHandler<WorldConfig> worldConfig;
 	@Inject private ConfigHandler<ChapterConfig> chapterConfig;
 	@Inject private ConfigHandler<UhcConfig> uhcConfig;
 	@Inject private ConfigHandler<TeamConfig> teamConfig;
@@ -35,7 +35,7 @@ public class ReloadCommand
 	public void reload(@Sender Player sender) {
 		CompletableFuture.allOf(
 				boardConfig.reload(),
-				lobbyConfig.reload(),
+				worldConfig.reload(),
 				chapterConfig.reload(),
 				uhcConfig.reload(),
 				teamConfig.reload(),

@@ -5,7 +5,6 @@ import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.util.ComponentUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.Context;
 import net.kyori.adventure.text.minimessage.ParsingException;
 import net.kyori.adventure.text.minimessage.tag.Tag;
@@ -30,6 +29,8 @@ public record UhcResolver(
 			return Tag.selfClosingInserting(Component.text(player.kills()));
 		}
 
+		final var owner = team != null ? team.owner() : null;
+
 		return switch (name) {
 			case "team_name" -> Tag.preProcessParsed(team != null ?
 			                                         team.name() :
@@ -37,13 +38,9 @@ public record UhcResolver(
 			case "team_icon" -> Tag.preProcessParsed(team != null ?
 			                                         team.icon() :
 			                                         deathIcon);
-			case "team_color" -> Tag.styling(builder -> builder.color(team != null ? team.colorKyori() :NamedTextColor.GRAY));
+			case "team_color" -> Tag.styling(builder -> builder.color(team != null ? team.color().kyori() :NamedTextColor.GRAY));
 			case "team_kills" -> Tag.selfClosingInserting(team != null ? Component.text(team.kills()) : Component.text(0));
-			case "team_captain" -> Tag.preProcessParsed(team != null && team.captain() != null
-			                                            ?
-			                                            team.captain()
-				                                            .username() :
-			                                            "");
+			case "team_captain" -> Tag.preProcessParsed(owner != null ? owner.toString() : "");
 			case "team_size" -> Tag.selfClosingInserting(team != null ?
 			                                             Component.text(team.members()
 				                                                            .size()) :
