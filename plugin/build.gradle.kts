@@ -73,9 +73,6 @@ dependencies {
 
 	implementation(libs.gson)
 
-	implementation(libs.storage.codec)
-	implementation(libs.storage.gson)
-
 	runtimeOnly(libs.scoreboard.impl)
 	runtimeOnly(libs.scoreboard.packet)
 
@@ -89,5 +86,4 @@ dependencies {
 	implementation(libs.inject)
 	implementation(libs.gui)
 	implementation(libs.cache)
-
 }

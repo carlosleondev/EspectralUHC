@@ -11,8 +11,6 @@ dependencies {
 
 	implementation(libs.gson)
 
-	implementation(libs.storage.api)
-
 	implementation(platform("com.intellectualsites.bom:bom-newest:1.40"))
 	compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Core")
 	compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit") { isTransitive = false }

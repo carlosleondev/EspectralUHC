@@ -2,9 +2,9 @@ package io.github.carlosdiamon.espectraluhc.backup.adapter;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import es.revengenetwork.storage.gson.codec.JsonReader;
-import es.revengenetwork.storage.gson.codec.JsonWriter;
 import io.github.carlosdiamon.espectraluhc.backup.BackupAdapter;
+import io.github.carlosdiamon.espectraluhc.persistance.JsonReader;
+import io.github.carlosdiamon.espectraluhc.persistance.JsonWriter;
 import io.github.carlosdiamon.espectraluhc.uhc.Stage;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.UhcImpl;
@@ -19,7 +19,7 @@ public class GameAdapter implements BackupAdapter<Uhc> {
 	@Override
 	public @NotNull JsonElement serialize() {
 		return JsonWriter.create()
-			       .writeUuid("_id", uhc.uhcGameId())
+			       .writeUniqueId("_id", uhc.uhcGameId())
 			       .writeString("host", uhc.host())
 			       .writeNumber("currentChapter", uhc.currentChapter())
 			       .writeString("stage", uhc.stage().name())
@@ -36,7 +36,7 @@ public class GameAdapter implements BackupAdapter<Uhc> {
 	public @NotNull Uhc deserialize(@NotNull final JsonObject jsonObject) {
 		final var reader = JsonReader.create(jsonObject);
 		return new UhcImpl(
-			reader.readUuid("_id"),
+			reader.readUniqueId("_id"),
 			reader.readString("host"),
 			Stage.valueOf(reader.readString("stage")),
 			reader.readInt("currentChapter"),

@@ -2,10 +2,10 @@ package io.github.carlosdiamon.espectraluhc.backup.adapter;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import es.revengenetwork.storage.gson.codec.JsonReader;
-import es.revengenetwork.storage.gson.codec.JsonWriter;
 import io.github.carlosdiamon.espectraluhc.backup.BackupAdapter;
 import io.github.carlosdiamon.espectraluhc.component.ColorHex;
+import io.github.carlosdiamon.espectraluhc.persistance.JsonReader;
+import io.github.carlosdiamon.espectraluhc.persistance.JsonWriter;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamImpl;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
@@ -32,7 +32,7 @@ public class TeamAdapter implements BackupAdapter<Collection<UhcTeam>> {
 		return JsonWriter.create()
 			       .writeCollection("team", teams, team -> {
 							 return JsonWriter.create()
-								        .writeUuid("_id", team.uniqueId())
+								        .writeUniqueId("_id", team.uniqueId())
 								        .writeString("name", team.name())
 								        .writeObject("color", team.color(), color -> {
 									        return JsonWriter.create()
@@ -41,7 +41,7 @@ public class TeamAdapter implements BackupAdapter<Collection<UhcTeam>> {
 										               .end();
 								        })
 								        .writeNumber("kills", team.kills())
-								        .writeUuid("owner", team.owner())
+								        .writeUniqueId("owner", team.owner())
 								        .writeRawCollection("members", team.members())
 								        .end();
 			       })
@@ -53,7 +53,7 @@ public class TeamAdapter implements BackupAdapter<Collection<UhcTeam>> {
 		final var collection = JsonReader.create(jsonObject)
 			                       .readCollection("team", HashSet::new, serialized -> {
 				                       final var reader = JsonReader.create(serialized);
-				                       final var uniqueId = reader.readUuid("_id");
+				                       final var uniqueId = reader.readUniqueId("_id");
 				                       var name = reader.readString("name");
 
 															 final var colorReader = JsonReader.create(serialized.getAsJsonObject("color"));
@@ -61,7 +61,7 @@ public class TeamAdapter implements BackupAdapter<Collection<UhcTeam>> {
 				                       final var color = ColorHex.of(colorReader.readString("name"), colorReader.readString("hex"));
 				                       final var icon = reader.readString("icon");
 				                       final var life = reader.readBoolean("life");
-				                       final var owner = reader.readUuid("owner");
+				                       final var owner = reader.readUniqueId("owner");
 															 final var kills = reader.readInt("kills");
 
 															 if (name == null) {

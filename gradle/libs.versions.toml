@@ -35,8 +35,6 @@ scoreboard = "2.1.2"
 
 cache = "3.1.8"
 
-storage = "3.6.0"
-
 [libraries]
 
 annotation = { group = "org.jetbrains", name = "annotations", version.ref = "annotation" }
@@ -69,10 +67,6 @@ scoreboard-impl = { group = "com.github.megavexnetwork.scoreboard-library", name
 scoreboard-packet = { group = "com.github.megavexnetwork.scoreboard-library", name = "scoreboard-library-modern", version.ref = "scoreboard" }
 
 cache = { group = "com.github.ben-manes.caffeine", name = "caffeine", version.ref = "cache" }
-
-storage-api = { group = "es.revengenetwork", name = "storage-api", version.ref = "storage" }
-storage-codec = { group = "es.revengenetwork", name = "storage-api-codec", version.ref = "storage" }
-storage-gson = { group = "es.revengenetwork", name = "storage-gson-dist", version.ref = "storage" }
 
 [plugins]
 

@@ -2,12 +2,12 @@ package io.github.carlosdiamon.espectraluhc.backup.adapter;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import es.revengenetwork.storage.gson.codec.JsonReader;
-import es.revengenetwork.storage.gson.codec.JsonWriter;
 import io.github.carlosdiamon.espectraluhc.backup.BackupAdapter;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerImpl;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.persistance.JsonReader;
+import io.github.carlosdiamon.espectraluhc.persistance.JsonWriter;
 import net.kyori.adventure.key.Key;
 import org.intellij.lang.annotations.Subst;
 import org.jetbrains.annotations.NotNull;
@@ -29,8 +29,8 @@ public class PlayerAdapter implements BackupAdapter<Collection<UhcPlayer>> {
 			       .writeCollection("player", players, player -> {
 							 final var soundKey = player.soundKey();
 							 return JsonWriter.create()
-								        .writeUuid("_id", player.uniqueId())
-					              .writeUuid("teamId", player.teamId())
+								        .writeUniqueId("_id", player.uniqueId())
+					              .writeUniqueId("teamId", player.teamId())
 					              .writeString("username", player.username())
 								        .writeBoolean("life", player.isLife())
 								        .writeString("soundKey", soundKey == null ? null : soundKey.asString())
@@ -47,8 +47,8 @@ public class PlayerAdapter implements BackupAdapter<Collection<UhcPlayer>> {
 		final var collection = JsonReader.create(jsonObject)
 			       .readCollection("player", HashSet::new, serialized -> {
 							 final var reader = JsonReader.create(serialized);
-				       final var uniqueId = reader.readUuid("_id");
-				       final var teamId = reader.readUuid("teamId");
+				       final var uniqueId = reader.readUniqueId("_id");
+				       final var teamId = reader.readUniqueId("teamId");
 							 final var username = reader.readString("username");
 				       final var life = reader.readBoolean("life");
 
@@ -65,7 +65,6 @@ public class PlayerAdapter implements BackupAdapter<Collection<UhcPlayer>> {
 		if (collection == null) {
 			return Collections.emptyList();
 		}
-
 		return collection;
 	}
 }

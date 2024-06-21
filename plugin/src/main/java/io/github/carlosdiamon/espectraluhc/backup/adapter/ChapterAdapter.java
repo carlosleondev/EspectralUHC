@@ -2,12 +2,11 @@ package io.github.carlosdiamon.espectraluhc.backup.adapter;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import es.revengenetwork.storage.codec.ModelSerializer;
-import es.revengenetwork.storage.gson.codec.JsonReader;
-import es.revengenetwork.storage.gson.codec.JsonWriter;
 import io.github.carlosdiamon.espectraluhc.chapter.ChapterManager;
 import io.github.carlosdiamon.espectraluhc.backup.BackupAdapter;
 import io.github.carlosdiamon.espectraluhc.chapter.Chapter;
+import io.github.carlosdiamon.espectraluhc.persistance.JsonReader;
+import io.github.carlosdiamon.espectraluhc.persistance.JsonWriter;
 import io.github.carlosdiamon.espectraluhc.util.InventoryUtil;
 import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
@@ -23,6 +22,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.function.Function;
 
 @Singleton
 public class ChapterAdapter implements BackupAdapter<Collection<Chapter>> {
@@ -41,7 +41,7 @@ public class ChapterAdapter implements BackupAdapter<Collection<Chapter>> {
 			       .end();
 	}
 
-	private @NotNull ModelSerializer<PotionEffect, JsonObject> chapterEffects() {
+	private @NotNull Function<PotionEffect, JsonElement> chapterEffects() {
 		return effect -> JsonWriter.create()
 		               .writeString("type", effect.getType().getKey().toString())
 		               .writeNumber("duration", effect.getDuration())
