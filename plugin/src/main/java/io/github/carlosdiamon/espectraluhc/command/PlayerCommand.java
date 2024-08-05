@@ -3,11 +3,10 @@ package io.github.carlosdiamon.espectraluhc.command;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.gui.menu.user.UserMenu;
 import io.github.carlosdiamon.espectraluhc.player.PlayerService;
-import me.fixeddev.commandflow.annotated.CommandClass;
-import me.fixeddev.commandflow.annotated.annotation.Command;
-import me.fixeddev.commandflow.annotated.annotation.OptArg;
-import me.fixeddev.commandflow.bukkit.annotation.Sender;
 import org.bukkit.entity.Player;
+import team.unnamed.commandflow.annotated.CommandClass;
+import team.unnamed.commandflow.annotated.annotation.Command;
+import team.unnamed.commandflow.annotated.annotation.Sender;
 import team.unnamed.inject.Inject;
 
 
@@ -19,7 +18,7 @@ public class PlayerCommand
 
 	@Command(names = "user", permission = "espectral.player.menu", desc = "Open the user menu")
 	public void donorMenu(@Sender final Player player) {
-		userMenu.create(player);
+		userMenu.openInventory(player);
 	}
 
 	@Command(names = "fly", permission = "espectral.player.fly", desc = "Enable or disable the fly mode")
@@ -35,8 +34,7 @@ public class PlayerCommand
 	@Command(names = "ride", permission = "espectral.player.passenger", desc = "Enable or disable the ride mode")
 	public void playerRide(
 		@Sender final UhcPlayer uhcPlayer,
-		@Sender final Player player,
-		@OptArg final String target
+		@Sender final Player player
 	) {
 		playerService.playerRide(uhcPlayer, player, !uhcPlayer.isRide());
 	}

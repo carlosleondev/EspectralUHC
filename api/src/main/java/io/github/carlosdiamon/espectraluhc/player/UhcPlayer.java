@@ -5,6 +5,7 @@ import io.github.carlosdiamon.espectraluhc.component.argument.TagMapImpl;
 import io.github.carlosdiamon.espectraluhc.component.argument.TagArgument;
 
 import net.kyori.adventure.key.Key;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -69,5 +70,7 @@ public interface UhcPlayer
 	void ride(final boolean ride);
 
 	@Nullable Player player();
+
+	@NotNull OfflinePlayer offlinePlayer();
 
 }

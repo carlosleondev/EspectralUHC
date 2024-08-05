@@ -1,7 +1,6 @@
 package io.github.carlosdiamon.espectraluhc.gui.menu.config;
 
 import dev.triumphteam.gui.guis.BaseGui;
-import io.github.carlosdiamon.espectraluhc.chapter.ChapterService;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
 import io.github.carlosdiamon.espectraluhc.gui.menu.loot.LootMenu;
 import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
@@ -18,25 +17,44 @@ import java.util.List;
 public class SettingMenu
 	extends AbstractMenu {
 	@Inject private GameConfigurationData data;
-	@Inject private ChapterService chapterService;
 	@Inject private LootMenu lootMenu;
 	public SettingMenu() {
-		super("settings", "host");
+		super("settings");
 	}
 
 	@Override
-	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
-		final var gui = createGui(player);
+	public void openInventory(final @NotNull Player reference, final @Nullable BaseGui previousMenu) {
+		final var gui = menuProvider.createMenu(this);
+		menuProvider.menuFiller(gui, previousMenu, Material.GREEN_STAINED_GLASS_PANE);
+
+		final var itemProvider = menuProvider.createItemStackProvider(keyMenu);
+
+		gui.setItem(11, itemProvider.toggleBuilder("nether", data.netherEnabled())
+			                .action(data::netherEnabled)
+			                .build()
+		);
+		gui.setItem(13, itemProvider.toggleBuilder("end", data.netherEnabled())
+			                .action(data::endEnabled)
+			                .build()
+		);
+		gui.setItem(15, itemProvider.toggleBuilder("nerf-strength", data.netherEnabled())
+			                .action(data::nerfStrength)
+			                .build()
+		);
+		gui.setItem(29, itemProvider.toggleBuilder("nerf-bed", data.netherEnabled())
+			                .action(data::bedNerfEnabled)
+			                .build()
+		);
 
 		final var levels = List.of(-1, 0, 1, 2);
-		filler(gui, Material.GREEN_STAINED_GLASS_PANE);
-		gui.setItem(6, 5 , createBackItem(player, previousMenu));
-		createBooleanItem(gui, 11, "nether", data.netherEnabled(), nether -> data.netherEnabled(nether));
-		createBooleanItem(gui, 13, "end", data.endEnabled(), end -> data.endEnabled(end));
-		createBooleanItem(gui, 15, "nerf-strength", data.nerfStrength(), pvp -> data.nerfStrength(pvp));
-		createBooleanItem(gui, 29, "nerf-bed", data.bedNerfEnabled(), bed -> data.bedNerfEnabled(bed));
-		createOptionItem(gui, 31, "health", levels, data.levelEffect(), level -> chapterService.healthEffect(player, level));
-		gui.setItem(33, createItem("loot", action -> lootMenu.create(player, gui)));
-		gui.open(player);
+
+		gui.setItem(31, itemProvider.collectionBuilder("health", levels, data.levelEffect())
+			                .action(data::levelEffect)
+			                .build()
+		);
+
+		gui.setItem(33, itemProvider.createGuiItem("loot", action -> lootMenu.openInventory(reference, gui)));
+
+		gui.open(reference);
 	}
 }

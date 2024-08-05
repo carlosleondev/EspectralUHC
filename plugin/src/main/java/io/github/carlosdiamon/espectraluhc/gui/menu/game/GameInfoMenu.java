@@ -10,6 +10,7 @@ import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import io.github.carlosdiamon.espectraluhc.world.UhcWorld;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -25,18 +26,20 @@ public class GameInfoMenu extends AbstractMenu {
 
 
 	public GameInfoMenu() {
-		super("game-info", "host");
+		super("game-info", 3);
 	}
 
 	@Override
-	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
-		final var gui = createGui(player, 4);
-		gui.setItem(10, createItem("game", gameResolver()));
-		gui.setItem(12, createItem("team", teamResolver()));
-		gui.setItem(14, createItem("world", worldResolver()));
-		gui.setItem(16, createItem("setting", settingResolver()));
-		gui.setItem(31, createBackItem(player, previousMenu));
-		gui.open(player);
+	public void openInventory(final @NotNull Player reference, final @Nullable BaseGui previousMenu) {
+		final var gui = menuProvider.createMenu(this);
+		final var itemProvider = menuProvider.createItemStackProvider(keyMenu);
+		menuProvider.menuFiller(gui, previousMenu, Material.GREEN_STAINED_GLASS_PANE);
+		gui.setItem(10, itemProvider.createGuiItem("game", gameResolver()));
+		gui.setItem(12, itemProvider.createGuiItem("team", teamResolver()));
+		gui.setItem(14, itemProvider.createGuiItem("world", worldResolver()));
+		gui.setItem(16, itemProvider.createGuiItem("setting", settingResolver()));
+
+		gui.open(reference);
 	}
 
 	private TagResolver gameResolver() {
@@ -80,5 +83,4 @@ public class GameInfoMenu extends AbstractMenu {
 			       .tag("nerf-bed", Tag.selfClosingInserting(ComponentUtil.parserObject(gameData.bedNerfEnabled())))
 			       .build();
 	}
-
 }

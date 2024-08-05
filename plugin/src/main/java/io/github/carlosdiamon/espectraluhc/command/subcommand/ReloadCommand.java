@@ -9,10 +9,10 @@ import io.github.carlosdiamon.espectraluhc.scoreboard.config.BoardConfig;
 import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
 import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
 import io.github.carlosdiamon.espectraluhc.world.config.WorldConfig;
-import me.fixeddev.commandflow.annotated.CommandClass;
-import me.fixeddev.commandflow.annotated.annotation.Command;
-import me.fixeddev.commandflow.bukkit.annotation.Sender;
 import org.bukkit.entity.Player;
+import team.unnamed.commandflow.annotated.CommandClass;
+import team.unnamed.commandflow.annotated.annotation.Command;
+import team.unnamed.commandflow.annotated.annotation.Sender;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Named;
 

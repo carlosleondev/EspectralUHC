@@ -2,6 +2,7 @@ package io.github.carlosdiamon.espectraluhc.player;
 
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -161,6 +162,11 @@ public class UhcPlayerImpl implements UhcPlayer {
 	@Override
 	public @Nullable Player player() {
 		return Bukkit.getPlayer(uniqueId);
+	}
+
+	@Override
+	public @NotNull OfflinePlayer offlinePlayer() {
+		return Bukkit.getOfflinePlayer(uniqueId);
 	}
 
 	@Override

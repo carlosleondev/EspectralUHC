@@ -3,8 +3,8 @@ package io.github.carlosdiamon.espectraluhc.loader;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.internal.bind.TypeAdapters;
-import es.revengenetwork.storage.gson.codec.JsonReader;
-import es.revengenetwork.storage.gson.codec.JsonWriter;
+import io.github.carlosdiamon.espectraluhc.persistance.reader.JsonReader;
+import io.github.carlosdiamon.espectraluhc.persistance.writer.JsonWriter;
 import io.github.carlosdiamon.espectraluhc.player.blacklist.BlackListedManager;
 import org.slf4j.Logger;
 import team.unnamed.inject.Inject;
@@ -15,7 +15,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
-import java.util.UUID;
 
 public class BlackListedLoader implements Loader {
 
@@ -46,7 +45,7 @@ public class BlackListedLoader implements Loader {
 			reader.endObject();
 
 			final var arr = JsonReader.create(json)
-				                .readPrimitiveCollection("blacklist", JsonElement::getAsString, ArrayList::new);
+				                .readCollection("blacklist", ArrayList::new, JsonElement::getAsString);
 
 			if (arr == null || arr.isEmpty()) {
 				logger.info("[BlackListedLoader] Blacklist file is empty.");
@@ -69,11 +68,12 @@ public class BlackListedLoader implements Loader {
 			                 .end();
 
 		try(final var writer = new com.google.gson.stream.JsonWriter(
-			Files.newBufferedWriter(filePath,
-			                        StandardCharsets.UTF_8,
-			                        StandardOpenOption.CREATE,
-			                        StandardOpenOption.WRITE,
-			                        StandardOpenOption.TRUNCATE_EXISTING
+			Files.newBufferedWriter(
+				filePath,
+				StandardCharsets.UTF_8,
+				StandardOpenOption.CREATE,
+				StandardOpenOption.WRITE,
+				StandardOpenOption.TRUNCATE_EXISTING
 			))
 		) {
 			TypeAdapters.JSON_ELEMENT.write(writer, json);

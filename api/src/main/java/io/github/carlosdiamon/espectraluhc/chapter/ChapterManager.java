@@ -13,6 +13,8 @@ public interface ChapterManager {
 
 	@Nullable Chapter chapter(final int chapterId);
 
+	@NotNull Chapter chapterOrCreate(final int chapterId);
+
 	@NotNull Collection<Chapter> allChapters();
 
 }

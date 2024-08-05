@@ -11,11 +11,11 @@ import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteHandle;
 import io.github.carlosdiamon.espectraluhc.team.manager.TeamManager;
 import io.github.carlosdiamon.espectraluhc.team.monitor.TeamMonitor;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
-import me.fixeddev.commandflow.annotated.CommandClass;
-import me.fixeddev.commandflow.annotated.annotation.Command;
-import me.fixeddev.commandflow.annotated.annotation.OptArg;
-import me.fixeddev.commandflow.bukkit.annotation.Sender;
 import org.bukkit.entity.Player;
+import team.unnamed.commandflow.annotated.CommandClass;
+import team.unnamed.commandflow.annotated.annotation.Command;
+import team.unnamed.commandflow.annotated.annotation.OptArg;
+import team.unnamed.commandflow.annotated.annotation.Sender;
 import team.unnamed.inject.Inject;
 
 @Command(names = { "team", "t" })
@@ -59,7 +59,7 @@ public class TeamCommand
 		monitor.recolorTeam(uhcSender, player, team, color);
 	}
 
-	@Command(names = "reico", permission = "espectral.team.icon", desc = "icon a team.")
+	@Command(names = "reicon", permission = "espectral.team.icon", desc = "icon a team.")
 	public void iconTeam(
 		@Sender final UhcPlayer uhcSender,
 		@Sender final Player player,
@@ -99,12 +99,12 @@ public class TeamCommand
 		@Sender @OptArg UhcTeam team,
 		final UhcPlayer target
 	) {
-		// Ordered by Coghlan.
 		if (!teamConfigurationData.createTeam()) {
 			messageHandler.send(player, "team.error.create-disabled", DecorationType.ERROR);
 			return;
 		}
 
+		// Ordered by Coghlan.
 		if (team == null) {
 			team = manager.createDefaultTeam(uhcSender, player);
 		}

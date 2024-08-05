@@ -42,7 +42,7 @@ public class GameConfigurationData {
 		this.netherEnabled = true;
 		this.endEnabled = true;
 		this.tridentDrop = true;
-		this.effect = new PotionEffect(PotionEffectType.DAMAGE_RESISTANCE, PotionEffect.INFINITE_DURATION, 1);
+		this.effect = new PotionEffect(PotionEffectType.RESISTANCE, PotionEffect.INFINITE_DURATION, 1);
 	}
 
 	public boolean bedNerfEnabled() {
@@ -109,11 +109,11 @@ public class GameConfigurationData {
 		this.endEnabled = endEnabled;
 	}
 
-	public void setLevelEffect(final int level) {
+	public void levelEffect(final int level) {
 		if (level < 0) {
 			this.effect = null;
 		} else {
-			this.effect = new PotionEffect(PotionEffectType.DAMAGE_RESISTANCE, PotionEffect.INFINITE_DURATION, level);
+			this.effect = new PotionEffect(PotionEffectType.RESISTANCE, PotionEffect.INFINITE_DURATION, level);
 		}
 	}
 

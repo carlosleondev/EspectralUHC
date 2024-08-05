@@ -1,23 +1,27 @@
 package io.github.carlosdiamon.espectraluhc.command.part;
 
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
-import me.fixeddev.commandflow.CommandContext;
-import me.fixeddev.commandflow.annotated.part.PartFactory;
-import me.fixeddev.commandflow.bukkit.BukkitCommandManager;
-import me.fixeddev.commandflow.exception.ArgumentParseException;
-import me.fixeddev.commandflow.part.CommandPart;
-import me.fixeddev.commandflow.stack.ArgumentStack;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
+import team.unnamed.commandflow.CommandContext;
+import team.unnamed.commandflow.annotated.part.PartFactory;
+import team.unnamed.commandflow.exception.ArgumentParseException;
+import team.unnamed.commandflow.part.CommandPart;
+import team.unnamed.commandflow.stack.ArgumentStack;
 import team.unnamed.inject.Inject;
 
 import java.lang.annotation.Annotation;
 import java.util.List;
 
+import static team.unnamed.commandflow.bukkit.BukkitCommonConstants.SENDER_NAMESPACE;
+
 public class UhcPlayerSenderPart
 	implements PartFactory {
+
+	public static final String UHC_PLAYER_KEY = "uhc_player";
 
 	private final UhcPlayerStorage storage;
 
@@ -29,15 +33,21 @@ public class UhcPlayerSenderPart
 	@Override
 	public CommandPart createPart(final String name, final List<? extends Annotation> modifiers) {
 		return new CommandPart() {
+
+			@Override
+			public String getName() {
+				return name;
+			}
+
 			@Override
 			public void parse(
-				final CommandContext context,
-				final ArgumentStack stack,
-				@Nullable final CommandPart caller
+				final CommandContext commandContext,
+				final ArgumentStack argumentStack,
+				@Nullable final CommandPart commandPart
 			) throws ArgumentParseException {
-				final var sender = context.getObject(
+				final var sender = commandContext.getObject(
 					CommandSender.class,
-					BukkitCommandManager.SENDER_NAMESPACE
+					SENDER_NAMESPACE
 				);
 
 				if (sender == null) {
@@ -54,12 +64,8 @@ public class UhcPlayerSenderPart
 					throw new ArgumentParseException(Component.translatable("player.error.unknown", player.name()));
 				}
 
-				context.setValue(this, uhcPlayer);
-			}
-
-			@Override
-			public String getName() {
-				return name;
+				commandContext.setValue(this, uhcPlayer);
+				commandContext.setObject(UhcPlayer.class, UHC_PLAYER_KEY, uhcPlayer);
 			}
 		};
 	}

@@ -2,21 +2,21 @@ package io.github.carlosdiamon.espectraluhc.scoreboard;
 
 import io.github.carlosdiamon.espectraluhc.scoreboard.config.BoardTemplate;
 import org.bukkit.entity.Player;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.NotNull;
 
 public interface ScoreboardManager {
 
 	void assignBoard(
-		@NonNull final Player player,
-		@NonNull final String templateId
+		@NotNull final Player player,
+		@NotNull final String templateId
 	);
 
-	void disableBoard(@NonNull final Player player);
+	void disableBoard(@NotNull final Player player);
 
-	void registerTemplate(@NonNull final BoardTemplate template);
+	void registerTemplate(@NotNull final BoardTemplate template);
 
-	@Nullable BoardTemplate template(@NonNull final String id);
+	@Nullable BoardTemplate template(@NotNull final String id);
 
 	void clear();
 

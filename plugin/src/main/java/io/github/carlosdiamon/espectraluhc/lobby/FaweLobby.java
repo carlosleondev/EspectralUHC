@@ -1,107 +1,73 @@
 package io.github.carlosdiamon.espectraluhc.lobby;
 
-import com.sk89q.worldedit.MaxChangedBlocksException;
-import com.sk89q.worldedit.WorldEdit;
-import com.sk89q.worldedit.regions.Region;
-import com.sk89q.worldedit.world.block.BlockTypes;
+import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.util.WorldEditUtil;
+import io.github.carlosdiamon.espectraluhc.schematic.BlockVector;
+import io.github.carlosdiamon.espectraluhc.schematic.Region;
+import io.github.carlosdiamon.espectraluhc.schematic.SchematicHandler;
 import io.github.carlosdiamon.espectraluhc.world.config.WorldConfig;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
 import team.unnamed.inject.Inject;
-import team.unnamed.inject.Named;
+import team.unnamed.inject.Singleton;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 
-public class FaweLobby
-	implements Lobby {
+@Singleton
+public class FaweLobby {
 
 	@Inject private ConfigHandler<WorldConfig> configHandler;
-	@Inject private Logger logger;
-	@Inject @Named("schematic") private Path path;
-	private Location location;
-	private Region region;
+	@Inject private SchematicHandler schematicHandler;
+	@Inject private PluginExecutor pluginExecutor;
 
-	@Override
-	public @NotNull CompletableFuture<Location> build(@NotNull final World world) {
+	// sus
+	private final AtomicReference<Region> region = new AtomicReference<>();
+	private final AtomicReference<Location> spawn = new AtomicReference<>();
+
+	public void generate(@NotNull final World world) {
 		final var config = configHandler.get().lobby();
-		final var fileName = config.schematic();
-		final var y = world.getSpawnLocation().getBlockY() + config.upperBlocks();
-		final var x = world.getSpawnLocation().getBlockX();
-		final var z = world.getSpawnLocation().getBlockZ();
-
-		if (!Files.isDirectory(path)) {
-			logger.error("[Lobby] Schematic directory {} is not a directory.", path.getFileName());
-			this.region = WorldEditUtil.generateCuboid(world, BlockTypes.BARRIER, x, y, z);
-		} else if (fileName.isEmpty()) {
-			logger.info("[Lobby] Schematic filename is empty, load cuboid.");
-			this.region = WorldEditUtil.generateCuboid(world, BlockTypes.BARRIER, x, y, z);
-		} else {
-			final var file = path.resolve(fileName).toFile();
-
-			final var clipboard = WorldEditUtil.getClipBoard(file, logger);
-
-			if (clipboard == null) {
-				logger.error("[Lobby] Failed to load schematic.");
-				this.region = WorldEditUtil.generateCuboid(world, BlockTypes.BARRIER, x, y, z);
-			} else {
-				this.region = WorldEditUtil.pasteSchematic(clipboard, world, x, y, z);
-				logger.info("[Lobby] Schematic loaded {}.", fileName);
-
-				final var pasteLocation = new Location(world, x, y, z);
-				final var center = clipboard.getRegion().getCenter();
-				final var origin = clipboard.getOrigin();
-
-				this.location = new Location(
-					world,
-					pasteLocation.getBlockX() + (center.getBlockX() - origin.getBlockX()),
-					pasteLocation.getBlockY() + (center.getBlockY() - origin.getBlockY()),
-					pasteLocation.getBlockZ() + (center.getBlockZ() - origin.getBlockZ())
-				);
-				return CompletableFuture.completedFuture(location);
-			}
-		}
-
-		final var center = region.getCenter();
-		this.location = new Location(
-			world,
-			center.getBlockX(),
-			y + 2,
-			center.getBlockZ()
+		final var vector = new BlockVector(
+			0,
+			world.getSpawnLocation().getBlockY() + config.upperBlocks(),
+			0
 		);
 
-		return CompletableFuture.completedFuture(location);
+		pluginExecutor.runAsync(() -> {
+			var region = schematicHandler.pasteSchematic(config.schematic(), world, vector);
+
+			if (region == null) {
+				region = new Region(world, vector, vector.at(25, 12, 25));
+				schematicHandler.generateCuboid(Material.BARRIER, region, true);
+				final var center = region.getCenter();
+				center.blockY(vector.blockY() + 2);
+			}
+
+			final var location = region.getCenter().toLocation(world);
+
+			this.region.set(region);
+			this.spawn.set(location);
+			Bukkit.getOnlinePlayers().forEach(player -> player.teleportAsync(location));
+		});
 	}
 
-	@Override
-	public void destroy(@NotNull final World world) {
-		if (region == null) {
-			logger.info("[Lobby] Region is null, load cuboid.");
+	public void destroy() {
+		if (region.get() == null) {
 			return;
 		}
 
-		final var worldSquared = WorldEditUtil.getWorld(world);
-
-		try (
-			final var ess = WorldEdit.getInstance()
-				                .newEditSession(worldSquared)
-		) {
-			ess.setBlocks(region, BlockTypes.AIR);
-			logger.info("[Lobby] Schematic removed.");
-		} catch (MaxChangedBlocksException e) {
-			logger.error("[Lobby] Error while removing schematic.", e);
-		}
-		this.location = null;
+		pluginExecutor.runAsync(() -> {
+			schematicHandler.generateCuboid(Material.AIR, region.get(), false);
+			this.region.set(null);
+			this.spawn.set(null);
+		});
 	}
 
-	@Override
-	public @Nullable Location spawnLocation() {
-		return location;
+	public @Nullable Location getSpawn() {
+		return this.spawn.get();
 	}
+
 }

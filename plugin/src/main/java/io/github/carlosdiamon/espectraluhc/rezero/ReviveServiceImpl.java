@@ -12,7 +12,6 @@ import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
 import io.github.carlosdiamon.espectraluhc.team.monitor.TeamMonitor;
 import io.github.carlosdiamon.espectraluhc.uhc.Stage;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
-import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
 import io.github.carlosdiamon.espectraluhc.team.manager.TeamManager;
 import io.github.carlosdiamon.espectraluhc.teleport.service.ScatterLocationService;
 import io.github.carlosdiamon.espectraluhc.world.UhcWorld;
@@ -36,6 +35,7 @@ public class ReviveServiceImpl
 	implements ReviveService {
 
 	private static final int DURATION = 10;
+
 	private final Cache<UUID, DeathPlayerData> cache;
 	@Inject private ScatterLocationService scatterService;
 	@Inject private PluginExecutor pluginExecutor;
@@ -95,7 +95,7 @@ public class ReviveServiceImpl
 				if (!isSafeLocation(dataLocation)) {
 					scatter(reference, dataLocation.getWorld());
 				} else {
-					TeleportUtil.teleportPlayer(reference, dataLocation);
+					reference.teleportAsync(dataLocation);
 					reference.setGameMode(GameMode.SURVIVAL);
 				}
 
@@ -134,7 +134,7 @@ public class ReviveServiceImpl
 					return;
 				}
 
-				TeleportUtil.teleportPlayer(player, location);
+				player.teleportAsync(location);
 				player.setGameMode(GameMode.SURVIVAL);
 			});
 	}
@@ -197,7 +197,7 @@ public class ReviveServiceImpl
 			}
 			scatter(reference, world);
 		} else {
-			TeleportUtil.teleportPlayer(reference, members.get(0).getLocation());
+			reference.teleportAsync(members.get(0).getLocation());
 		}
 
 		target.channel("global");

@@ -6,6 +6,7 @@ import io.github.carlosdiamon.espectraluhc.inject.MainModule;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import team.unnamed.inject.Inject;
@@ -19,6 +20,7 @@ public class Core extends JavaPlugin {
 	private final ComponentLogger componentLogger;
 
 	@Inject private Set<Loader> loaders;
+	@Inject private ScoreboardLibrary library;
 	@Inject private EspectralPlaceHolderApi expansion;
 
 	public Core() {
@@ -40,7 +42,7 @@ public class Core extends JavaPlugin {
 	public void onDisable() {
 		componentLogger.info(component("<gradient:#ff0000:#800000>Plugin disable ~ Bye! "));
 		loaders.forEach(Loader::unload);
-
+		library.close();
 	}
 
 	private Component component(@NotNull final String message) {

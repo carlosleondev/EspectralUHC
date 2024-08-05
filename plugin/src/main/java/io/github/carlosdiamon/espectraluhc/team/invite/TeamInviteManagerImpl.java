@@ -5,20 +5,22 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import team.unnamed.inject.Inject;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 public class TeamInviteManagerImpl implements TeamInviteManager {
 
 	private final Map<UUID, TeamInviteService> inviteServices;
-	@Inject private Executor executor;
+	private final Executor executor;
 	@Inject private Logger logger;
 
 
 	public TeamInviteManagerImpl() {
-		this.inviteServices = new HashMap<>();
+		this.inviteServices = new ConcurrentHashMap<>();
+		this.executor = Executors.newCachedThreadPool();
 	}
 
 	@Override
@@ -27,13 +29,13 @@ public class TeamInviteManagerImpl implements TeamInviteManager {
 	}
 
 	@Override
-	public void register(final @NotNull UUID idTeam) {
-		final var service = new TeamInviteServiceImpl(idTeam, executor);
+	public void register(@NotNull final UUID idTeam) {
 		if (inviteServices.containsKey(idTeam)) {
 			logger.warn("[TeamInviteManager] TeamInviteService already registered {teamId = {}}", idTeam);
 			return;
 		}
 
+		final var service = new TeamInviteServiceImpl(idTeam, executor);
 		inviteServices.put(idTeam, service);
 		logger.info("[TeamInviteManager] TeamInviteService registered {teamId = {}}", idTeam);
 	}

@@ -1,119 +1,196 @@
 package io.github.carlosdiamon.espectraluhc.gui.menu.chapter;
 
-import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.BaseGui;
 import dev.triumphteam.gui.guis.Gui;
-import dev.triumphteam.gui.guis.GuiItem;
-import io.github.carlosdiamon.espectraluhc.chapter.Chapter;
 import io.github.carlosdiamon.espectraluhc.chapter.ChapterManager;
-import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
+import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.PotionMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
 
-import java.util.Arrays;
-
 @Singleton
 public class ChapterModifyMenu
 	extends AbstractMenu {
 
-	@Inject private ChapterManager manager;
+	@Inject private ChapterManager chapterManager;
 	@Inject private Uhc uhc;
 
 	public ChapterModifyMenu() {
-		super("chapter-menu", "uhc.host");
+		super("chapter-menu");
 	}
 
 	@Override
-	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
-		final var paginated = createPaginatedGui(player);
-		filler(paginated, player, previousMenu);
-		for (int i = 1; i <= uhc.finalChapter() - 1; i++) {
-			final var chapterId = i;
-			final var resolver = Placeholder.parsed("chapter", String.valueOf(chapterId));
-			paginated.addItem(createItem("chapter", resolver, chapterId, action -> {
-				final var chapterGui = new ChapterInstance(
-					chapterId,
-					manager,
-					messageHandler.replacing(player, "chapter-menu.items.chapter.name", resolver)
-				);
-				final var subGui = chapterGui.create();
+	public void openInventory(
+		final @NotNull Player reference,
+		final @Nullable BaseGui previousMenu
+	) {
+		final var gui = menuProvider.createMenu(this);
+		menuProvider.menuFiller(gui, previousMenu, Material.GREEN_STAINED_GLASS_PANE);
+		final var itemProvider = menuProvider.createItemStackProvider(keyMenu);
 
-				final var item = createBackItem(player, previousMenu);
-				item.getItemStack().editMeta(meta -> meta.setCustomModelData(69));
+		for (int currentId = 1; currentId <= uhc.finalChapter(); currentId++) {
+			final var chapterGui = createChapterItem(reference, gui, currentId);
 
-				subGui.setItem(4, 1, item);
-				subGui.open(player);
-			}));
+			gui.addItem(itemProvider.createGuiItem(
+				"chapter",
+				ComponentArgument.resolveObject(currentId),
+				action -> chapterGui.open(reference))
+			);
 		}
-		paginated.open(player);
+		gui.open(reference);
 	}
 
-	public record ChapterInstance(
-		int chapterId,
-		ChapterManager manager,
-		Component title
+	private @NotNull Gui createChapterItem(
+		@NotNull final Player player,
+		@NotNull final Gui previous,
+		final int chapterId
 	) {
+		final var gui = menuProvider.createMenu(
+			"chapter-interface",
+			ComponentArgument.resolveObject(chapterId),
+			3
+		);
 
-		public Gui create() {
-			final var storage = Gui.gui()
-				                    .title(title)
-				                    .rows(4)
-				                    .disableItemDrop()
-				                    .create();
-			storage.setDefaultClickAction(action -> {
-				final var item = action.getCurrentItem();
+		final var itemProvider = menuProvider.createItemStackProvider("chapter-interface");
 
-				if (item == null || !item.hasItemMeta()) {
-					return;
-				}
+		menuProvider.menuFiller(gui, previous, Material.GRAY_STAINED_GLASS_PANE);
+		gui.setItem(
+			12,
+			itemProvider.createGuiItem(
+				"content",
+				action -> openItemsInventory(player, gui, chapterId))
+		);
+		gui.setItem(
+			14,
+			itemProvider.createGuiItem(
+				"effects",
+				action -> openEffectsInventory(player, gui, chapterId))
+		);
 
-				action.setCancelled(item.getItemMeta()
-					                    .hasCustomModelData());
-			});
+		return gui;
+	}
 
-			final var chapter = manager.chapter(chapterId);
+	private void openItemsInventory(
+		@NotNull final Player player,
+		@NotNull final Gui previous,
+		final int chapterId
+	) {
+		final var itemProvider = menuProvider.createItemStackProvider("chapter-items");
+		final var chapter = chapterManager.chapterOrCreate(chapterId);
 
-			if (chapter != null && chapter.items().size() > 0) {
-				storage.addItem(chapter.items()
-					                .stream()
-					                .map(item -> ItemBuilder.from(item).asGuiItem())
-					                .toArray(GuiItem[]::new));
+		final var gui = menuProvider.createStorage(
+			"chapter-items",
+			ComponentArgument.resolveObject(chapterId),
+			6
+		);
+
+		menuProvider.paginatedFiller(gui, previous, Material.GREEN_STAINED_GLASS_PANE);
+
+		gui.setDefaultClickAction(action -> {
+			final var item = action.getCurrentItem();
+			if (item == null) {
+				return;
 			}
 
-			storage.setCloseGuiAction(action -> {
-				final var items = Arrays.stream(storage.getInventory()
-					                                .getContents())
-					                  .filter(item -> {
-						                  if (item == null) {
-							                  return false;
-						                  }
-						                  if (!item.hasItemMeta()) {
-							                  return true;
-						                  }
-						                  return !item.getItemMeta()
-							                          .hasCustomModelData();
-					                  })
-					                  .toList();
+			final var click = action.getClick();
+			final var clickedInventory = action.getClickedInventory();
+			final var slot = action.getSlot();
 
-				if (items.isEmpty()) {
-					return;
+			if (clickedInventory == null) {
+				return;
+			}
+
+			if (clickedInventory.getType() == InventoryType.PLAYER) {
+				if (click.isRightClick()) {
+					gui.addItem(item);
+					gui.update();
+				}
+			} else {
+				if (click.isLeftClick() && (slot > 9 && slot < 44)) {
+					gui.removeItem(item);
+					gui.update();
+				}
+			}
+
+			action.setCancelled(true);
+		});
+
+		gui.setCloseGuiAction(action -> {
+			gui.content().forEach(chapter::addItem);
+			var existingChapter = chapterManager.chapter(chapterId);
+			final var hasItems = !chapter.items().isEmpty();
+			final var chapterExists = existingChapter != null;
+
+			if (hasItems && !chapterExists) {
+				chapterManager.addChapter(chapter);
+			} else if (!hasItems && chapterExists) {
+				chapterManager.removeChapter(chapterId);
+			}
+
+		});
+
+		gui.addItem(chapter.items());
+
+		gui.setItem(51, itemProvider.createGuiItem("clear", action -> {
+			chapter.items().clear();
+			gui.clearContent();
+		}));
+
+		gui.open(player);
+	}
+
+	private void openEffectsInventory(
+		@NotNull final Player player,
+		@NotNull final Gui previous,
+		final int chapterId
+	) {
+		final var itemProvider = menuProvider.createItemStackProvider("chapter-effects");
+		final var chapter = chapterManager.chapterOrCreate(chapterId);
+
+		final var gui = menuProvider.createStorage(
+			"chapter-effects",
+			ComponentArgument.resolveObject(chapterId),
+			6
+		);
+		menuProvider.paginatedFiller(gui, previous, Material.GREEN_STAINED_GLASS_PANE);
+		final var itemEffects = chapter.effects().stream()
+			.map(effect -> {
+				final var item = new ItemStack(itemProvider.getMaterial("item"), effect.getAmplifier());
+				final var resolver = ComponentArgument.resolveObject(
+					Component.translatable(effect.getType().translationKey()),
+					PluginUtil.formatTime(effect.getDuration() / 20)
+				);
+
+				final var meta = item.getItemMeta();
+				meta.displayName(itemProvider.getDisplayName("item", resolver));
+				meta.lore(itemProvider.getLore("item", resolver));
+
+				if (meta instanceof PotionMeta potionMeta) {
+					potionMeta.setColor(effect.getType().getColor());
 				}
 
-				final var ref = manager.chapter(chapterId);
-				if (ref == null) {
-					manager.addChapter(new Chapter(chapterId, items));
-				} else {
-					ref.items(items);
-				}
-			});
+				item.setItemMeta(meta);
+				item.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
+				return item;
+			}).toList();
 
-			return storage;
-		}
+		gui.setItem(51, itemProvider.createGuiItem("clear", action -> {
+			chapter.effects().clear();
+			gui.clearContent();
+		}));
+
+		gui.addItem(itemEffects);
+		gui.open(player);
 	}
 }

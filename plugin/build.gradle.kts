@@ -52,6 +52,8 @@ tasks {
 		archiveClassifier.set("")
 
 		val path = "io.github.carlosdiamon.libs"
+
+		relocate("net.megavex.scoreboardlibrary", "$path.scoreboardlibrary")
 		relocate("me.fixeddev.commandflow", "$path.commandflow")
 		relocate("dev.triumphteam.gui", "$path.gui")
 		relocate("team.unnamed.inject", "$path.inject")
@@ -65,9 +67,9 @@ tasks {
 }
 
 dependencies {
-	paperweight.paperDevBundle("1.20.4-R0.1-SNAPSHOT")
+	paperweight.paperDevBundle("1.20.6-R0.1-SNAPSHOT")
 	implementation(projects.espectralUHCApi)
-	compileOnlyApi(libs.paper)
+	compileOnly(libs.paper)
 	compileOnly(libs.placeholderapi) // expansion
 	compileOnly(libs.skinrestorer)
 
@@ -77,11 +79,6 @@ dependencies {
 	runtimeOnly(libs.scoreboard.packet)
 
 	api(libs.commandflow)
-
-	// TODO: Mejorar implementación
-	implementation(platform("com.intellectualsites.bom:bom-newest:1.40"))
-	compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Core")
-	compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit") { isTransitive = false }
 
 	implementation(libs.inject)
 	implementation(libs.gui)

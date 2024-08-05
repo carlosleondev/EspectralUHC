@@ -64,18 +64,9 @@ public interface MessageHandler {
 		@NotNull final TagResolver ... resolver
 	);
 
-	@NotNull String get(@NotNull final String key);
-
 	@NotNull Component replacing(
 		@Nullable final Audience audience,
 		@NotNull final String key,
 		@NotNull final TagResolver ... resolver
 	);
-
-	@NotNull List<Component> replacingManyList(
-		@Nullable final Audience audience,
-		@NotNull final String key,
-		@NotNull final TagResolver ... resolver
-	);
-
 }

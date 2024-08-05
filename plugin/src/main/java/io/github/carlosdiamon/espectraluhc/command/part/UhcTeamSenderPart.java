@@ -1,35 +1,30 @@
 package io.github.carlosdiamon.espectraluhc.command.part;
 
-import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
+import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
 import io.github.carlosdiamon.espectraluhc.util.ComponentUtil;
-import me.fixeddev.commandflow.CommandContext;
-import me.fixeddev.commandflow.annotated.part.PartFactory;
-import me.fixeddev.commandflow.bukkit.BukkitCommandManager;
-import me.fixeddev.commandflow.exception.ArgumentParseException;
-import me.fixeddev.commandflow.part.CommandPart;
-import me.fixeddev.commandflow.stack.ArgumentStack;
 import net.kyori.adventure.text.Component;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
+import team.unnamed.commandflow.CommandContext;
+import team.unnamed.commandflow.annotated.part.PartFactory;
+import team.unnamed.commandflow.exception.ArgumentParseException;
+import team.unnamed.commandflow.part.CommandPart;
+import team.unnamed.commandflow.stack.ArgumentStack;
 import team.unnamed.inject.Inject;
 
 import java.lang.annotation.Annotation;
 import java.util.List;
 
+import static io.github.carlosdiamon.espectraluhc.command.part.UhcPlayerSenderPart.UHC_PLAYER_KEY;
 
 public class UhcTeamSenderPart implements PartFactory {
 
 	private final UhcTeamStorage teamStorage;
-	private final UhcPlayerStorage playerStorage;
+	public static final String UHC_TEAM_KEY = "uhc_team";
 
 	@Inject
-	public UhcTeamSenderPart(
-		final UhcPlayerStorage playerStorage,
-		final UhcTeamStorage teamStorage
-	) {
-		this.playerStorage = playerStorage;
+	public UhcTeamSenderPart(final UhcTeamStorage teamStorage) {
 		this.teamStorage = teamStorage;
 	}
 
@@ -38,24 +33,15 @@ public class UhcTeamSenderPart implements PartFactory {
 		return new CommandPart() {
 			@Override
 			public void parse(
-				final CommandContext context,
-				final ArgumentStack stack,
-				@Nullable final CommandPart caller
+				final CommandContext commandContext,
+				final ArgumentStack argumentStack,
+				@Nullable final CommandPart commandPart
 			) throws ArgumentParseException {
-				final var sender = context.getObject(
-					CommandSender.class,
-					BukkitCommandManager.SENDER_NAMESPACE
+
+				final var uhcPlayer = commandContext.getObject(
+					UhcPlayer.class,
+					UHC_PLAYER_KEY
 				);
-
-				if (!(sender instanceof Player player)) {
-					throw new ArgumentParseException(Component.translatable("command.error.only-player"));
-				}
-
-				final var uhcPlayer = playerStorage.getPlayer(player.getUniqueId());
-
-				if (uhcPlayer == null) {
-					throw new ArgumentParseException(Component.translatable("player.error.unknown", player.name()));
-				}
 
 				final var teamId = uhcPlayer.teamId();
 
@@ -69,14 +55,14 @@ public class UhcTeamSenderPart implements PartFactory {
 					throw new ArgumentParseException(Component.translatable("team.error.unknown", ComponentUtil.parserObject(teamId)));
 				}
 
-				context.setValue(this, team);
+				commandContext.setValue(this, team);
+				commandContext.setObject(UhcTeam.class, UHC_TEAM_KEY, team);
 			}
 
 			@Override
 			public String getName() {
 				return name;
 			}
-
 		};
 	}
 }

@@ -7,6 +7,7 @@ import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
+import io.github.carlosdiamon.espectraluhc.player.event.UhcPlayerDeathEvent;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
 import io.github.carlosdiamon.espectraluhc.uhc.event.GameEndEvent;
@@ -37,13 +38,32 @@ public class ChapterHandleImpl implements ChapterHandle {
 	@Override
 	public void applyChapter(final int chapterId) {
 		uhc.currentChapter(chapterId);
-		final var configuration = configHandler.get();
+		final var configuration = configHandler.get()
+			                          .module();
 		final var players = Bukkit.getOnlinePlayers();
 
-		final var sound = configuration.module().announceChapterSound();
-		messageHandler.send(players, "chapter.announce", sound, ComponentArgument.resolveObject(chapterId));
+		final var sound = configuration.announceChapterSound();
+		messageHandler.send(
+			players,
+			"chapter.announce",
+			sound,
+			ComponentArgument.resolveObject(chapterId));
 
-		final var alivePlayers = playerStorage.alivePlayers().stream()
+		for (final var uhcPlayer : playerStorage.alivePlayers()) {
+			if (uhcPlayer.isOnline()) {
+				uhcPlayer.skipChapter(0);
+				continue;
+			}
+
+			uhcPlayer.incrementSkipChapter();
+			if (uhcPlayer.skipChapter() >= configuration.maxChapterSkip()) {
+				Bukkit.getPluginManager()
+					.callEvent(new UhcPlayerDeathEvent(uhcPlayer, uhcPlayer.offlinePlayer()));
+			}
+		}
+
+		final var alivePlayers = playerStorage.alivePlayers()
+			                         .stream()
 			                         .map(UhcPlayer::player)
 			                         .filter(Objects::nonNull)
 			                         .toList();
@@ -66,19 +86,19 @@ public class ChapterHandleImpl implements ChapterHandle {
 		final var effects = chapter.effects();
 		final var border = chapter.border();
 
-		if (items != null && !items.isEmpty()) {
+		if (!items.isEmpty()) {
 			pluginExecutor.run(() -> alivePlayers.forEach(player -> InventoryUtil.addItemsOrDrop(player, items)));
 		}
 
-		if (effects != null && !effects.isEmpty()) {
+		if (!effects.isEmpty()) {
 			pluginExecutor.run(() -> alivePlayers.forEach(player -> player.addPotionEffects(effects)));
 		}
 
-		if (border != null && border.borderSize() > 0) {
+		if (border != null && border.size() > 0) {
 			pluginExecutor.run(() -> uhcWorld.worlds().forEach(world -> {
-				world.getWorldBorder().setSize(border.borderSize() * 2, border.seconds());
+				world.getWorldBorder().setSize(border.size() * 2, border.seconds());
 			}));
-			messageHandler.send(players, "chapter.border-shrink", ComponentArgument.resolveObject(border.borderSize(), PluginUtil.formatTime(border.seconds())));
+			messageHandler.send(players, "chapter.border-shrink", ComponentArgument.resolveObject(border.size(), PluginUtil.formatTime(border.seconds())));
 		}
 	}
 

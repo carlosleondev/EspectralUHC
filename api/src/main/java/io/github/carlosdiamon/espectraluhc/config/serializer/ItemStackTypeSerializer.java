@@ -26,16 +26,12 @@ public enum ItemStackTypeSerializer
 		throws SerializationException {
 		final var materialNode = virtualNode(node, MATERIAL);
 		final var nameNode = node.node(DISPLAY_NAME);
-
-		final var amountNode = node.node(AMOUNT);
 		final var loreNode = node.node(LORE);
 
 		final var material = materialNode.get(Material.class, Material.STONE);
 		final var itemStack = new ItemStack(material);
 
-		if (!amountNode.empty()) {
-			itemStack.setAmount(amountNode.getInt(1));
-		}
+		itemStack.setAmount(node.node(AMOUNT).getInt(1));
 
 		if (!nameNode.empty()) {
 			itemStack.editMeta(meta -> meta.displayName(MiniMessage.miniMessage()
@@ -56,7 +52,7 @@ public enum ItemStackTypeSerializer
 		throws SerializationException {
 
 		if (!node.hasChild(path)) {
-			throw new SerializationException("Missing node at path" + Arrays.toString(path));
+			throw new SerializationException("Missing node at path {" + Arrays.toString(path)+ "}.");
 		}
 
 		return node.node(path);

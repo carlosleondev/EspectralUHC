@@ -6,10 +6,12 @@ import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.util.function.Consumer;
 
 public class CountDown
-	extends BukkitRunnable {
+	implements Consumer<BukkitTask> {
 
 	private int TIME = 10;
 	private final TextColor FINAL_COLOR = TextColor.color(0x1BD3FF);
@@ -20,7 +22,7 @@ public class CountDown
 		0);
 
 	@Override
-	public void run() {
+	public void accept(final BukkitTask task) {
 		final var title = ComponentUtil.title(
 			Component.text(
 				TIME,
@@ -41,7 +43,8 @@ public class CountDown
 
 		TIME--;
 		if (TIME <= 0) {
-			cancel();
+			task.cancel();
 		}
 	}
+
 }

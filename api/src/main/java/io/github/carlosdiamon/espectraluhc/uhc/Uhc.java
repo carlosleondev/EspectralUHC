@@ -5,13 +5,12 @@ import io.github.carlosdiamon.espectraluhc.component.argument.TagMap;
 import io.github.carlosdiamon.espectraluhc.component.argument.TagMapImpl;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.Serializable;
 import java.util.UUID;
 
-public interface Uhc extends TagArgument, Serializable {
+public interface Uhc extends TagArgument {
 	@Override
 	default @NotNull TagMap holders() {
-		final var holders = new TagMapImpl("uhc", 9);
+		final var holders = new TagMapImpl("uhc", 8);
 		holders.put("id", uhcGameId());
 		holders.put("host", host());
 		holders.put("current_chapter", currentChapter());
@@ -19,10 +18,14 @@ public interface Uhc extends TagArgument, Serializable {
 		holders.put("pvp_chapter", pvpChapter());
 		holders.put("final_chapter", finalChapter());
 		holders.put("alive_teams", aliveTeams());
-		holders.put("task_id", taskId());
 		holders.put("stage", stage());
 		return holders;
 	}
+
+	default boolean isValidChapter(final int chapterId) {
+		return chapterId > 0 && chapterId < finalChapter();
+	}
+
 	@NotNull UUID uhcGameId();
 
 	void uhcGameId(@NotNull final UUID uhcGameId);
@@ -66,10 +69,6 @@ public interface Uhc extends TagArgument, Serializable {
 	void decrementAliveTeams();
 
 	@NotNull Stage stage();
-
-	int taskId();
-
-	void taskId(final int taskId);
 
 	void stage(@NotNull final Stage stage);
 

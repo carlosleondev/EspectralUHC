@@ -23,7 +23,7 @@ public class StrengthNerf
 		if (!(event.getDamager() instanceof Player damager)) {
 			return;
 		}
-		final var strength = damager.getPotionEffect(PotionEffectType.INCREASE_DAMAGE);
+		final var strength = damager.getPotionEffect(PotionEffectType.STRENGTH);
 		if (strength != null) {
 			final var strengthAmplifier = 1 + strength.getAmplifier();
 			event.setDamage(event.getDamage() - strengthAmplifier * 1.5);

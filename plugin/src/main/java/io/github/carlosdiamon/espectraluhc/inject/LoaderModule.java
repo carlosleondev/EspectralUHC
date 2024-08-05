@@ -2,6 +2,7 @@ package io.github.carlosdiamon.espectraluhc.inject;
 
 import io.github.carlosdiamon.espectraluhc.channel.listener.AsyncChatListener;
 import io.github.carlosdiamon.espectraluhc.command.*;
+import io.github.carlosdiamon.espectraluhc.item.listener.CustomItemListener;
 import io.github.carlosdiamon.espectraluhc.loader.*;
 import io.github.carlosdiamon.espectraluhc.listener.MobDeathListener;
 import io.github.carlosdiamon.espectraluhc.listener.game.BedNerf;
@@ -13,9 +14,8 @@ import io.github.carlosdiamon.espectraluhc.player.UhcEventDispatcher;
 import io.github.carlosdiamon.espectraluhc.player.listener.PlayerJoinListener;
 import io.github.carlosdiamon.espectraluhc.player.listener.PlayerListener;
 import io.github.carlosdiamon.espectraluhc.scoreboard.listener.ScoreBoardListener;
-import io.github.carlosdiamon.espectraluhc.listener.CustomItemListener;
-import me.fixeddev.commandflow.annotated.CommandClass;
 import org.bukkit.event.Listener;
+import team.unnamed.commandflow.annotated.CommandClass;
 import team.unnamed.inject.AbstractModule;
 
 
@@ -49,7 +49,8 @@ public class LoaderModule
 			.to(ReviveCommand.class)
 			.to(ChapterCommand.class)
 			.to(ChatCommand.class)
-			.to(UhcCommand.class);
+			.to(UhcCommand.class)
+			.singleton();
 
 		// Loaders
 		multibind(Loader.class)
@@ -61,7 +62,8 @@ public class LoaderModule
 			.to(ScoreBoardLoader.class)
 			.to(LootLoader.class)
 			.to(ListenerLoader.class)
-			.to(RecipeLoader.class)
-			.to(CommandLoader.class);
+			.to(ItemLoader.class)
+			.to(CommandLoader.class)
+			.singleton();
 	}
 }

@@ -1,6 +1,5 @@
 package io.github.carlosdiamon.espectraluhc.channel;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -20,7 +19,7 @@ public class ChannelManagerImpl implements ChannelManager {
 	}
 
 	@Override
-	public void registerChannel(final @NonNull Channel channel) {
+	public void registerChannel(@NotNull final Channel channel) {
 		if (channels.containsKey(channel.name())) {
 			logger.warn("[ChannelManager] Channel with id {} already exists.", channel.name());
 			return;
@@ -30,7 +29,7 @@ public class ChannelManagerImpl implements ChannelManager {
 	}
 
 	@Override
-	public void removeChannel(final @NonNull String id) {
+	public void removeChannel(@NotNull final String id) {
 		if (!channels.containsKey(id)) {
 			logger.warn("[ChannelManager] Channel with id {} does not exist.", id);
 			return;
@@ -40,7 +39,7 @@ public class ChannelManagerImpl implements ChannelManager {
 	}
 
 	@Override
-	public @Nullable Channel getChannel(final @NonNull String id) {
+	public @Nullable Channel getChannel(@NotNull final String id) {
 		return channels.get(id);
 	}
 

@@ -1,7 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.skin.handler;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
-import io.github.carlosdiamon.espectraluhc.skin.MojangSkinApi;
+import io.github.carlosdiamon.espectraluhc.skin.MinecraftRequest;
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -11,41 +11,68 @@ import team.unnamed.inject.Singleton;
 
 import java.net.MalformedURLException;
 import java.net.URI;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 @Singleton
 public class PlayerProfileHandler {
 
+	private final Map<UUID, PlayerProfile> cache;
+
 	@Inject private SkinRestorerHandler restorerHandler;
-	@Inject private MojangSkinApi mojangAPI;
+	@Inject private MinecraftRequest minecraftRequest;
 	@Inject private Logger logger;
-	@Inject private Executor executor;
+	private final Executor executor;
 
+	public PlayerProfileHandler() {
+		this.cache = new ConcurrentHashMap<>();
+		this.executor = Executors.newSingleThreadExecutor();
+	}
 
-	public CompletableFuture<PlayerProfile> futurePlayerProfile(
+	public CompletableFuture<PlayerProfile> getFetchProfile(
 		@NotNull final UUID uniqueId,
 		@NotNull final String name
 	) {
-		return CompletableFuture.supplyAsync(() -> {
+		var texture = cache.get(uniqueId);
 
-			final var textureUrlOptional = restorerHandler.getSkinByStorage(uniqueId);
-			final var offlinePlayer = Bukkit.getOfflinePlayer(uniqueId);
+		if (texture != null) {
+			return CompletableFuture.completedFuture(texture);
+		}
 
-			if (textureUrlOptional.isEmpty()) {
-
-				if (offlinePlayer.isOnline()) {
-					return offlinePlayer.getPlayerProfile();
-				}
-				return mojangAPI.getSkinURL(uniqueId, name)
-					       .map(textureUrl -> createPlayerProfile(uniqueId, textureUrl))
-					       .orElseGet(() -> createPlayerProfile(uniqueId, null));
-			}
-
-			return createPlayerProfile(uniqueId, textureUrlOptional.get());
-		}, executor);
+		return getPlayerProfile(uniqueId, name);
 	}
+
+	public CompletableFuture<PlayerProfile> getPlayerProfile(
+		@NotNull final UUID uniqueId,
+		@Nullable final String name
+	) {
+		return getTexture(uniqueId, name).thenCompose(texture -> {
+			final var profile = createPlayerProfile(uniqueId, texture);
+			cache.put(uniqueId, profile);
+			return CompletableFuture.completedFuture(profile);
+		}).exceptionally(ex -> {
+			logger.error("[PlayerProfileHandler] Error creating player profile for {} - {}", uniqueId, name);
+			return Bukkit.createProfile(uniqueId);
+		});
+	}
+
+	public CompletableFuture<String> getTexture(
+		@NotNull final UUID uniqueId,
+		@Nullable final String name
+	) {
+		return CompletableFuture.supplyAsync(() -> {
+			final var restorerOptional = restorerHandler.getSkinByStorage(uniqueId);
+			return restorerOptional.orElseGet(() -> minecraftRequest.getTexture(uniqueId, name, false));
+		}, executor).exceptionally(ex -> {
+			logger.error("[PlayerProfileHandler] Error get texture for uuid: {}, name: {}", uniqueId, name);
+			return null;
+		});
+	}
+
 
 	private @NotNull PlayerProfile createPlayerProfile(
 		@NotNull final UUID uniqueId,

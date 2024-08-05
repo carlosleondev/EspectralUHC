@@ -1,33 +1,41 @@
 package io.github.carlosdiamon.espectraluhc.command.internal;
 
+import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
 import io.github.carlosdiamon.espectraluhc.component.formatter.Formatter;
-import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
-import me.fixeddev.commandflow.CommandContext;
-import me.fixeddev.commandflow.usage.UsageBuilder;
+import io.github.carlosdiamon.espectraluhc.config.FileConfig;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import team.unnamed.commandflow.CommandContext;
+import team.unnamed.commandflow.annotated.annotation.ArgOrSub;
+import team.unnamed.commandflow.part.PartsWrapper;
+import team.unnamed.commandflow.usage.UsageBuilder;
 import team.unnamed.inject.Inject;
+
+import java.util.ArrayList;
 
 public class CustomUsageBuilder
 	implements UsageBuilder {
 
-	@Inject private MessageHandler messageHandler;
+	@Inject private FileConfig config;
 	@Inject private Formatter formatter;
+
 	@Override
 	public Component getUsage(final CommandContext commandContext) {
 		final var command = commandContext.getCommand();
-		final var prefix = messageHandler.get("command.usage");
+		final var prefix = config.key("command.usage");
 		final var description = command.getDescription();
-		final var labels = String.join(" ", commandContext.getLabels());
-		final var component = command.getPart().getLineRepresentation();
+		final var labels = new ArrayList<String>(commandContext.getLabels().size());
+		final var mainPart = command.getPart();
 
-		final var resolver = TagResolver.resolver(
-			Placeholder.parsed("command", labels),
-			Placeholder.component("description", description != null ? description : Component.empty()),
-			Placeholder.component("arguments", component != null ? component : Component.empty())
-		);
+		if (mainPart instanceof PartsWrapper wrapper) {
+			wrapper.getParts().forEach(part -> {
+				final var clazz = part.getClass();
+				labels.add(clazz.isAnnotationPresent(ArgOrSub.class) ? "(" + part.getName() + ")" : "<" + part.getName() + ">");
+			});
+		} else {
+			labels.add("<" + mainPart.getName() + ">");
+		}
 
+		final var resolver = ComponentArgument.resolveObject(description, String.join(" ", labels));
 		return formatter.format(prefix, resolver);
 	}
 }

@@ -13,7 +13,6 @@ import java.util.Set;
 public class  UhcConfig {
 
 	private int minPlayers = 2;
-	private int mindChapterSkip = 4;
 	private int borderSize = 1000;
 	@Comment("The probability cannot exceed 100%.")
 	private DeathBlockSelector deathBlocks = new DeathBlockSelector(Set.of(
@@ -43,10 +42,6 @@ public class  UhcConfig {
 
 	public boolean scatterDarkness() {
 		return scatterDarkness;
-	}
-
-	public int mindChapterSkip() {
-		return mindChapterSkip;
 	}
 
 	public int borderSize() {

@@ -1,24 +1,23 @@
 package io.github.carlosdiamon.espectraluhc.loot.recipe;
 
-import es.revengenetwork.storage.model.Model;
 import org.bukkit.NamespacedKey;
-import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
 
-public interface LootStructure extends Model {
+public interface LootStructure {
 
-	@NonNull NamespacedKey key();
+	@NotNull NamespacedKey key();
 
-	@NonNull String name();
+	@NotNull String name();
 
-	@NonNull Collection<LootItem> loot();
+	@NotNull Collection<LootItem> loot();
 
-	void addLoot(@NonNull final LootItem loot);
+	void addLoot(@NotNull final LootItem loot);
 
-	LootItem getLoot(@NonNull final NamespacedKey key);
+	LootItem getLoot(@NotNull final NamespacedKey key);
 
-	void removeLoot(@NonNull final LootItem loot);
+	void removeLoot(@NotNull final LootItem loot);
 
 	void active(final boolean active);
 

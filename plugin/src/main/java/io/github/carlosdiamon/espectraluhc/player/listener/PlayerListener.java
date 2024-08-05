@@ -111,7 +111,7 @@ public class PlayerListener implements Listener {
 		final var deathBlocks = configHandler.get().deathBlocks();
 		location.getBlock().setType(Material.NETHER_BRICK_FENCE);
 		final var block = location.getBlock().getRelative(BlockFace.UP);
-		profileHandler.futurePlayerProfile(uhcPlayer.uniqueId(), uhcPlayer.username())
+		profileHandler.getPlayerProfile(uhcPlayer.uniqueId(), uhcPlayer.username())
 			.thenAccept(profile -> setBlockHead(profile, block));
 
 		location.getBlock()

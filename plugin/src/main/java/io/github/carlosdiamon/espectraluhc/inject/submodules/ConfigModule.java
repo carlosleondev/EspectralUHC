@@ -6,9 +6,12 @@ import io.github.carlosdiamon.espectraluhc.component.ColorHex;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.config.FileConfig;
 import io.github.carlosdiamon.espectraluhc.config.serializer.ColorHexTypeSerializer;
+import io.github.carlosdiamon.espectraluhc.config.serializer.ItemDataSerializer;
 import io.github.carlosdiamon.espectraluhc.config.serializer.ItemStackTypeSerializer;
-import io.github.carlosdiamon.espectraluhc.config.serializer.PotionEffectTypeSerializer;
+import io.github.carlosdiamon.espectraluhc.config.serializer.PotionEffectSerializer;
 import io.github.carlosdiamon.espectraluhc.config.serializer.SoundTypeSerializer;
+import io.github.carlosdiamon.espectraluhc.item.data.ItemData;
+import io.github.carlosdiamon.espectraluhc.item.config.CustomItemConfig;
 import io.github.carlosdiamon.espectraluhc.player.config.PlayerConfig;
 import io.github.carlosdiamon.espectraluhc.scoreboard.config.BoardConfig;
 import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
@@ -65,13 +68,8 @@ public class ConfigModule
 		                          loader -> loader.shouldCopyDefaults(true)
 			                                    .serializers(builder ->
 				                                                 builder.register(
-					                                                 ItemStack.class,
-					                                                 ItemStackTypeSerializer.INSTANCE)
-			                                    )
-			                                    .serializers(builder ->
-				                                                 builder.register(
 					                                                 PotionEffect.class,
-					                                                 PotionEffectTypeSerializer.INSTANCE)
+					                                                 PotionEffectSerializer.INSTANCE)
 			                                    )
 			                                    .serializers(builder ->
 				                                                 builder.register(
@@ -91,7 +89,7 @@ public class ConfigModule
 			                                    .serializers(builder ->
 				                                                 builder.register(
 					                                                 PotionEffect.class,
-					                                                 PotionEffectTypeSerializer.INSTANCE)
+					                                                 PotionEffectSerializer.INSTANCE)
 			                                    )
 			                                    .serializers(builder ->
 				                                                 builder.register(
@@ -114,6 +112,17 @@ public class ConfigModule
 					                                                 ColorHex.class,
 					                                                 ColorHexTypeSerializer.INSTANCE)
 			                                    ));
+	}
+
+	@Provides
+	@Singleton
+	public ConfigHandler<CustomItemConfig> itemConfig(
+		final Logger logger,
+		final Path path
+	) {
+		return ConfigHandler.load(logger, path, CustomItemConfig.class, "custom-items.conf",
+		                          loader -> loader.shouldCopyDefaults(true)
+			                                    .serializers(builder -> builder.register(ItemData.class, ItemDataSerializer.INSTANCE)));
 	}
 
 	@Provides

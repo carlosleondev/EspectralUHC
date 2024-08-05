@@ -2,10 +2,10 @@ package io.github.carlosdiamon.espectraluhc.gui.menu.user;
 
 import dev.triumphteam.gui.guis.BaseGui;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
 import io.github.carlosdiamon.espectraluhc.player.config.PlayerConfig;
 import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
 import io.github.carlosdiamon.espectraluhc.player.PlayerService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -25,39 +25,41 @@ public class UserMenu
 
 
 	public UserMenu() {
-		super("player-setting", "player.menu");
+		super("player-setting", 3);
 	}
 
 	@Override
-	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
-		final var uhcplayer = storage.getPlayer(player.getUniqueId());
+	public void openInventory(final @NotNull Player reference, final @Nullable BaseGui previousMenu) {
+		final var uhcplayer = storage.getPlayer(reference.getUniqueId());
+
 		if (uhcplayer == null) {
 			return;
 		}
 
-		final var gui = createGui(player);
-		filler(gui, Material.BLUE_STAINED_GLASS_PANE);
-		gui.setItem(11,
-		            createItem("fly", action -> service.playerFly(player, !player.getAllowFlight()))
-		);
-		gui.setItem(13, createItem("ride", action -> service.playerRide(uhcplayer, player, !uhcplayer.isRide())));
-		gui.setItem(15, createItem("glint", action -> service.playerGlow(player, !player.isGlowing())));
+		final var gui = menuProvider.createMenu(this);
+		final var itemProvider = menuProvider.createItemStackProvider(keyMenu);
+		menuProvider.menuFiller(gui, previousMenu, Material.GRAY_STAINED_GLASS_PANE);
+
+		gui.setItem(11, itemProvider.createGuiItem("fly", action -> service.playerFly(reference, !reference.getAllowFlight())));
+		gui.setItem(13, itemProvider.createGuiItem("glint", action -> service.playerGlow(reference, !reference.isFlying())));
+
 		final var config = configHandler.get();
 		final var sounds = config.deathSounds();
-		createOptionItem(gui, 33, "sound", sounds, config.defaultSound(), magicSound -> {
 
-			final var sound = magicSound.sound();
+		gui.setItem(15, itemProvider.collectionBuilder("sound", sounds, config.defaultSound())
+			                .action(soundRef -> {
+												final var sound = soundRef.sound();
+				                if (sound == null) { // pasarlo a un service :V
+					                uhcplayer.soundKey(null);
+				                } else {
+					                final var kyoriSound = PluginUtil.parseSound(sound.key(), 100, 0f);
+					                reference.playSound(kyoriSound);
+					                uhcplayer.soundKey(sound.key());
+				                }
+			                })
+			                .build()
+		);
 
-			if (sound == null) { // lazy xd
-				uhcplayer.soundKey(null);
-			} else {
-				final var kyoriSound = PluginUtil.parseSound(sound.key(), 100, 0f);
-				player.playSound(kyoriSound);
-				uhcplayer.soundKey(sound.key());
-			}
-
-		});
-
-		gui.open(player);
+		gui.open(reference);
 	}
 }

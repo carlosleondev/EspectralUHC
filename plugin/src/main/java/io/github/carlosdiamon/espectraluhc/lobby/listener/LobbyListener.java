@@ -1,8 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.lobby.listener;
 
+import io.github.carlosdiamon.espectraluhc.lobby.FaweLobby;
 import io.github.carlosdiamon.espectraluhc.player.event.UhcPlayerInteractEvent;
-import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
-import io.github.carlosdiamon.espectraluhc.lobby.Lobby;
 import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -21,24 +20,22 @@ import team.unnamed.inject.Singleton;
 @Singleton
 public class LobbyListener implements Listener {
 
-	@Inject private Lobby lobby;
+	@Inject private FaweLobby lobby;
+
 	@EventHandler
 	public void respawn(final PlayerRespawnEvent event) {
-		final var location = lobby.spawnLocation();
+		final var location = lobby.getSpawn();
 		if (location != null) {
-			TeleportUtil.teleportPlayer(event.getPlayer(), location);
-		} else {
-			event.setRespawnLocation(event.getPlayer().getWorld().getSpawnLocation());
+			event.getPlayer().teleportAsync(location);
 		}
 	}
 
 	@EventHandler(priority = EventPriority.HIGHEST)
 	public void onJoin(final PlayerJoinEvent event) {
-
+		final var location = lobby.getSpawn();
 		final var player = event.getPlayer();
-		final var location = lobby.spawnLocation();
 		if (location != null) {
-			TeleportUtil.teleportPlayer(player, location);
+			player.teleportAsync(location);
 		}
 	}
 

@@ -9,7 +9,7 @@ import io.github.carlosdiamon.espectraluhc.uhc.Stage;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
-import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jetbrains.annotations.NotNull;
 import team.unnamed.inject.Inject;
 
 public class PlayerService {
@@ -19,8 +19,8 @@ public class PlayerService {
 	@Inject private Uhc uhc;
 
 	public void addBlackListPlayer(
-		@NonNull final Player player,
-		@NonNull final OfflinePlayer target
+		@NotNull final Player player,
+		@NotNull final OfflinePlayer target
 	) {
 
 		if (player.getUniqueId().equals(target.getUniqueId())) {
@@ -47,8 +47,8 @@ public class PlayerService {
 	}
 
 	public void removeBlackListPlayer(
-		@NonNull final Player player,
-		@NonNull final OfflinePlayer target
+		@NotNull final Player player,
+		@NotNull final OfflinePlayer target
 	) {
 		if (player.getUniqueId().equals(target.getUniqueId())) {
 			messageHandler.send(player, "command.error.no-self", DecorationType.ERROR);
@@ -74,8 +74,8 @@ public class PlayerService {
 	}
 
 	public void playerRide(
-		@NonNull final UhcPlayer uhcPlayer,
-		@NonNull final Player player,
+		@NotNull final UhcPlayer uhcPlayer,
+		@NotNull final Player player,
 		final boolean ride
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
@@ -93,7 +93,7 @@ public class PlayerService {
 	}
 
 	public void playerFly(
-		@NonNull final Player player,
+		@NotNull final Player player,
 		final boolean fly
 	) {
 		if (uhc.stage() != Stage.LOBBY) {
@@ -111,7 +111,7 @@ public class PlayerService {
 	}
 
 	public void playerGlow(
-		@NonNull final Player player,
+		@NotNull final Player player,
 		final boolean glow
 	) {
 		if (uhc.stage() != Stage.LOBBY) {

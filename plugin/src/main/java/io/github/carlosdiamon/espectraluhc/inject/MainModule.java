@@ -13,10 +13,12 @@ import io.github.carlosdiamon.espectraluhc.component.formatter.DefaultFormatter;
 import io.github.carlosdiamon.espectraluhc.component.formatter.Formatter;
 import io.github.carlosdiamon.espectraluhc.component.formatter.MiniFormatter;
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
+import io.github.carlosdiamon.espectraluhc.item.ItemManager;
+import io.github.carlosdiamon.espectraluhc.item.ItemManagerImpl;
 import io.github.carlosdiamon.espectraluhc.loot.LootManager;
+import io.github.carlosdiamon.espectraluhc.schematic.FaweSchematicImpl;
+import io.github.carlosdiamon.espectraluhc.schematic.SchematicHandler;
 import io.github.carlosdiamon.espectraluhc.scoreboard.ScoreboardManager;
-import io.github.carlosdiamon.espectraluhc.skin.MojangSkinApi;
-import io.github.carlosdiamon.espectraluhc.skin.MojangSkinApiImpl;
 import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteHandle;
 import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteManager;
 import io.github.carlosdiamon.espectraluhc.teleport.ScatterManager;
@@ -34,15 +36,11 @@ import io.github.carlosdiamon.espectraluhc.util.PropertiesHandler;
 import io.github.carlosdiamon.espectraluhc.inject.submodules.UhcModule;
 import io.github.carlosdiamon.espectraluhc.inject.util.PathBinder;
 import io.github.carlosdiamon.espectraluhc.listener.ListenerManager;
-import io.github.carlosdiamon.espectraluhc.lobby.FaweLobby;
-import io.github.carlosdiamon.espectraluhc.lobby.Lobby;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.recipe.RecipeManager;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
 import io.github.carlosdiamon.espectraluhc.world.WorldGenerator;
 import io.github.carlosdiamon.espectraluhc.world.WorldManager;
 import io.github.carlosdiamon.espectraluhc.team.TeamHelperImpl;
-import io.github.carlosdiamon.espectraluhc.recipe.RecipeManagerImpl;
 import io.github.carlosdiamon.espectraluhc.rezero.ReviveServiceImpl;
 import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteHandleImpl;
 import io.github.carlosdiamon.espectraluhc.team.invite.TeamInviteManagerImpl;
@@ -58,7 +56,6 @@ import io.github.carlosdiamon.espectraluhc.world.DefaultWorldGenerator;
 import io.github.carlosdiamon.espectraluhc.world.WorldManagerImpl;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
-import net.megavex.scoreboardlibrary.api.exception.NoPacketAdapterAvailableException;
 import net.megavex.scoreboardlibrary.api.noop.NoopScoreboardLibrary;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -111,12 +108,7 @@ public class MainModule
 	@Provides
 	@Singleton
 	public @NotNull ScoreboardLibrary scoreboardLibrary(final Logger logger) {
-		try {
-			return ScoreboardLibrary.loadScoreboardLibrary(core);
-		} catch (NoPacketAdapterAvailableException exception) {
-			logger.warn("No packet adapter scoreboard available", exception);
-			return new NoopScoreboardLibrary();
-		}
+		return new NoopScoreboardLibrary();
 	}
 
 	@Provides
@@ -145,36 +137,32 @@ public class MainModule
 		bind(Plugin.class).toInstance(core);
 		final var path = core.getDataFolder().toPath();
 
-		final var binder = PathBinder.create(core.getSLF4JLogger())
-			                   .bind("backup", path.resolve("backups"))
-			                   .bind("schematic", path.resolve("schematic"))
-			                   .bind("data-pack", path.resolve("datapack"))
-			                   .bind("loot-table", path.resolve("loot-table"));
+		bind(ListenerManager.class).singleton();
+		bind(PluginExecutor.class).singleton();
 
+		final var binder = PathBinder.create()
+			                   .bind("backup", path.resolve("backups"))
+			                   .bind("data-pack", path.resolve("datapack")) // unused
+			                   .bind("loot-table", path.resolve("loot-table"));
 		install(binder.build());
+
+		bind(ItemManager.class).to(ItemManagerImpl.class).singleton();
+
+		bind(SchematicHandler.class).toInstance(new FaweSchematicImpl(path.resolve("schematic"), core.getSLF4JLogger()));
 
 		bind(TeamHelper.class).to(TeamHelperImpl.class).singleton();
 		bind(UhcPlayerStorage.class).to(UhcPlayerStorageImpl.class).singleton();
 		bind(UhcTeamStorage.class).to(UhcTeamStorageImpl.class).singleton();
 
-		bind(MojangSkinApi.class).to(MojangSkinApiImpl.class).singleton();
-
 		install(new ConfigModule());
 		install(new MessageModule());
 		install(new UhcModule());
-
-		bind(ListenerManager.class).singleton();
-		bind(RecipeManager.class).to(RecipeManagerImpl.class).singleton();
-
-		bind(PluginExecutor.class).singleton();
 
 		bind(ScoreboardManager.class).to(ScoreboardManagerImpl.class).singleton();
 
 		bind(LootManager.class).to(LootManagerImpl.class).singleton();
 
 		bind(ScatterManager.class).to(ScatterManagerImpl.class).singleton();
-
-		bind(Lobby.class).to(FaweLobby.class).singleton();
 
 		bind(WorldGenerator.class).to(DefaultWorldGenerator.class)
 			.singleton();

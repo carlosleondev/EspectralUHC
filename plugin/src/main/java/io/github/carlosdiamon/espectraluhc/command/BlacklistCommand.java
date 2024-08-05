@@ -2,14 +2,14 @@ package io.github.carlosdiamon.espectraluhc.command;
 
 import io.github.carlosdiamon.espectraluhc.gui.menu.player.blacklisted.BlackListedMenu;
 import io.github.carlosdiamon.espectraluhc.player.PlayerService;
-import me.fixeddev.commandflow.annotated.CommandClass;
-import me.fixeddev.commandflow.annotated.annotation.Command;
-import me.fixeddev.commandflow.bukkit.annotation.Sender;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
+import team.unnamed.commandflow.annotated.CommandClass;
+import team.unnamed.commandflow.annotated.annotation.Command;
+import team.unnamed.commandflow.annotated.annotation.Sender;
 import team.unnamed.inject.Inject;
 
-@Command(names = {"bl", "blacklist"}, permission = "espectral.blacklist")
+@Command(names = { "bl", "blacklist"}, permission = "espectral.blacklist")
 public class BlacklistCommand implements CommandClass {
 
 	@Inject private PlayerService playerService;
@@ -25,7 +25,7 @@ public class BlacklistCommand implements CommandClass {
 
 	@Command(names = "show")
 	public void showBlackList(@Sender final Player player) {
-		blackListedMenu.create(player, null);
+		blackListedMenu.openInventory(player);
 	}
 
 	@Command(names = "remove")

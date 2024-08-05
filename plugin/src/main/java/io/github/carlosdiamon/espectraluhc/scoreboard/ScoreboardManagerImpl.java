@@ -6,8 +6,8 @@ import io.github.carlosdiamon.espectraluhc.scoreboard.config.BoardTemplate;
 import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
 import net.megavex.scoreboardlibrary.api.sidebar.Sidebar;
 import org.bukkit.entity.Player;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import team.unnamed.inject.Inject;
 
@@ -36,7 +36,10 @@ public class ScoreboardManagerImpl implements ScoreboardManager {
 	}
 
 	@Override
-	public void assignBoard(final @NonNull Player player, final @NonNull String templateId) {
+	public void assignBoard(
+		@NotNull final Player player,
+		@NotNull final String templateId
+	) {
 		var scoreBoard = players.get(player.getUniqueId());
 
 		if (scoreBoard != null) {
@@ -51,7 +54,7 @@ public class ScoreboardManagerImpl implements ScoreboardManager {
 		this.players.put(player.getUniqueId(), scoreBoard);
 	}
 
-	private void updateBoard(@NonNull final ScoreBoard scoreBoard) {
+	private void updateBoard(@NotNull final ScoreBoard scoreBoard) {
 		final var template = this.templates.get(scoreBoard.template());
 
 		if (template == null) {
@@ -73,7 +76,7 @@ public class ScoreboardManagerImpl implements ScoreboardManager {
 	}
 
 	@Override
-	public void disableBoard(final @NonNull Player player) {
+	public void disableBoard(@NotNull final Player player) {
 		final var board = this.players.remove(player.getUniqueId());
 
 		if (board != null) {
@@ -83,13 +86,13 @@ public class ScoreboardManagerImpl implements ScoreboardManager {
 	}
 
 	@Override
-	public void registerTemplate(final @NonNull BoardTemplate template) {
+	public void registerTemplate(@NotNull final BoardTemplate template) {
 		this.templates.put(template.identifier(), template);
 		logger.info("[ScoreboardManager] Registered template {}.", template.identifier());
 	}
 
 	@Override
-	public @Nullable BoardTemplate template(final @NonNull String id) {
+	public @Nullable BoardTemplate template(@NotNull final String id) {
 		return this.templates.get(id);
 	}
 

@@ -1,24 +1,25 @@
 package io.github.carlosdiamon.espectraluhc.chapter;
 
-import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterConfig;
 import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
 import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
 import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
-import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.uhc.Stage;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
 import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import me.fixeddev.commandflow.bukkit.annotation.Sender;
 import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
 
 @Singleton
 public class ChapterService {
-	private static final int TIME_LIMIT = 1200; // by coghlan
-	@Inject private ConfigHandler<ChapterConfig> configHandler;
+
+	@Inject private DefaultChapter defaultChapter;
+
 	@Inject private MessageHandler messageHandler;
 	@Inject private ChapterHandle chapterHandle;
 	@Inject private GameConfigurationData data;
@@ -34,22 +35,77 @@ public class ChapterService {
 			return;
 		}
 		final var resolver = ComponentArgument.resolveObject(resis);
-		data.setLevelEffect(resis);
+		data.levelEffect(resis);
 		messageHandler.send(player, "command.chapter.health-effect", DecorationType.SUCCESS, resolver);
 	}
 
+	public void addEffect(
+		@NotNull final Player player,
+		final int chapterId,
+		@NotNull final PotionEffect effect
+	) {
+		final var resolver = ComponentArgument.resolveObject(chapterId);
+		if (!uhc.isValidChapter(chapterId)) {
+			messageHandler.send(player, "chapter.error.invalid-chapter", DecorationType.ERROR, resolver);
+			return;
+		}
+
+		var chapter = chapterManager.chapter(chapterId);
+
+		if (chapter == null) {
+			chapter = new Chapter(chapterId);
+			chapterManager.addChapter(chapter);
+		}
+		chapter.addEffect(effect);
+		messageHandler.send(
+			player,
+			"chapter.effect.add",
+			DecorationType.SUCCESS,
+			ComponentArgument.resolveObject(
+				effect.getType().getKey().getKey(),
+				chapterId
+			)
+		);
+	}
+
+	public void removeEffect(
+		@NotNull final Player player,
+		final int chapterId,
+		@NotNull final PotionEffectType type
+	) {
+		final var resolver = ComponentArgument.resolveObject(chapterId);
+		if (!uhc.isValidChapter(chapterId)) {
+			messageHandler.send(player, "chapter.error.invalid-chapter", DecorationType.ERROR, resolver);
+			return;
+		}
+
+		var chapter = chapterManager.chapter(chapterId);
+
+		if (chapter == null) {
+			messageHandler.send(player, "chapter.error.not-found", DecorationType.ERROR, resolver);
+			return;
+		}
+
+		if (chapter.removeEffect(type)) {
+			messageHandler.send(player, "chapter.effect.remove", DecorationType.ERROR, ComponentArgument.resolveObject(type.getKey().getKey(), chapterId));
+		} else {
+			messageHandler.send(player, "chapter.error.no-change", DecorationType.ERROR);
+		}
+
+	}
 
 	public void chapterHealth(
 		@NotNull final Player player,
 		final int chapterId
 	) {
 		final var resolver = ComponentArgument.resolveObject(chapterId);
-		if (chapterId < -1 || chapterId > uhc.finalChapter()) {
+		if (!uhc.isValidChapter(chapterId)) {
 			messageHandler.send(player, "chapter.error.invalid-chapter", DecorationType.ERROR, resolver);
 			return;
 		}
 		uhc.healthChapter(chapterId);
-		messageHandler.send(player, "command.chapter.health-chapter", DecorationType.SUCCESS, resolver);
+		messageHandler.send(player, "command.chapter.health-chapter", DecorationType.SUCCESS,
+		                    resolver);
 	}
 
 	public void chapterDuration(
@@ -61,30 +117,23 @@ public class ChapterService {
 			return;
 		}
 
-		final var defaultFinal = configHandler.get().module().finalChapter();
-
 		uhc.durationChapter(seconds);
-		if (seconds <= TIME_LIMIT && uhc.finalChapter() > 3) {
-			uhc.finalChapter(defaultFinal - 3);
-			messageHandler.send(player, "command.chapter.final-chapter", DecorationType.SUCCESS,
-			                    ComponentArgument.resolveObject(uhc.finalChapter()));
-		} else {
-			uhc.finalChapter(defaultFinal);
-		}
-
 		messageHandler.send(player, "command.chapter.duration", DecorationType.SUCCESS,
 		                    ComponentArgument.resolveObject(PluginUtil.formatTime(seconds)));
 	}
 
-	public void chapterCurrent(@Sender Player player, int chapterId) {
+	public void chapterCurrent(
+		@Sender Player player,
+		int chapterId
+	) {
 		if (uhc.stage() != Stage.UHC) {
-			messageHandler.send(player, "chapter.error.not-uhc", DecorationType.ERROR);
+			messageHandler.send(player, "game.error.game-inactive", DecorationType.ERROR);
 			return;
 		}
 
 		final var resolver = ComponentArgument.resolveObject(chapterId);
 
-		if (chapterId < 0 || chapterId > uhc.finalChapter()) {
+		if (!uhc.isValidChapter(chapterId)) {
 			messageHandler.send(player, "chapter.error.invalid-chapter", DecorationType.ERROR, resolver);
 			return;
 		}
@@ -96,7 +145,7 @@ public class ChapterService {
 
 	public void chapterPvp(@Sender Player player, int chapterId) {
 		final var resolve = ComponentArgument.resolveObject(chapterId);
-		if (chapterId < 0 || chapterId > uhc.finalChapter()) {
+		if (!uhc.isValidChapter(chapterId)) {
 			messageHandler.send(player, "chapter.error.invalid-chapter", DecorationType.ERROR, resolve);
 			return;
 		}
@@ -104,30 +153,23 @@ public class ChapterService {
 		messageHandler.send(player, "command.chapter.pvp-chapter", DecorationType.SUCCESS, resolve);
 	}
 
-
-	public void chapterBorder(
+	public void addBorder(
 		@NotNull final Player player,
 		final int chapterId,
 		final int borderSize,
 		final int seconds
 	) {
-		if (chapterId < 1 || chapterId > uhc.finalChapter()) {
-			messageHandler.send(player, "chapter.error.invalid-chapter", DecorationType.ERROR);
+		if (!uhc.isValidChapter(chapterId)) {
+			messageHandler.send(player, "chapter.error.invalid-chapter", DecorationType.ERROR, ComponentArgument.resolveObject(chapterId));
 			return;
 		}
 
 		var chapter = chapterManager.chapter(chapterId);
-		final var resolver = ComponentArgument.resolveObject(chapterId, borderSize, PluginUtil.formatTime(seconds));
-
-		if (seconds < 1) {
-			if (chapter == null) {
-				messageHandler.send(player, "chapter.error.no-change", DecorationType.ERROR);
-				return;
-			}
-			chapter.border(null);
-			messageHandler.send(player, "chapter.border.remove", DecorationType.INFO, resolver);
-			return;
-		}
+		final var resolver = ComponentArgument.resolveObject(
+			chapterId,
+			borderSize,
+			PluginUtil.formatTime(seconds)
+		);
 
 		final var border = new Chapter.ChapterBorder(borderSize, seconds);
 
@@ -139,4 +181,42 @@ public class ChapterService {
 		}
 		messageHandler.send(player, "chapter.border.apply", DecorationType.SUCCESS, resolver);
 	}
+
+	public void removeBorder(
+		@NotNull final Player player,
+		final int chapterId
+	) {
+		final var resolver = ComponentArgument.resolveObject(chapterId);
+		if (!uhc.isValidChapter(chapterId)) {
+			messageHandler.send(player, "chapter.error.invalid-chapter", DecorationType.ERROR, resolver);
+			return;
+		}
+
+		final var chapter = chapterManager.chapter(chapterId);
+
+		if (chapter == null || chapter.border() == null) {
+			messageHandler.send(player, "chapter.error.no-change", DecorationType.ERROR, resolver);
+			return;
+		}
+
+		chapter.border(null);
+		messageHandler.send(player, "chapter.border.remove", DecorationType.SUCCESS, resolver);
+	}
+
+	public void safeDefaultChapters(@NotNull final Player player) {
+		final var result = defaultChapter.saveChapters();
+
+		if (result) {
+			messageHandler.send(
+				player,
+				"command.chapter.default-chapters",
+				DecorationType.SUCCESS,
+				ComponentArgument.resolveObject(chapterManager.allChapters().size())
+			);
+		} else {
+			messageHandler.send(player, "command.error.internal", DecorationType.ERROR);
+		}
+
+	}
+
 }

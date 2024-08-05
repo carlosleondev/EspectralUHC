@@ -1,15 +1,15 @@
 package io.github.carlosdiamon.espectraluhc.command.part;
 
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
-import me.fixeddev.commandflow.CommandContext;
-import me.fixeddev.commandflow.annotated.part.PartFactory;
-import me.fixeddev.commandflow.exception.ArgumentParseException;
-import me.fixeddev.commandflow.part.ArgumentPart;
-import me.fixeddev.commandflow.part.CommandPart;
-import me.fixeddev.commandflow.stack.ArgumentStack;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import team.unnamed.commandflow.CommandContext;
+import team.unnamed.commandflow.annotated.part.PartFactory;
+import team.unnamed.commandflow.exception.ArgumentParseException;
+import team.unnamed.commandflow.part.ArgumentPart;
+import team.unnamed.commandflow.part.CommandPart;
+import team.unnamed.commandflow.stack.ArgumentStack;
 import team.unnamed.inject.Inject;
 
 import java.lang.annotation.Annotation;
@@ -30,13 +30,14 @@ public class UhcPlayerPart
 	@Override
 	public CommandPart createPart(final String name, final List<? extends Annotation> modifiers) {
 		return new ArgumentPart() {
+
 			@Override
 			public List<?> parseValue(
-				final CommandContext context,
-				final ArgumentStack stack,
-				final CommandPart caller
+				final CommandContext commandContext,
+				final ArgumentStack argumentStack,
+				final CommandPart commandPart
 			) throws ArgumentParseException {
-				final var name = stack.next();
+				final var name = argumentStack.next();
 
 				final var player = Bukkit.getPlayerExact(name);
 
@@ -58,11 +59,9 @@ public class UhcPlayerPart
 				final CommandContext commandContext,
 				final ArgumentStack stack
 			) {
-				final var name = stack.hasNext() ?
-				                 stack.next() :
-				                 null;
+				final var name = stack.next();
 
-				if (name == null || name.isEmpty()) {
+				if (name.isEmpty()) {
 					return Bukkit.getOnlinePlayers()
 						       .stream()
 						       .map(Player::getName)

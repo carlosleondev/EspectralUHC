@@ -1,13 +1,15 @@
 package io.github.carlosdiamon.espectraluhc.concurrent;
 
-import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitScheduler;
+import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 import team.unnamed.inject.Inject;
 
 import java.util.concurrent.Executor;
+import java.util.function.Consumer;
 
+// https://github.com/pixeldev/maia
 public class PluginExecutor
 	implements Executor {
 
@@ -15,10 +17,13 @@ public class PluginExecutor
 	private static final long NO_PERIOD = -1L;
 
 	private final Plugin plugin;
+	private final BukkitScheduler scheduler;
 
 	@Inject
 	public PluginExecutor(final Plugin plugin) {
 		this.plugin = plugin;
+		this.scheduler = plugin.getServer()
+			                 .getScheduler();
 	}
 
 	@Override
@@ -26,58 +31,71 @@ public class PluginExecutor
 		run(command);
 	}
 
-	public int run(@NotNull final Runnable task) {
-		return Bukkit.getScheduler()
-			       .runTaskLater(plugin, task, NOW_DELAY)
-			       .getTaskId();
+	public void run(@NotNull final Runnable task) {
+		scheduler.runTaskLater(plugin, task, NOW_DELAY);
 	}
 
-	public int runAsync(@NotNull final Runnable task) {
-		return Bukkit.getScheduler()
-			       .runTaskLaterAsynchronously(plugin, task, NOW_DELAY)
-			       .getTaskId();
+	public void run(@NotNull final Consumer<? super BukkitTask> task) {
+		scheduler.runTaskLater(plugin, task, NOW_DELAY);
 	}
 
-	public int runLater(@NotNull final Runnable task, final long delay) {
-		return Bukkit.getScheduler()
-			       .runTaskTimer(plugin, task, delay, NO_PERIOD)
-			       .getTaskId();
+	public void runAsync(@NotNull final Runnable task) {
+		scheduler.runTaskLaterAsynchronously(plugin, task, NOW_DELAY);
 	}
 
-	public int runLaterAsync(@NotNull final Runnable task, final long delay) {
-		return Bukkit.getScheduler()
-			       .runTaskTimerAsynchronously(plugin, task, delay, NO_PERIOD)
-			       .getTaskId();
+	public void runAsync(@NotNull final Consumer<? super BukkitTask> task) {
+		scheduler.runTaskLater(plugin, task, NOW_DELAY);
 	}
 
-	public int timer(@NotNull final Runnable task, final long delay, final long period) {
-		return Bukkit.getScheduler()
-			       .runTaskTimer(plugin, task, delay, period)
-			       .getTaskId();
-	}
-
-	public int timerAsync(@NotNull final Runnable command, final long delay, final long period) {
-		return Bukkit.getScheduler()
-			       .runTaskTimerAsynchronously(plugin, command, delay, period)
-			       .getTaskId();
-	}
-
-	public int bukkitRunnableTimerAsync(
-		@NotNull final BukkitRunnable runnable,
-		long delay,
-		long period
+	public void runLater(
+		@NotNull final Runnable task,
+		final long delay
 	) {
-		return runnable.runTaskTimerAsynchronously(plugin, delay, period)
-			       .getTaskId();
+		scheduler.runTaskTimer(plugin, task, delay, NO_PERIOD);
 	}
 
-	public int bukkitRunnableTimer(
-		@NotNull final BukkitRunnable runnable,
-		long delay,
-		long period
+	public void runLaterAsync(
+		@NotNull final Runnable task,
+		final long delay
 	) {
-		return runnable.runTaskTimer(plugin, delay, period)
-			       .getTaskId();
+		scheduler.runTaskTimerAsynchronously(plugin, task, delay, NO_PERIOD);
+	}
+
+	public void runLaterAsync(
+		@NotNull final Consumer<? super BukkitTask> task,
+		final long delay
+	) {
+		scheduler.runTaskTimerAsynchronously(plugin, task, delay, NO_PERIOD);
+	}
+
+	public void timer(
+		@NotNull final Runnable task,
+		final long delay, long period
+	) {
+		scheduler.runTaskTimer(plugin, task, delay, period);
+	}
+
+	public void timer(
+		@NotNull final Consumer<? super BukkitTask> task,
+		final long delay, long period
+	) {
+		scheduler.runTaskTimer(plugin, task, delay, period);
+	}
+
+	public void timerAsync(
+		@NotNull final Runnable command,
+		final long delay,
+		final long period
+	) {
+		scheduler.runTaskTimerAsynchronously(plugin, command, delay, period);
+	}
+
+	public void timerAsync(
+		@NotNull final Consumer<? super BukkitTask> task,
+		final long delay,
+		final long period
+	) {
+		scheduler.runTaskTimerAsynchronously(plugin, task, delay, period);
 	}
 
 }

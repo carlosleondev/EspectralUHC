@@ -20,7 +20,7 @@ Below is a table outlining permissions along with their corresponding group assi
 | espectral.player.fly     | Grants flying ability in the lobby.                                                             | Player |
 | espectral.player.rider   | Allows riding other players in the lobby.                                                       | Player |
 | espectral.player.sound   | Activates death sounds upon dying.                                                              | Player |
-| espectral.player.menu    | Permits accessing the configuration menu (sounds, mounts, etc.).                                | Player |
+| espectral.player.abstractMenu    | Permits accessing the configuration abstractMenu (sounds, mounts, etc.).                                | Player |
 | espectral.team.color     | Enables setting a custom color for the team.                                                    | Team   |
 | espectral.*              | All necessary permissions will be validated without requiring OP status.                        |        |
 
@@ -34,7 +34,7 @@ The command usage can be found in `lang_en.conf`.
 | Command                 | Description                                                  |
 |-------------------------|--------------------------------------------------------------|
 | /uhc host               | You become the host and are placed in the ``<uhc:host>`` placeholder |
-| /uhc menu               | Access the configuration menu                                 |
+| /uhc abstractMenu               | Access the configuration abstractMenu                                 |
 | /uhc lobby              | Regenerate and teleport all players to the lobby              |
 | /uhc info               | View detailed UHC information (modifiable in lang_es.conf)   |
 | /uhc start              | Start UHC (minimum number of teams specified in uhc.conf)    |
@@ -78,7 +78,7 @@ The command usage can be found in `lang_en.conf`.
 | /fly                    | Enable flying                                                |
 | /glow                   | Enable glowing                                               |
 | /rode                   | Enable riding                                                |
-| /user                   | Access user menu                                             |
+| /user                   | Access user abstractMenu                                             |
 
 ## Placeholders
 

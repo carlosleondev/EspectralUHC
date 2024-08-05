@@ -3,6 +3,7 @@ package io.github.carlosdiamon.espectraluhc.util;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.yaml.snakeyaml.external.biz.base64Coder.Base64Coder;
 
 import java.util.ArrayList;
@@ -19,7 +20,6 @@ public final class InventoryUtil {
 		@NotNull final ItemStack item
 	) {
 		final var inventory = player.getInventory();
-
 
 		final var unplacedItems = inventory.addItem(item);
 		if (unplacedItems.isEmpty()) {
@@ -41,7 +41,7 @@ public final class InventoryUtil {
 		items.forEach(item -> addItemsOrDrop(player, item));
 	}
 
-	public static List<String> itemsToBase64(ItemStack[] items) {
+	public static List<String> itemsToBase64(@Nullable final ItemStack[] items) {
 		if (items == null) {
 			return Collections.emptyList();
 		}
@@ -55,7 +55,7 @@ public final class InventoryUtil {
 		return list;
 	}
 
-	public static List<String> itemsToBase64(Collection<ItemStack> items) {
+	public static List<String> itemsToBase64(@Nullable final Collection<ItemStack> items) {
 		if (items == null) {
 			return Collections.emptyList();
 		}
@@ -69,7 +69,7 @@ public final class InventoryUtil {
 		return list;
 	}
 
-	public static List<ItemStack> itemsFromBase64(List<String> base64) {
+	public static List<ItemStack> itemsFromBase64(@Nullable final List<String> base64) {
 		if (base64 == null) {
 			return Collections.emptyList();
 		}
@@ -82,7 +82,7 @@ public final class InventoryUtil {
 		return items;
 	}
 
-	public static ItemStack itemFromBase64(String base64) {
+	public static ItemStack itemFromBase64(@NotNull final String base64) {
 		final var bytes = Base64Coder.decodeLines(base64);
 		return ItemStack.deserializeBytes(bytes);
 	}

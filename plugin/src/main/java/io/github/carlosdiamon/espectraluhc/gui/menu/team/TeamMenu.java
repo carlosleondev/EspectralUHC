@@ -2,9 +2,9 @@ package io.github.carlosdiamon.espectraluhc.gui.menu.team;
 
 import dev.triumphteam.gui.guis.BaseGui;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
 import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
-import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
 import io.github.carlosdiamon.espectraluhc.team.TeamService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -23,23 +23,35 @@ public class TeamMenu
 	@Inject private TeamService teamService;
 
 	public TeamMenu() {
-		super("team", "host");
+		super("team");
 	}
 
 	@Override
-	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
-		final var gui = createGui(player);
+	public void openInventory(final @NotNull Player reference, final @Nullable BaseGui previousMenu) {
+		final var gui = menuProvider.createMenu(this);
+		menuProvider.menuFiller(gui, previousMenu, Material.BLUE_STAINED_GLASS_PANE);
+
 		final var config = configHandler.get();
-		filler(gui, Material.BLUE_STAINED_GLASS_PANE);
-		gui.setItem(6, 5, createBackItem(player, previousMenu));
+		final var itemProvider = menuProvider.createItemStackProvider(keyMenu);
 
-		createOptionItem(gui, 10, "size", config.setting().sizes(), data.teamSize(), data::teamSize);
-		createBooleanItem(gui, 12, "friendly-fire", data.friendlyFire(), data::friendlyFire);
-		createBooleanItem(gui, 28, "create", data.createTeam(), data::createTeam);
-		createBooleanItem(gui, 30, "backpack", data.teamInventory(), data::teamInventory);
-		gui.setItem(15, createItem("random", action -> teamService.generateTeamRandom((Player) action.getWhoClicked())));
-		gui.setItem(33, createItem("redvsblue", action -> teamService.generateTeamRedVsBlue((Player) action.getWhoClicked())));
+		gui.setItem(11, itemProvider.collectionBuilder("size", config.setting().sizes(), data.teamSize())
+			                .action(data::teamSize)
+			                .build()
+		);
 
-		gui.open(player);
+		gui.updateItem(13, itemProvider.toggleBuilder("friendly-fire", data.friendlyFire())
+			                .action(data::friendlyFire)
+			                .build()
+		);
+
+		gui.updateItem(15, itemProvider.toggleBuilder("create", data.friendlyFire())
+			                .action(data::createTeam)
+			                .build()
+		);
+
+		gui.setItem(30, itemProvider.createGuiItem("random", action -> teamService.generateTeamRandom(reference)));
+		gui.setItem(32, itemProvider.createGuiItem("redvsblue", action -> teamService.generateTeamRedVsBlue(reference)));
+
+		gui.open(reference);
 	}
 }

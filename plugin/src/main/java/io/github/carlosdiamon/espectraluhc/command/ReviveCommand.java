@@ -3,12 +3,12 @@ package io.github.carlosdiamon.espectraluhc.command;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayer;
 import io.github.carlosdiamon.espectraluhc.rezero.ReviveService;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
-import me.fixeddev.commandflow.annotated.CommandClass;
-import me.fixeddev.commandflow.annotated.annotation.Command;
-import me.fixeddev.commandflow.annotated.annotation.OptArg;
-import me.fixeddev.commandflow.bukkit.annotation.Sender;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import team.unnamed.commandflow.annotated.CommandClass;
+import team.unnamed.commandflow.annotated.annotation.Command;
+import team.unnamed.commandflow.annotated.annotation.OptArg;
+import team.unnamed.commandflow.annotated.annotation.Sender;
 import team.unnamed.inject.Inject;
 
 @Command(names = "revive", permission = "espectral.host.revive")

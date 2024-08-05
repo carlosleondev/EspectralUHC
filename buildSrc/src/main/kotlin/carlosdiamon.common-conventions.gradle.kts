@@ -3,8 +3,8 @@ plugins {
 }
 
 repositories {
-	mavenLocal()
 	mavenCentral()
+	mavenLocal()
 	maven("https://jitpack.io/")
 	maven("https://repo.codemc.org/repository/maven-public/")
 }
@@ -12,7 +12,7 @@ repositories {
 tasks {
 	java {
 		toolchain {
-			languageVersion.set(JavaLanguageVersion.of(17))
+			languageVersion.set(JavaLanguageVersion.of(21))
 		}
 	}
 

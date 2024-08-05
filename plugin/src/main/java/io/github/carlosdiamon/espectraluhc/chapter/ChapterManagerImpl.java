@@ -20,29 +20,34 @@ public class ChapterManagerImpl implements ChapterManager {
 
 	@Override
 	public void addChapter(final @NotNull Chapter chapter) {
-		if (chapters.containsKey(chapter.chapterId())) {
-			logger.warn("Chapter with id {} already exists", chapter.chapterId());
+		if (chapters.containsKey(chapter.getId())) {
+			logger.warn("[ChapterManager] Chapter with id {} already exists", chapter.getId());
 			return;
 		}
 
-		chapters.put(chapter.chapterId(), chapter);
-		logger.info("Chapter with id {} added", chapter.chapterId());
+		chapters.put(chapter.getId(), chapter);
+		logger.info("[ChapterManager] Chapter with id {} added", chapter.getId());
 	}
 
 	@Override
 	public void removeChapter(final int chapterId) {
 		if (!chapters.containsKey(chapterId)) {
-			logger.warn("Chapter with id {} does not exist", chapterId);
+			logger.warn("[ChapterManager] Chapter with id {} does not exist", chapterId);
 			return;
 		}
 
 		chapters.remove(chapterId);
-		logger.info("Chapter with id {} removed", chapterId);
+		logger.info("[ChapterManager] Chapter with id {} removed", chapterId);
 	}
 
 	@Override
 	public @Nullable Chapter chapter(final int chapterId) {
 		return chapters.get(chapterId);
+	}
+
+	@Override
+	public @NotNull Chapter chapterOrCreate(final int chapterId) {
+		return chapters.getOrDefault(chapterId, new Chapter(chapterId));
 	}
 
 	@Override

@@ -6,16 +6,16 @@ import io.github.carlosdiamon.espectraluhc.gui.menu.game.GameInfoMenu;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.UhcManager;
 import io.github.carlosdiamon.espectraluhc.gui.menu.GameMenu;
-import me.fixeddev.commandflow.annotated.CommandClass;
-import me.fixeddev.commandflow.annotated.annotation.Command;
-import me.fixeddev.commandflow.annotated.annotation.OptArg;
-import me.fixeddev.commandflow.annotated.annotation.SubCommandClasses;
-import me.fixeddev.commandflow.bukkit.annotation.Sender;
 import org.bukkit.entity.Player;
+import team.unnamed.commandflow.annotated.CommandClass;
+import team.unnamed.commandflow.annotated.annotation.Command;
+import team.unnamed.commandflow.annotated.annotation.OptArg;
+import team.unnamed.commandflow.annotated.annotation.Sender;
+import team.unnamed.commandflow.annotated.annotation.SubCommandClasses;
 import team.unnamed.inject.Inject;
 
 @Command(names = { "uhc", "host" }, permission = "espectral.host")
-@SubCommandClasses({ReloadCommand.class, LobbyCommand.class})
+@SubCommandClasses({ ReloadCommand.class, LobbyCommand.class})
 public class UhcCommand
 	implements CommandClass {
 
@@ -24,9 +24,14 @@ public class UhcCommand
 	@Inject private Uhc uhc;
 	@Inject private GameInfoMenu gameInfoMenu;
 
+	@Command(names = "")
+	public void menu(@Sender final Player player) {
+		menu.openInventory(player);
+	}
+
 	@Command(names = "info", desc = "Show the game information.")
 	public void info(@Sender final Player player) {
-		gameInfoMenu.create(player);
+		gameInfoMenu.openInventory(player);
 	}
 
 	@Command(names = "host", desc = "Host the game placeholder.")
@@ -35,11 +40,6 @@ public class UhcCommand
 		@OptArg() final String name
 	) {
 		uhc.host(name == null ? player.getName() : name);
-	}
-
-	@Command(names = "menu", desc = "Open the game menu.")
-	public void menu(@Sender final Player player) {
-		menu.create(player);
 	}
 
 	@Command(names = "start", desc = "Start the game.")

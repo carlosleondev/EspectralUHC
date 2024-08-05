@@ -3,9 +3,9 @@ package io.github.carlosdiamon.espectraluhc.loader;
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
 import io.github.carlosdiamon.espectraluhc.backup.BackupGame;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
+import io.github.carlosdiamon.espectraluhc.lobby.FaweLobby;
 import io.github.carlosdiamon.espectraluhc.uhc.Stage;
 import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
-import io.github.carlosdiamon.espectraluhc.lobby.Lobby;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.world.UhcWorld;
 import io.github.carlosdiamon.espectraluhc.world.WorldService;
@@ -29,7 +29,7 @@ public class GameLoader implements Loader {
 	@Inject private ConfigHandler<WorldConfig> configHandler;
 	@Inject private GameConfigurationData data;
 	@Inject private Uhc uhc;
-	@Inject private Lobby lobby;
+	@Inject private FaweLobby lobby;
 	@Inject private Logger logger;
 	@Override
 	public void load() {
@@ -51,10 +51,10 @@ public class GameLoader implements Loader {
 			final var config = configHandler.get();
 
 			uhcWorld.worlds().forEach(world -> {
-
 				world.setDifficulty(config.difficulty());
 				world.setSpawnLocation(0, world.getSpawnLocation().getBlockY(), 0);
 				world.getWorldBorder().setCenter(0, 0);
+				world.setGameRule(GameRule.DO_FIRE_TICK, false);
 				world.setGameRule(GameRule.DO_MOB_SPAWNING, false);
 				world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
 				world.setGameRule(GameRule.ANNOUNCE_ADVANCEMENTS, false);
@@ -62,7 +62,7 @@ public class GameLoader implements Loader {
 				world.getWorldBorder().setSize(data.borderSize());
 			});
 
-			lobby.build(uhcWorld.world());
+			lobby.generate(uhcWorld.world());
 
 			pluginExecutor.runLater(() -> worldService.worldChunky(), 20L * 10L);
 		});

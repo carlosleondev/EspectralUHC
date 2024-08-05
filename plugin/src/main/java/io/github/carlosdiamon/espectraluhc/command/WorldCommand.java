@@ -1,10 +1,10 @@
 package io.github.carlosdiamon.espectraluhc.command;
 
 import io.github.carlosdiamon.espectraluhc.world.WorldManager;
-import me.fixeddev.commandflow.annotated.CommandClass;
-import me.fixeddev.commandflow.annotated.annotation.Command;
-import me.fixeddev.commandflow.bukkit.annotation.Sender;
 import org.bukkit.entity.Player;
+import team.unnamed.commandflow.annotated.CommandClass;
+import team.unnamed.commandflow.annotated.annotation.Command;
+import team.unnamed.commandflow.annotated.annotation.Sender;
 import team.unnamed.inject.Inject;
 
 @Command(names = { "world", "w"}, permission = "espectral.host.world")

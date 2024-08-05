@@ -1,22 +1,29 @@
 package io.github.carlosdiamon.espectraluhc.command.internal;
 
-import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
-import me.fixeddev.commandflow.Namespace;
-import me.fixeddev.commandflow.translator.TranslationProvider;
+import io.github.carlosdiamon.espectraluhc.config.FileConfig;
+import team.unnamed.commandflow.Namespace;
+import team.unnamed.commandflow.translator.TranslationProvider;
 import team.unnamed.inject.Inject;
 
 public class CustomTranslationProvider
 	implements TranslationProvider {
 
-	private final MessageHandler messageHandler;
+	private final FileConfig config;
 	@Inject
-	public CustomTranslationProvider(final MessageHandler messageHandler) {
-		this.messageHandler = messageHandler;
+	public CustomTranslationProvider(final FileConfig config) {
+		this.config = config;
 	}
 
 	@Override
 	public String getTranslation(final Namespace namespace, final String key) {
-		return messageHandler.get(key);
-	}
+		final var args = key.split("\\.");
 
+		if (args.length == 2) { // Default cf errors
+			return config.key("command.error." + args[1]);
+		} else if (args[2].equals("subcommand")) {
+			return config.key("command.error.subcommand");
+		}
+
+		return config.key(key);
+	}
 }

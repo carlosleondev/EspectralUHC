@@ -3,13 +3,13 @@ package io.github.carlosdiamon.espectraluhc.command.part;
 import io.github.carlosdiamon.espectraluhc.component.ColorHex;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
-import me.fixeddev.commandflow.CommandContext;
-import me.fixeddev.commandflow.annotated.part.PartFactory;
-import me.fixeddev.commandflow.exception.ArgumentParseException;
-import me.fixeddev.commandflow.part.ArgumentPart;
-import me.fixeddev.commandflow.part.CommandPart;
-import me.fixeddev.commandflow.stack.ArgumentStack;
 import net.kyori.adventure.text.Component;
+import team.unnamed.commandflow.CommandContext;
+import team.unnamed.commandflow.annotated.part.PartFactory;
+import team.unnamed.commandflow.exception.ArgumentParseException;
+import team.unnamed.commandflow.part.ArgumentPart;
+import team.unnamed.commandflow.part.CommandPart;
+import team.unnamed.commandflow.stack.ArgumentStack;
 import team.unnamed.inject.Inject;
 
 import java.lang.annotation.Annotation;
@@ -22,14 +22,15 @@ public class ColorHexPart implements PartFactory {
 	@Override
 	public CommandPart createPart(final String name, final List<? extends Annotation> modifiers) {
 		return new ArgumentPart() {
+
 			@Override
 			public List<?> parseValue(
-				final CommandContext context,
-				final ArgumentStack stack,
-				final CommandPart caller
+				final CommandContext commandContext,
+				final ArgumentStack argumentStack,
+				final CommandPart commandPart
 			) throws ArgumentParseException {
 				final var colors = configHandler.get().module().colors();
-				final var colorName = stack.next();
+				final var colorName = argumentStack.next();
 
 				if (colorName == null) {
 					throw new ArgumentParseException(Component.translatable("command.error.color", Component.text("null")));
@@ -53,15 +54,14 @@ public class ColorHexPart implements PartFactory {
 				final var colorName = stack.hasNext() ?
 				                      stack.next() :
 				                      null;
-
 				if (colorName == null) {
 					return colors.stream().map(ColorHex::name).toList();
-				} else {
-					return colors.stream()
-						.map(ColorHex::name)
-						.filter(named -> named.startsWith(colorName))
-						.toList();
 				}
+
+				return colors.stream()
+					       .map(ColorHex::name)
+					       .filter(named -> named.startsWith(colorName))
+					       .toList();
 			}
 
 			@Override

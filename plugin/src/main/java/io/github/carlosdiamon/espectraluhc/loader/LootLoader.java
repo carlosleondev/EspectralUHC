@@ -1,12 +1,12 @@
 package io.github.carlosdiamon.espectraluhc.loader;
 
 import com.google.gson.JsonParser;
-import es.revengenetwork.storage.gson.codec.JsonReader;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.loot.LootManager;
 import io.github.carlosdiamon.espectraluhc.loot.recipe.LootItem;
 import io.github.carlosdiamon.espectraluhc.loot.recipe.LootStructure;
 import io.github.carlosdiamon.espectraluhc.loot.recipe.LootStructureImpl;
+import io.github.carlosdiamon.espectraluhc.persistance.reader.JsonReader;
 import io.github.carlosdiamon.espectraluhc.world.config.WorldConfig;
 import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
@@ -30,16 +30,20 @@ public class LootLoader implements Loader {
 
 	@Override
 	public void load() {
-		if (!Files.exists(path)) {
-			logger.error("[LootLoader] Loot table directory {} does not exist.", path.getFileName());
+		final var paths = configHandler.get().loot().lootTables();
+
+		if (paths.isEmpty()) {
+			logger.info("[LootLoader] No loot tables found in the configuration.");
 			return;
 		}
 
-		final var paths = configHandler.get().loot().lootTables();
-
-		if (paths == null || paths.isEmpty()) {
-			logger.error("[LootLoader] No loot tables found in the configuration.");
-			return;
+		try {
+			if (!Files.exists(path)) {
+				Files.createDirectory(path);
+				return;
+			}
+		} catch (final IOException ex) {
+			logger.error("[LootLoader] Error when creating the \"{}\" directory.", path.getFileName(), ex);
 		}
 
 		paths.forEach(reference -> {
@@ -57,7 +61,7 @@ public class LootLoader implements Loader {
 				}
 
 				lootManager.addStructure(structure);
-			}	 catch (final IOException ex) {
+			}	 catch (final IOException | IllegalArgumentException ex) {
 				logger.error("[LootLoader] Error loading loot table {}.", reference, ex);
 			}
 		});

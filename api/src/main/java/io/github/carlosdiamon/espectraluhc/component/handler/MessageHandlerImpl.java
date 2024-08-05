@@ -6,15 +6,11 @@ import io.github.carlosdiamon.espectraluhc.config.FileConfig;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
@@ -40,8 +36,7 @@ public class MessageHandlerImpl
 		@NotNull final Audience audience,
 		@NotNull final String key
 	) {
-		final var msg = get(key);
-		audience.sendMessage(formatter.format(msg, audience, null));
+		audience.sendMessage(replacing(audience, key));
 	}
 
 	@Override
@@ -71,7 +66,7 @@ public class MessageHandlerImpl
 		final @NotNull Sound sound,
 		final @NotNull TagResolver... resolver
 	) {
-		audience.sendMessage(replacing(audience, key, resolver));
+		send(audience, key, resolver);
 		audience.playSound(sound);
 	}
 
@@ -81,8 +76,7 @@ public class MessageHandlerImpl
 		final @NotNull String key,
 		final @NotNull TagResolver... resolver
 	) {
-		final var msg = get(key);
-		audience.sendMessage(formatter.format(msg, audience, TagResolver.resolver(resolver)));
+		audience.sendMessage(replacing(audience, key, resolver));
 	}
 
 	@Override
@@ -130,36 +124,13 @@ public class MessageHandlerImpl
 			executor);
 	}
 
-	@Override
-	public @NotNull String get(@NotNull final String key) {
-		return config.key(key);
-	}
-
-	@Override
 	public @NotNull Component replacing(
 		final @Nullable Audience audience,
-		final @NotNull String key,
-		final @NotNull TagResolver... resolver
+		@NotNull final String key,
+		@NotNull final TagResolver... resolver
 	) {
-		final var message = get(key);
+		final var message = config.key(key);
 		return formatter.format(message, audience, TagResolver.resolver(resolver));
 	}
 
-	@Override
-	public @NotNull List<Component> replacingManyList(
-		final @Nullable Audience audience,
-		final @NotNull String key,
-		final @NotNull TagResolver... resolver
-	) {
-		final var messages = config.keyList(key);
-		if (messages.isEmpty()) {
-			return Collections.emptyList();
-		}
-		final var components = new ArrayList<Component>(messages.size());
-		for (final var msg : messages) {
-			final var comp = formatter.format(msg, audience, TagResolver.resolver(resolver));
-			components.add(comp.decoration(TextDecoration.ITALIC, false)); // italic for lore :v
-		}
-		return components;
-	}
 }

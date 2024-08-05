@@ -1,17 +1,15 @@
 package io.github.carlosdiamon.espectraluhc.loader;
 
-import io.github.carlosdiamon.espectraluhc.command.internal.CustomDefaultModule;
-import io.github.carlosdiamon.espectraluhc.command.internal.CustomTranslationProvider;
+import bukkit.BukkitMapCommandManager;
 import io.github.carlosdiamon.espectraluhc.command.internal.CustomTranslator;
 import io.github.carlosdiamon.espectraluhc.command.internal.CustomUsageBuilder;
 import io.github.carlosdiamon.espectraluhc.command.internal.EspectralPartModule;
-import io.github.carlosdiamon.espectraluhc.component.formatter.Formatter;
-import me.fixeddev.commandflow.annotated.AnnotatedCommandTreeBuilderImpl;
-import me.fixeddev.commandflow.annotated.CommandClass;
-import me.fixeddev.commandflow.annotated.builder.AnnotatedCommandBuilder;
-import me.fixeddev.commandflow.annotated.part.PartInjector;
-import me.fixeddev.commandflow.bukkit.BukkitCommandManager;
-import me.fixeddev.commandflow.bukkit.factory.BukkitModule;
+import org.bukkit.plugin.Plugin;
+import team.unnamed.commandflow.annotated.AnnotatedCommandTreeBuilder;
+import team.unnamed.commandflow.annotated.CommandClass;
+import team.unnamed.commandflow.annotated.part.PartInjector;
+import team.unnamed.commandflow.annotated.part.defaults.DefaultsModule;
+import team.unnamed.commandflow.bukkit.factory.BukkitModule;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Injector;
 
@@ -19,9 +17,9 @@ import java.util.Set;
 
 public class CommandLoader implements Loader {
 
-	@Inject private CustomTranslationProvider provider;
+	@Inject private Plugin plugin;
+	@Inject private CustomTranslator translator;
 	@Inject private CustomUsageBuilder usageBuilder;
-	@Inject private Formatter formatter;
 	@Inject private Injector injector;
 
 	@Inject private EspectralPartModule espectralPartModule;
@@ -30,27 +28,24 @@ public class CommandLoader implements Loader {
 
 	@Override
 	public void load() {
-		registerCommand(commands);
-	}
-
-	private void registerCommand(final Set<CommandClass> commandClasses) {
-		final var commandManager= new BukkitCommandManager("uhc");
-		commandManager.setTranslator(new CustomTranslator(provider, formatter));
-		commandManager.setUsageBuilder(usageBuilder);
+		final var bukkitCommandManager = new BukkitMapCommandManager(plugin);
+		bukkitCommandManager.setTranslator(translator);
+		bukkitCommandManager.setUsageBuilder(usageBuilder);
 
 		final var partInject = PartInjector.create();
-		partInject.install(new CustomDefaultModule());
+		partInject.install(new DefaultsModule());
 		partInject.install(new BukkitModule());
 		partInject.install(espectralPartModule);
 
-		final var commandBuilder = new AnnotatedCommandTreeBuilderImpl(
-			AnnotatedCommandBuilder.create(partInject),
+		final var commandBuilder = AnnotatedCommandTreeBuilder.create(
+			partInject,
 			(clazz, parent) -> this.injector.getInstance(clazz)
 		);
 
-		for (final var commandClass : commandClasses) {
-			commandManager.registerCommands(commandBuilder.fromClass(commandClass));
+		for (final var commandClass : commands) {
+			bukkitCommandManager.registerCommands(commandBuilder.fromClass(commandClass));
 		}
 	}
+
 
 }

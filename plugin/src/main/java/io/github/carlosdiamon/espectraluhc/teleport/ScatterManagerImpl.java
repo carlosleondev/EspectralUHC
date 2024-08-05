@@ -4,7 +4,6 @@ import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -13,7 +12,6 @@ import team.unnamed.inject.Inject;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class ScatterManagerImpl
@@ -29,14 +27,13 @@ public class ScatterManagerImpl
 		final int radius
 	) {
 		return service.randomSafeLocation(world, radius)
-			       .handle((location, throwable) -> {
-				       if (throwable != null) {
-					       logger.error("[ScatterManager] Error while scattering player.", throwable);
-					       return null;
-				       }
-				       TeleportUtil.teleportPlayer(player, location);
-							 logger.info("[ScatterManager] {} has been scattered to {}.", player.getName(), location);
-				       return player;
+			       .thenApply(location -> {
+							 player.teleportAsync(location);
+							 return player;
+			       })
+			       .exceptionally(ex -> {
+							 logger.error("[ScatterManager] Error while scattering player.");
+							 return null;
 			       });
 	}
 
@@ -47,25 +44,7 @@ public class ScatterManagerImpl
 		final @NotNull LocationService service,
 		final int radius
 	) {
-		return service.randomLocations(world, radius, players.size())
-			       .handle((locations, throwable) -> {
-				       if (throwable != null) {
-					       logger.error("[ScatterManager] Error while scattering players.", throwable);
-					       return Collections.emptyList();
-				       }
-				       final var iterator = locations.iterator();
-				       players.forEach(player -> {
-					       final var loc = (iterator.hasNext()) ?
-					                       iterator.next() :
-					                       null;
-					       if (loc != null) {
-						       TeleportUtil.teleportPlayer(player, loc);
-									 logger.info("[ScatterManager] {} has been scattered to {}.", player.getName(), loc);
-					       }
-				       });
-
-				       return players;
-			       });
+		return service.randomLocations(world,)
 	}
 
 	@Override
@@ -78,11 +57,15 @@ public class ScatterManagerImpl
 		return service.randomSafeLocation(world, radius)
 			       .handle(((location, throwable) -> {
 				       if (throwable != null) {
-					       logger.error("[ScatterManager] Error while scattering team.", throwable);
+					       logger.error("[ScatterManager] Error while scattering team.",
+										throwable);
 					       return Collections.emptyList();
 				       }
 
-							 logger.info("[ScatterManager] Team {} has been scattered to {}.", team.name(), location);
+				       logger.info(
+					       "[ScatterManager] Team {} has been scattered to {}.",
+					       team.name(),
+					       location);
 				       return teleportTeam(team, location);
 			       }));
 	}
@@ -95,39 +78,37 @@ public class ScatterManagerImpl
 		final int radius
 	) {
 		return service.randomLocations(world, radius, teams.size())
-			       .handle((locations, throwable) -> {
-				       if (throwable != null) {
-					       logger.error("[ScatterManager] Error while scattering teams.", throwable);
-					       return Collections.emptyList();
-				       }
-
-							 final var list = new ArrayList<Player>();
+			       .thenApply(locations -> {
+				       final var list = new ArrayList<Player>();
 				       final var iterator = locations.iterator();
 				       teams.forEach(team -> {
-					       final var loc = (iterator.hasNext()) ?
-					                       iterator.next() :
-					                       null;
+					       final var loc = (iterator.hasNext()) ? iterator.next() : null;
 					       if (loc != null) {
 						       list.addAll(teleportTeam(team, loc));
 					       }
 				       });
-				       return list;
+				       return (Collection<Player>) list;
+			       })
+			       .exceptionally(ex -> {
+				       logger.error("[ScatterManager] Error while scattering teams.", ex);
+				       return null;
 			       });
 	}
 
-	private List<Player> teleportTeam(UhcTeam team, Location location) {
-		final var players = new ArrayList<Player>(team.members().size());
+	private @NotNull Collection<Player> teleportTeam(
+		@NotNull final UhcTeam team,
+		@NotNull final Location location
+	) {
+		final var list = new ArrayList<Player>(team.members()
+			                                       .size());
 		for (final var memberId : team.members()) {
 			final var player = Bukkit.getPlayer(memberId);
-
 			if (player == null) {
 				continue;
 			}
-
-			TeleportUtil.teleportPlayer(player, location);
-			players.add(player);
+			player.teleportAsync(location);
+			list.add(player);
 		}
-		return players;
+		return list;
 	}
-
 }

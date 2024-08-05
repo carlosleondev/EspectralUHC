@@ -35,7 +35,7 @@ public enum ColorHexTypeSerializer implements TypeSerializer<ColorHex> {
 		throws SerializationException {
 
 		if (!node.hasChild(path)) {
-			throw new SerializationException("Missing node at path" + Arrays.toString(path));
+			throw new SerializationException("Missing node at path {" + Arrays.toString(path) + "}.");
 		}
 
 		return node.node(path);

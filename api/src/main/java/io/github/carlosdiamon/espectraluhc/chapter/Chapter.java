@@ -2,99 +2,117 @@ package io.github.carlosdiamon.espectraluhc.chapter;
 
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
-import org.spongepowered.configurate.objectmapping.ConfigSerializable;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
-@ConfigSerializable
 public class Chapter {
 
-	private final int chapterId;
-	private final List<PotionEffect> effects;
-	private List<ItemStack> items;
+	private final int id;
+	private final List<ItemStack> items;
+	private final Map<PotionEffectType, PotionEffect> effects;
 	private ChapterBorder border;
 
 	public Chapter(
 		final int chapterId,
 		final List<ItemStack> items,
-		final List<PotionEffect> effects
+		final List<PotionEffect> effects,
+		@Nullable final ChapterBorder border
 	) {
-		this.chapterId = chapterId;
-		this.items = items;
-		this.effects = effects;
-		this.border = null;
-	}
-
-	public Chapter(
-		final int chapterId,
-		final ChapterBorder border
-	) {
-		this.chapterId = chapterId;
+		this.id = chapterId;
+		this.items = new LinkedList<>(items);
+		this.effects = new LinkedHashMap<>();
+		effects.forEach(effect -> this.effects.put(effect.getType(), effect));
 		this.border = border;
-		this.items = new ArrayList<>();
-		this.effects = new ArrayList<>();
 	}
 
 	public Chapter(
 		final int chapterId,
-		final List<ItemStack> items
+		@Nullable final ChapterBorder border
 	) {
-		this.chapterId = chapterId;
-		this.items = items;
-		this.effects = new ArrayList<>();
+		this.id = chapterId;
+		this.items = new LinkedList<>();
+		this.effects = new LinkedHashMap<>();
+		this.border = border;
+	}
+
+	public Chapter(final int chapterId) {
+		this.id = chapterId;
+		this.items = new LinkedList<>();
+		this.effects = new LinkedHashMap<>();
 		this.border = null;
 	}
 
-	public Chapter() {
-		this.chapterId = -1;
-		this.items = new ArrayList<>();
-		this.effects = new ArrayList<>();
-		this.border = null;
+	public void addItem(@NotNull final ItemStack item) {
+		items.add(item);
 	}
 
-	@Override
-	public boolean equals(final Object obj) {
-		if (this == obj) return true;
-		if (!(obj instanceof Chapter chapter)) return false;
-		return chapter.chapterId() == this.chapterId();
+	public boolean removeItem(@NotNull final ItemStack item) {
+		return items.remove(item);
 	}
 
-	@Override
-	public String toString() {
-		return String.valueOf(chapterId);
+	public int getId() {
+		return id;
 	}
 
-	public int chapterId() {
-		return chapterId;
+	public void clearItems() {
+		items.clear();
 	}
 
-	public List<ItemStack> items() {
+	public void addEffect(@NotNull final PotionEffect effect) {
+		effects.put(effect.getType(), effect);
+	}
+
+	public boolean removeEffect(@NotNull final PotionEffectType type) {
+		return effects.remove(type) != null;
+	}
+
+	public void clearEffects() {
+		effects.clear();
+	}
+
+	public @Nullable ChapterBorder border() {
+		return border;
+	}
+
+	public void border(@Nullable final ChapterBorder border) {
+		this.border = border;
+	}
+
+	public @NotNull Collection<ItemStack> items() {
 		return items;
 	}
 
-	public void items(@NotNull final List<ItemStack> items) {
-		this.items = items;
+	public @NotNull Collection<PotionEffect> effects() {
+		return effects.values();
 	}
 
-	public List<PotionEffect> effects() {
-		return effects;
+	@Override
+	public boolean equals(final Object o) {
+		if (this == o)
+			return true;
+		if (!(o instanceof final Chapter chapter))
+			return false;
+		return id == chapter.id;
 	}
 
-	public ChapterBorder border() {
-		return border;
+	@Override
+	public int hashCode() {
+		return Objects.hashCode(id);
 	}
 
-	public ChapterBorder border(final ChapterBorder border) {
-		this.border = border;
-		return border;
-	}
-
-	@ConfigSerializable
 	public record ChapterBorder(
-		int borderSize,
+		int size,
 		int seconds
 	) {
+
 	}
+
 }

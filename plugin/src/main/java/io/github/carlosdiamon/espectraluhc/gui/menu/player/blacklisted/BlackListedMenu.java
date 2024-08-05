@@ -1,12 +1,11 @@
 package io.github.carlosdiamon.espectraluhc.gui.menu.player.blacklisted;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
-import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.BaseGui;
 import dev.triumphteam.gui.guis.GuiItem;
-import dev.triumphteam.gui.guis.PaginatedGui;
 import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
 import io.github.carlosdiamon.espectraluhc.gui.AbstractMenu;
+import io.github.carlosdiamon.espectraluhc.gui.ItemStackProvider;
 import io.github.carlosdiamon.espectraluhc.player.blacklist.BlackListedManager;
 import io.github.carlosdiamon.espectraluhc.skin.handler.PlayerProfileHandler;
 import org.bukkit.Bukkit;
@@ -28,37 +27,34 @@ public class BlackListedMenu
 	@Inject private PlayerProfileHandler playerProfileHandler;
 
 	public BlackListedMenu() {
-		super("blacklist", "blacklist");
+		super("blacklist");
 	}
 
 	@Override
-	public void create(final @NotNull Player player, final @Nullable BaseGui previousMenu) {
-		final PaginatedGui paginated = createPaginatedGui(player);
-		filler(paginated, player, previousMenu);
+	public void openInventory(final @NotNull Player reference, final @Nullable BaseGui previousMenu) {
+		final var paginated = menuProvider.createPaginated(this);
+		menuProvider.paginatedFiller(paginated, previousMenu, Material.GRAY_STAINED_GLASS_PANE);
+		final var itemProvider = menuProvider.createItemStackProvider(keyMenu);
 
-		final var blacklisted = manager.blackListedPlayers();
+		for (final var name : manager.blackListedPlayers()) {
 
-		for (final var name : blacklisted) {
 			final var offlinePlayer = Bukkit.getOfflinePlayer(name);
 
-			final var futureProfile = playerProfileHandler.futurePlayerProfile(offlinePlayer.getUniqueId(), name);
-			futureProfile.whenComplete((profile, throwable) -> {
-				if (throwable != null) {
-					throwable.printStackTrace();
-					return;
-				}
-
-				final var head = createHead(offlinePlayer.getUniqueId(), profile);
+			final var futureProfile = playerProfileHandler.getFetchProfile(offlinePlayer.getUniqueId(), name);
+			futureProfile.thenAccept(profile -> {
+				final var head = createHead(offlinePlayer.getUniqueId(), profile, itemProvider);
 				paginated.addItem(head);
 				paginated.update();
 			});
-			paginated.open(player);
 		}
+
+		paginated.open(reference);
 	}
 
 	private @NotNull GuiItem createHead(
 		@NotNull final UUID uniqueId,
-		@NotNull final PlayerProfile profile
+		@NotNull final PlayerProfile profile,
+		@NotNull final ItemStackProvider itemProvider
 	) {
 		final var profileName  = Bukkit.getOfflinePlayer(uniqueId).getName(); // lazy
 		final var name = profileName == null || profileName.isEmpty() ? "unknown" : profileName;
@@ -68,11 +64,10 @@ public class BlackListedMenu
 		final var item = new ItemStack(Material.PLAYER_HEAD);
 		final var meta = (SkullMeta) item.getItemMeta();
 		meta.setPlayerProfile(profile);
+		meta.displayName(itemProvider.getDisplayName("head", resolver));
+		meta.lore(itemProvider.getLore("head", resolver));
 		item.setItemMeta(meta);
 
-		return ItemBuilder.from(item)
-			       .name(displayName("head", resolver))
-			       .lore(lore("head", resolver))
-			       .asGuiItem();
+		return new GuiItem(item);
 	}
 }

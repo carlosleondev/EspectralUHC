@@ -9,6 +9,14 @@ import java.util.UUID;
 public class UhcImpl
 	implements Uhc {
 
+	/**
+	 * Minimum duration that supports the proposed final chapter.
+	 * If the duration is less than this value, the final chapter will be reduced by {@link #CHAPTER_DIFF} episodes,
+	 * as proposed by Coghlan.
+	 */
+	public static final int MINIMUM_DURATION  = 1200;
+	public static final int CHAPTER_DIFF = 3;
+
 	private UUID id;
 	private String host;
 	private Stage stage;
@@ -16,10 +24,10 @@ public class UhcImpl
 	private int currentChapterTime;
 	private int durationChapter;
 	private int pvpChapter;
+	private int previousFinalChapter;
 	private int finalChapter;
 	private int healthChapter;
 	private int aliveTeams;
-	private int taskId;
 
 	public UhcImpl(
 		final int durationChapter,
@@ -28,16 +36,16 @@ public class UhcImpl
 		final int pvpChapter
 	) {
 		this.id = UUID.randomUUID();
-		this.host = "NOT_DEFINED";
+		this.host = "unknown";
 		this.currentChapter = 0;
 		this.currentChapterTime = 0;
 		this.durationChapter = durationChapter;
 		this.finalChapter = finalChapter;
+		this.previousFinalChapter = finalChapter; // default
 		this.healthChapter = healthChapter;
 		this.pvpChapter = pvpChapter;
 		this.stage = Stage.LOBBY;
 		this.aliveTeams = 0;
-		this.taskId = -1;
 	}
 
 	public UhcImpl(
@@ -60,9 +68,9 @@ public class UhcImpl
 		this.durationChapter = durationChapter;
 		this.pvpChapter = pvpChapter;
 		this.finalChapter = finalChapter;
+		this.previousFinalChapter = finalChapter;
 		this.healthChapter = healthChapter;
 		this.aliveTeams = aliveTeams;
-		this.taskId = -1;
 	}
 
 	@Override
@@ -121,6 +129,14 @@ public class UhcImpl
 
 	@Override
 	public void finalChapter(final int finalChapter) {
+		if (finalChapter < 0) {
+			throw new IllegalArgumentException("The final chapter cannot be negative.");
+		}
+
+		if (finalChapter > previousFinalChapter) {
+			this.previousFinalChapter = finalChapter;
+		}
+
 		this.finalChapter = finalChapter;
 	}
 
@@ -141,6 +157,16 @@ public class UhcImpl
 
 	@Override
 	public void durationChapter(final int durationChapter) {
+		if (durationChapter < 0) {
+			throw new IllegalArgumentException("chapter duration cannot be negative.");
+		}
+
+		if (durationChapter <= MINIMUM_DURATION && this.finalChapter > CHAPTER_DIFF) {
+			this.finalChapter = this.previousFinalChapter - CHAPTER_DIFF;
+		} else {
+			this.finalChapter = this.previousFinalChapter;
+		}
+
 		this.durationChapter = durationChapter;
 	}
 
@@ -174,16 +200,6 @@ public class UhcImpl
 	@Override
 	public @NotNull Stage stage() {
 		return stage;
-	}
-
-	@Override
-	public int taskId() {
-		return taskId;
-	}
-
-	@Override
-	public void taskId(final int taskId) {
-		this.taskId = taskId;
 	}
 
 	@Override

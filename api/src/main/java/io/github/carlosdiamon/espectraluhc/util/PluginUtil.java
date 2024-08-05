@@ -2,9 +2,7 @@ package io.github.carlosdiamon.espectraluhc.util;
 
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -29,7 +27,7 @@ public final class PluginUtil {
 	}
 
 	public static @NotNull Sound parseSound(
-		@NonNull final Key name,
+		@NotNull final Key name,
 		final float volume,
 		final float pitch
 	) {

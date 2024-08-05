@@ -13,4 +13,3 @@ fun includePrefixed(name: String) {
 	include(baseName)
 	project(":$baseName").projectDir = file(path)
 }
-include("storage")

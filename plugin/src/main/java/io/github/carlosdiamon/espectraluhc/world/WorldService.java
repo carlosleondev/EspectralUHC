@@ -4,8 +4,7 @@ import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
 import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
 import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
-import io.github.carlosdiamon.espectraluhc.lobby.Lobby;
-import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
+import io.github.carlosdiamon.espectraluhc.lobby.FaweLobby;
 import io.github.carlosdiamon.espectraluhc.world.config.WorldConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
@@ -20,7 +19,7 @@ import team.unnamed.inject.Singleton;
 public class WorldService {
 	@Inject private ConfigHandler<WorldConfig> configHandler;
 	@Inject private UhcWorld uhcWorld;
-	@Inject private Lobby lobby;
+	@Inject private FaweLobby lobby;
 	@Inject private MessageHandler messageHandler;
 	@Inject private Logger logger;
 	@Inject private Plugin plugin;
@@ -36,9 +35,7 @@ public class WorldService {
 			return;
 		}
 
-		lobby.build(world)
-			.thenAccept(location -> Bukkit.getOnlinePlayers()
-				                        .forEach(ref -> TeleportUtil.teleportPlayer(ref, location)));
+		lobby.generate(world);
 	}
 
 	public void destroy(@NotNull final Player player) {
@@ -52,13 +49,14 @@ public class WorldService {
 			return;
 		}
 
-		lobby.destroy(world);
+		lobby.destroy();
 	}
 
 	public void prepareWorld(int borderSize) {
 		uhcWorld.worlds().forEach(world -> {
 			world.setDifficulty(configHandler.get().difficulty());
 			world.getWorldBorder().setSize(borderSize * 2);
+			world.setGameRule(GameRule.DO_FIRE_TICK, true);
 			world.setGameRule(GameRule.NATURAL_REGENERATION, false);
 			world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, true);
 			world.setGameRule(GameRule.DO_WEATHER_CYCLE, true);

@@ -1,10 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.chapter.config;
 
-import io.github.carlosdiamon.espectraluhc.chapter.Chapter;
 import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import net.kyori.adventure.sound.Sound;
-import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Comment;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
@@ -19,18 +16,14 @@ public class ChapterConfig {
 	private List<Integer> seconds = List.of(60, 180, 300, 600, 900, 1200, 1500, 1800);
 	@Comment("chapter module.")
 	private ChapterModule module = new ChapterModule();
-	private List<Chapter> customChapters = List.of(
-		new Chapter(1, List.of(new ItemStack(Material.BUNDLE), new ItemStack(Material.BIRCH_BOAT))),
-		new Chapter(8, List.of(new ItemStack(Material.BLUE_SHULKER_BOX))),
-		new Chapter(10, new Chapter.ChapterBorder(200, 60 * 2)),
-		new Chapter(11, new Chapter.ChapterBorder(100, 90)),
-		new Chapter(12, new Chapter.ChapterBorder(50, 90))
-	);
 
 	@ConfigSerializable
 	public static class ChapterModule {
 		@Comment("Default duration for the chapter in seconds.")
 		private int defaultDuration = 1800;
+
+		@Comment("Maximum chapters that the player may not encounter in the game.")
+		private int maxChapterSkip = 4;
 
 		@Comment("The chapter where the PvP is enabled.")
 		@Setting(value = "default-pvp-chapter")
@@ -45,6 +38,10 @@ public class ChapterConfig {
 
 		public int defaultHealthChapter() {
 			return defaultHealthChapter;
+		}
+
+		public int maxChapterSkip() {
+			return maxChapterSkip;
 		}
 
 		private Sound pvpChapterSound = PluginUtil.parseSound(org.bukkit.Sound.ENTITY_EXPERIENCE_ORB_PICKUP.key(), 100f, 0f);
@@ -79,10 +76,6 @@ public class ChapterConfig {
 
 	public List<Integer> seconds() {
 		return seconds;
-	}
-
-	public List<Chapter> customChapters() {
-		return customChapters;
 	}
 
 	public ChapterModule module() {

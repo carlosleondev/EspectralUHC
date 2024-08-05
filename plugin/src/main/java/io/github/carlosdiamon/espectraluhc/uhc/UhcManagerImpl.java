@@ -8,7 +8,7 @@ import io.github.carlosdiamon.espectraluhc.concurrent.thread.CountDown;
 import io.github.carlosdiamon.espectraluhc.concurrent.thread.GameThread;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.listener.ListenerManager;
-import io.github.carlosdiamon.espectraluhc.lobby.Lobby;
+import io.github.carlosdiamon.espectraluhc.lobby.FaweLobby;
 import io.github.carlosdiamon.espectraluhc.lobby.listener.LobbyListener;
 import io.github.carlosdiamon.espectraluhc.permission.PermissionHelper;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeam;
@@ -18,7 +18,6 @@ import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
 import io.github.carlosdiamon.espectraluhc.uhc.event.GameEndEvent;
 import io.github.carlosdiamon.espectraluhc.uhc.event.GameStartedEvent;
 import io.github.carlosdiamon.espectraluhc.uhc.listener.UhcListener;
-import io.github.carlosdiamon.espectraluhc.util.TeleportUtil;
 import io.github.carlosdiamon.espectraluhc.world.UhcWorld;
 import io.github.carlosdiamon.espectraluhc.world.WorldService;
 import org.bukkit.Bukkit;
@@ -50,14 +49,12 @@ public class UhcManagerImpl
 	@Inject private GameConfigurationData data;
 	@Inject private ScatterManager scatterManager;
 	@Inject private UhcWorld uhcWorld;
-	@Inject private Lobby lobby;
+	@Inject private FaweLobby lobby;
 	@Inject private Uhc uhc;
-
-	private int taskId = -1;
 
 	@Override
 	public void startGame(@NotNull final Player reference) {
-		if (taskId != -1) {
+		if (!gameThread.isCancelled()) {
 			messageHandler.send(reference, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
@@ -109,7 +106,7 @@ public class UhcManagerImpl
 			effects.add(new PotionEffect(PotionEffectType.BLINDNESS, -1, 250, false, false, true));
 		}
 
-		effects.add(new PotionEffect(PotionEffectType.JUMP, -1, 250, false, false, true));
+		effects.add(new PotionEffect(PotionEffectType.JUMP_BOOST, -1, 250, false, false, true));
 
 		pluginExecutor.run(() -> {
 			final var service = data.randomLocation();
@@ -130,18 +127,17 @@ public class UhcManagerImpl
 						player.setWalkSpeed(0f);
 					});
 
-					pluginExecutor.bukkitRunnableTimerAsync(new CountDown(), 0, 20L);
+					pluginExecutor.timerAsync(new CountDown(), 0, 20L);
 					messageHandler.send(reference, "game.start", DecorationType.SUCCESS,
 					                    ComponentArgument.resolveObject(uhc.host()));
 
-					taskId = pluginExecutor.bukkitRunnableTimer(gameThread, 20 * 10L, 20L);
-
+					pluginExecutor.timer(gameThread, 20 * 10L, 20L);
 					pluginExecutor.runLater(() -> {
 						listenerManager.unload(lobbyListener);
 						listenerManager.load(uhcListener);
 						Bukkit.getPluginManager().callEvent(new GameStartedEvent(players));
 
-						lobby.destroy(world);
+						lobby.destroy();
 					}, 20L * 10L);
 
 					uhc.stage(Stage.UHC);
@@ -159,7 +155,7 @@ public class UhcManagerImpl
 		pluginExecutor.run(() -> {
 			worldService.cancelChunky(); // Cancel chunky task if running
 			world.getEntities().stream()
-				.filter(entity -> entity.getType() == EntityType.DROPPED_ITEM)
+				.filter(entity -> entity.getType() == EntityType.ITEM)
 				.forEach(Entity::remove);
 			messageHandler.send(player, "game.world-ready", DecorationType.INFO);
 		});
@@ -167,7 +163,7 @@ public class UhcManagerImpl
 
 	@Override
 	public void stopGame(@NotNull final Player reference) {
-		if (taskId == -1) {
+		if (gameThread.isCancelled()) {
 			messageHandler.send(reference, "game.error.game-inactive", DecorationType.ERROR);
 			return;
 		}
@@ -180,15 +176,8 @@ public class UhcManagerImpl
 			return;
 		}
 
-		Bukkit.getScheduler().cancelTask(taskId);
-		lobby.build(world).whenComplete((location, throwable) -> {
-			if (throwable != null) {
-				throwable.printStackTrace();
-				return;
-			}
-
-			Bukkit.getOnlinePlayers().forEach(pl -> TeleportUtil.teleportPlayer(pl, location));
-		});
+		gameThread.cancel();
+		lobby.generate(world);
 
 		listenerManager.load(lobbyListener);
 		listenerManager.unload(uhcListener);
@@ -198,8 +187,6 @@ public class UhcManagerImpl
 
 		Bukkit.getPluginManager().callEvent(new GameEndEvent());
 		uhc.stage(Stage.LOBBY);
-
-		taskId = -1;
 		messageHandler.send(reference, "game.stop", DecorationType.SUCCESS);
 	}
 }

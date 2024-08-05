@@ -1,21 +1,20 @@
 package io.github.carlosdiamon.espectraluhc.backup;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import io.github.carlosdiamon.espectraluhc.backup.adapter.ChapterAdapter;
-import io.github.carlosdiamon.espectraluhc.backup.adapter.GameAdapter;
-import io.github.carlosdiamon.espectraluhc.backup.adapter.PlayerAdapter;
-import io.github.carlosdiamon.espectraluhc.backup.adapter.TeamAdapter;
 import io.github.carlosdiamon.espectraluhc.chapter.ChapterManager;
+import io.github.carlosdiamon.espectraluhc.chapter.adapter.ChapterAdapter;
 import io.github.carlosdiamon.espectraluhc.concurrent.PluginExecutor;
 import io.github.carlosdiamon.espectraluhc.concurrent.thread.GameThread;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
-import io.github.carlosdiamon.espectraluhc.persistance.JsonReader;
-import io.github.carlosdiamon.espectraluhc.persistance.JsonWriter;
+import io.github.carlosdiamon.espectraluhc.persistance.reader.JsonReader;
+import io.github.carlosdiamon.espectraluhc.persistance.writer.JsonWriter;
+import io.github.carlosdiamon.espectraluhc.player.adapter.UhcPlayerAdapter;
 import io.github.carlosdiamon.espectraluhc.team.UhcTeamStorage;
+import io.github.carlosdiamon.espectraluhc.team.adapter.TeamAdapter;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
+import io.github.carlosdiamon.espectraluhc.uhc.adapter.GameAdapter;
 import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
 import io.github.carlosdiamon.espectraluhc.uhc.data.TeamConfigurationData;
 import org.jetbrains.annotations.NotNull;
@@ -28,6 +27,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.Base64;
 
 public class BackupGameImpl
@@ -45,43 +45,28 @@ public class BackupGameImpl
 
 	@Inject private GameThread gameThread;
 	@Inject private PluginExecutor pluginExecutor;
-	@Inject private ChapterAdapter chapterAdapter;
-	@Inject private GameAdapter gameAdapter;
-	@Inject private PlayerAdapter playerAdapter;
-	@Inject private TeamAdapter teamAdapter;
-
-	private final Gson GSON;
-
-	public BackupGameImpl() {
-		GSON = new Gson();
-	}
 
 	@Override
 	public void save() {
-		final var backupPath = path.resolve(BACKUP_NAME);
+		final var json = JsonWriter.create()
+			                   .writeObject("game", uhc, GameAdapter.INSTANCE)
+			                   .writeCollection("players", playerStorage.players(), UhcPlayerAdapter.INSTANCE)
+			                   .writeCollection("teams", teamStorage.teams(), TeamAdapter.INSTANCE)
+			                   .writeCollection("chapters", chapterManager.allChapters(), ChapterAdapter.INSTANCE)
+			                   .end();
+		json.add("settings", saveSettings());
 
-		if (!Files.exists(path)) {
-			logger.error("[BackupGame] Backup cannot be created because the directory {} does not exist.", path.getFileName());
-			return;
-		}
-
-		final var jsonMain = new JsonObject();
-
-		jsonMain.add("game", gameAdapter.serialize());
-		jsonMain.add("player", playerAdapter.serialize());
-		jsonMain.add("team", teamAdapter.serialize());
-		jsonMain.add("chapter", chapterAdapter.serialize());
-		jsonMain.add("settings", saveSettings());
-
-		final var encoded = Base64.getEncoder().encode(GSON.toJson(jsonMain).getBytes());
+		final var encoded = Base64.getEncoder().encode(json.toString().getBytes());
 
 		try {
+			final var backupPath = path.resolve(BACKUP_NAME);
 			Files.write(backupPath, encoded, StandardOpenOption.CREATE);
 			logger.info("[BackupGame] Backup created successfully, id = {}.", uhc.uhcGameId());
 		} catch (IOException e) {
 			logger.error("[BackupGame] Error creating backup.", e);
 		}
 	}
+
 	@Override
 	public boolean exists() {
 		return Files.exists(path.resolve(BACKUP_NAME));
@@ -89,17 +74,25 @@ public class BackupGameImpl
 
 	@Override
 	public void load() {
-		final var backupPath = path.resolve(BACKUP_NAME);
-		if (!Files.exists(backupPath)) {
-			logger.error("Backup cannot be created because the directory {} does not exist.", path.getFileName());
-			return;
-		}
-
 		try {
+			if (!Files.exists(path)) {
+				Files.createDirectory(path);
+				return;
+			}
+
+			final var backupPath = path.resolve(BACKUP_NAME);
 			final var encoded = Base64.getDecoder().decode(Files.readAllBytes(backupPath));
 			final var json = JsonParser.parseString(new String(encoded, StandardCharsets.UTF_8))
 				                 .getAsJsonObject();
-			final var game = gameAdapter.deserialize(json.getAsJsonObject("game"));
+
+			final var reader = JsonReader.create(json);
+
+			final var game = reader.readObject("game", GameAdapter.INSTANCE);
+
+			if (game == null) {
+				logger.error("[BackupGame] Game is null.");
+				return;
+			}
 
 			uhc.uhcGameId(game.uhcGameId());
 			uhc.host(game.host());
@@ -107,17 +100,24 @@ public class BackupGameImpl
 			uhc.currentChapterTime(game.currentChapterTime());
 			uhc.stage(game.stage());
 
-			final var players = playerAdapter.deserialize(json.getAsJsonObject("player"));
-			players.forEach(player -> playerStorage.savePlayer(player));
-			final var teams = teamAdapter.deserialize(json.getAsJsonObject("team"));
+			final var players = reader.readCollection("players", ArrayList::new, UhcPlayerAdapter.INSTANCE);
+			if (players != null) {
+				players.forEach(player -> playerStorage.savePlayer(player));
+			}
 
-			teams.forEach(team -> teamStorage.saveTeam(team));
+			final var teams = reader.readCollection("teams", ArrayList::new, TeamAdapter.INSTANCE);
 
-			final var adaptChapters = chapterAdapter.deserialize(json.getAsJsonObject("chapter"));
-			adaptChapters.forEach(chapter -> chapterManager.addChapter(chapter));
+			if (teams != null) {
+				teams.forEach(team -> teamStorage.saveTeam(team));
+			}
+
+
+			final var adaptChapters = reader.readCollection("chapters", ArrayList::new, ChapterAdapter.INSTANCE);
+			if (adaptChapters != null) {
+				adaptChapters.forEach(chapter -> chapterManager.addChapter(chapter));
+			}
 
 			final var jsonSettings = json.getAsJsonObject("settings");
-
 			final var gameReader = JsonReader.create(jsonSettings.getAsJsonObject("game"));
 			gameConfigurationData.bedNerfEnabled(gameReader.readBoolean("bedNerf"));
 			gameConfigurationData.tridentDrop(gameReader.readBoolean("tridentDrop"));
@@ -129,31 +129,15 @@ public class BackupGameImpl
 			teamSettings.teamInventory(teamReader.readBoolean("teamInventory"));
 			teamSettings.teamSize(teamReader.readInt("teamSize"));
 			teamSettings.friendlyFire(teamReader.readBoolean("friendlyFire"));
-
-			pluginExecutor.bukkitRunnableTimer(gameThread, 0, 20L);
+			pluginExecutor.timer(gameThread, 0, 20L);
 
 			logger.info("[BackupGame] Successfully loaded backup, id = {}.", game.uhcGameId());
-		} catch (IOException e) {
+			Files.delete(backupPath);
+		} catch (final IOException e) {
 			logger.error("[BackupGame] Backup data could not be obtained.");
 		}
 
-		delete();
 	}
-
-	public void delete() {
-		final var backupPath = path.resolve(BACKUP_NAME);
-		if (!Files.exists(backupPath)) {
-			logger.warn("[BackupGame] Backup cannot be deleted because it does not exist.");
-			return;
-		}
-
-		try {
-			Files.delete(backupPath);
-		} catch (IOException e) {
-			logger.error("[BackupGame] Error deleting backup.", e);
-		}
-	}
-
 	private @NotNull JsonElement saveSettings() {
 		final var writerGame = JsonWriter.create()
 			                       .writeBoolean("bedNerf", gameConfigurationData.bedNerfEnabled())
