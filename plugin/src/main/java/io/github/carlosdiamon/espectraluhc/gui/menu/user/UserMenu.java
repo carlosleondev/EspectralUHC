@@ -7,6 +7,7 @@ import io.github.carlosdiamon.espectraluhc.player.config.PlayerConfig;
 import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
 import io.github.carlosdiamon.espectraluhc.player.UhcPlayerStorage;
 import io.github.carlosdiamon.espectraluhc.player.PlayerService;
+import net.kyori.adventure.sound.Sound;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -52,9 +53,10 @@ public class UserMenu
 				                if (sound == null) { // pasarlo a un service :V
 					                uhcplayer.soundKey(null);
 				                } else {
-					                final var kyoriSound = PluginUtil.parseSound(sound.key(), 100, 0f);
+					                final var kyoriSound = Sound.sound(sound, Sound.Source.AMBIENT, 1, 1);
+
 					                reference.playSound(kyoriSound);
-					                uhcplayer.soundKey(sound.key());
+					                uhcplayer.soundKey(kyoriSound.name());
 				                }
 			                })
 			                .build()

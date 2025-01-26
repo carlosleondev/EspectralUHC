@@ -18,6 +18,7 @@ import io.github.carlosdiamon.espectraluhc.uhc.Stage;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.config.UhcConfig;
 import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
+import net.kyori.adventure.sound.Sound;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -73,7 +74,7 @@ public class PlayerListener implements Listener {
 			if (soundKey != null) {
 				pluginExecutor.runAsync(() ->
 					                        Bukkit.getOnlinePlayers().forEach(reference -> reference.playSound(
-						                        PluginUtil.parseSound(soundKey, 100, 0),
+						                        Sound.sound(soundKey, Sound.Source.AMBIENT, 100, 1),
 						                        location.getBlockX(),
 						                        location.getBlockY(),
 						                        location.getBlockZ()

@@ -16,10 +16,7 @@ public class CountDown
 	private int TIME = 10;
 	private final TextColor FINAL_COLOR = TextColor.color(0x1BD3FF);
 	private final TextColor INITIAL_COLOR = TextColor.color(0x41FF);
-	private final Sound SOUND = PluginUtil.parseSound(
-		org.bukkit.Sound.BLOCK_NOTE_BLOCK_PLING.key(),
-		100,
-		0);
+	private final Sound SOUND = PluginUtil.parseSound("block.note_block.pling", 100, 0);
 
 	@Override
 	public void accept(final BukkitTask task) {

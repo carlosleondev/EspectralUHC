@@ -38,16 +38,6 @@ public class ScatterManagerImpl
 	}
 
 	@Override
-	public @NotNull CompletableFuture<Collection<Player>> scatterPlayer(
-		final @NotNull Collection<Player> players,
-		final @NotNull World world,
-		final @NotNull LocationService service,
-		final int radius
-	) {
-		return service.randomLocations(world,)
-	}
-
-	@Override
 	public @NotNull CompletableFuture<Collection<Player>> scatterTeam(
 		final @NotNull UhcTeam team,
 		final @NotNull World world,

@@ -19,6 +19,8 @@ import org.jetbrains.annotations.Nullable;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
 
+import java.util.ArrayList;
+
 @Singleton
 public class ChapterModifyMenu
 	extends AbstractMenu {
@@ -88,7 +90,7 @@ public class ChapterModifyMenu
 	) {
 		final var itemProvider = menuProvider.createItemStackProvider("chapter-items");
 		final var chapter = chapterManager.chapterOrCreate(chapterId);
-
+		final var newItems = new ArrayList<>(chapter.items());
 		final var gui = menuProvider.createStorage(
 			"chapter-items",
 			ComponentArgument.resolveObject(chapterId),
@@ -114,11 +116,13 @@ public class ChapterModifyMenu
 			if (clickedInventory.getType() == InventoryType.PLAYER) {
 				if (click.isRightClick()) {
 					gui.addItem(item);
+					newItems.add(item);
 					gui.update();
 				}
 			} else {
 				if (click.isLeftClick() && (slot > 9 && slot < 44)) {
 					gui.removeItem(item);
+					newItems.remove(item);
 					gui.update();
 				}
 			}
@@ -127,7 +131,7 @@ public class ChapterModifyMenu
 		});
 
 		gui.setCloseGuiAction(action -> {
-			gui.content().forEach(chapter::addItem);
+			chapter.setItems(newItems);
 			var existingChapter = chapterManager.chapter(chapterId);
 			final var hasItems = !chapter.items().isEmpty();
 			final var chapterExists = existingChapter != null;
@@ -163,7 +167,11 @@ public class ChapterModifyMenu
 			ComponentArgument.resolveObject(chapterId),
 			6
 		);
+
+		gui.disableAllInteractions();
+
 		menuProvider.paginatedFiller(gui, previous, Material.GREEN_STAINED_GLASS_PANE);
+
 		final var itemEffects = chapter.effects().stream()
 			.map(effect -> {
 				final var item = new ItemStack(itemProvider.getMaterial("item"), effect.getAmplifier());
@@ -189,6 +197,7 @@ public class ChapterModifyMenu
 			chapter.effects().clear();
 			gui.clearContent();
 		}));
+
 
 		gui.addItem(itemEffects);
 		gui.open(player);

@@ -1,6 +1,8 @@
 package io.github.carlosdiamon.espectraluhc.loader;
 
-import io.github.carlosdiamon.espectraluhc.chapter.DefaultChapter;
+import io.github.carlosdiamon.espectraluhc.chapter.ChapterManager;
+import io.github.carlosdiamon.espectraluhc.chapter.config.DefaultChapterConfig;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.uhc.Stage;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import team.unnamed.inject.Inject;
@@ -9,7 +11,8 @@ import team.unnamed.inject.Inject;
 public class ChapterLoader implements Loader {
 
 
-	@Inject private DefaultChapter defaultChapter;
+	@Inject private ConfigHandler<DefaultChapterConfig> defaults;
+	@Inject private ChapterManager manager;
 	@Inject private Uhc uhc;
 
 	@Override
@@ -17,6 +20,7 @@ public class ChapterLoader implements Loader {
 		if (uhc.stage() != Stage.LOBBY) {
 			return;
 		}
-		defaultChapter.loadChapters();
+
+		defaults.get().getChapters().forEach(manager::addChapter);
 	}
 }

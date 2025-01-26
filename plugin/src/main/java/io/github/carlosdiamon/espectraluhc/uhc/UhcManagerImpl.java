@@ -54,7 +54,7 @@ public class UhcManagerImpl
 
 	@Override
 	public void startGame(@NotNull final Player reference) {
-		if (!gameThread.isCancelled()) {
+		if (uhc.stage() == Stage.UHC) {
 			messageHandler.send(reference, "game.error.game-active", DecorationType.ERROR);
 			return;
 		}
@@ -163,7 +163,7 @@ public class UhcManagerImpl
 
 	@Override
 	public void stopGame(@NotNull final Player reference) {
-		if (gameThread.isCancelled()) {
+		if (uhc.stage() != Stage.UHC) {
 			messageHandler.send(reference, "game.error.game-inactive", DecorationType.ERROR);
 			return;
 		}

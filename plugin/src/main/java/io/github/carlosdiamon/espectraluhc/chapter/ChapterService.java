@@ -1,24 +1,28 @@
 package io.github.carlosdiamon.espectraluhc.chapter;
 
+import io.github.carlosdiamon.espectraluhc.chapter.config.DefaultChapterConfig;
 import io.github.carlosdiamon.espectraluhc.component.ComponentArgument;
 import io.github.carlosdiamon.espectraluhc.component.decoration.DecorationType;
 import io.github.carlosdiamon.espectraluhc.component.handler.MessageHandler;
+import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.uhc.Stage;
 import io.github.carlosdiamon.espectraluhc.uhc.Uhc;
 import io.github.carlosdiamon.espectraluhc.uhc.data.GameConfigurationData;
 import io.github.carlosdiamon.espectraluhc.util.PluginUtil;
-import me.fixeddev.commandflow.bukkit.annotation.Sender;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
+import team.unnamed.commandflow.annotated.annotation.Sender;
 import team.unnamed.inject.Inject;
 import team.unnamed.inject.Singleton;
+
+import java.util.HashSet;
 
 @Singleton
 public class ChapterService {
 
-	@Inject private DefaultChapter defaultChapter;
+	@Inject private ConfigHandler<DefaultChapterConfig> defaults;
 
 	@Inject private MessageHandler messageHandler;
 	@Inject private ChapterHandle chapterHandle;
@@ -204,19 +208,16 @@ public class ChapterService {
 	}
 
 	public void safeDefaultChapters(@NotNull final Player player) {
-		final var result = defaultChapter.saveChapters();
-
-		if (result) {
-			messageHandler.send(
-				player,
-				"command.chapter.default-chapters",
-				DecorationType.SUCCESS,
-				ComponentArgument.resolveObject(chapterManager.allChapters().size())
-			);
-		} else {
-			messageHandler.send(player, "command.error.internal", DecorationType.ERROR);
-		}
-
+		final var config = defaults.get();
+		chapterManager.allChapters().forEach(c -> System.out.println(c.getId()));
+		config.setChapters(new HashSet<>(chapterManager.allChapters()));
+		defaults.update();
+		messageHandler.send(
+			player,
+			"command.chapter.default-chapters",
+			DecorationType.SUCCESS,
+			ComponentArgument.resolveObject(chapterManager.allChapters().size())
+		);
 	}
 
 }

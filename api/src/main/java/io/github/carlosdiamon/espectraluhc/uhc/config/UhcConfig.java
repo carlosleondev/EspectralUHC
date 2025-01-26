@@ -26,7 +26,7 @@ public class  UhcConfig {
 	@Comment("Gives darkness to all players until the episode begins.")
 	private boolean scatterDarkness = true;
 
-	private Sound scatterSound = PluginUtil.parseSound(org.bukkit.Sound.ENTITY_ENDERMAN_TELEPORT.key(), 100f, 0f);
+	private Sound scatterSound = PluginUtil.parseSound("entity.enderman.teleport", 100f, 0f);
 
 	public Sound scatterSound() {
 		return scatterSound;

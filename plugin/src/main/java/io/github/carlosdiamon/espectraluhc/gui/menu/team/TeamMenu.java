@@ -39,12 +39,12 @@ public class TeamMenu
 			                .build()
 		);
 
-		gui.updateItem(13, itemProvider.toggleBuilder("friendly-fire", data.friendlyFire())
+		gui.setItem(13, itemProvider.toggleBuilder("friendly-fire", data.friendlyFire())
 			                .action(data::friendlyFire)
 			                .build()
 		);
 
-		gui.updateItem(15, itemProvider.toggleBuilder("create", data.friendlyFire())
+		gui.setItem(15, itemProvider.toggleBuilder("create", data.friendlyFire())
 			                .action(data::createTeam)
 			                .build()
 		);

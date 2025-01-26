@@ -1,4 +1,3 @@
-import net.minecrell.pluginyml.bukkit.BukkitPluginDescription
 import net.minecrell.pluginyml.paper.PaperPluginDescription
 
 plugins {
@@ -15,8 +14,7 @@ paper {
 	version = project.version.toString()
 	website = "https://github.com/carlosdiamon"
 	main = "${rootProject.group}.Core"
-	load = BukkitPluginDescription.PluginLoadOrder.POSTWORLD
-	apiVersion = "1.20"
+	apiVersion = "1.21.3"
 	foliaSupported = false
 	serverDependencies {
 		register("Chunky") {
@@ -57,17 +55,15 @@ tasks {
 		relocate("me.fixeddev.commandflow", "$path.commandflow")
 		relocate("dev.triumphteam.gui", "$path.gui")
 		relocate("team.unnamed.inject", "$path.inject")
-		relocate("com.google.gson", "$path.gson")
 	}
 
 	assemble {
 		dependsOn(reobfJar)
 	}
-
 }
 
 dependencies {
-	paperweight.paperDevBundle("1.20.6-R0.1-SNAPSHOT")
+	paperweight.paperDevBundle("1.21.3-R0.1-SNAPSHOT")
 	implementation(projects.espectralUHCApi)
 	compileOnly(libs.paper)
 	compileOnly(libs.placeholderapi) // expansion
@@ -76,8 +72,9 @@ dependencies {
 	implementation(libs.gson)
 
 	runtimeOnly(libs.scoreboard.impl)
-	runtimeOnly(libs.scoreboard.packet)
-
+	implementation(libs.scoreboard.api)
+	runtimeOnly("net.megavex:scoreboard-library-modern:2.2.2:mojmap")
+	
 	api(libs.commandflow)
 
 	implementation(libs.inject)

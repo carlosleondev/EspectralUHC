@@ -1,21 +1,21 @@
 [versions]
 
 # Gradle Plugins
-shadow = "8.1.8"
+shadow = "8.3.0"
 pluginyml = "0.6.0"
-paperdev = "1.7.1"
+paperdev = "2.0.0-beta.10"
 
 # Utilities
 annotation = "24.1.0"
 
 # Paper
-paper = "1.20.6-R0.1-SNAPSHOT"
+paper = "1.21.3-R0.1-SNAPSHOT"
 
 configurate = "4.0.0"
 
 inject = "2.0.1"
 
-gui = "3.1.10"
+gui = "3.1.11"
 
 commandflow = "0.7.0"
 
@@ -31,7 +31,7 @@ slf4j = "2.0.9"
 
 gson = "2.10.1"
 
-scoreboard = "2.1.11"
+scoreboard = "2.2.2"
 
 cache = "3.1.8"
 
@@ -64,13 +64,12 @@ gson = {group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 
 scoreboard-api = { group = "net.megavex", name = "scoreboard-library-api", version.ref = "scoreboard" }
 scoreboard-impl = { group = "net.megavex", name = "scoreboard-library-implementation", version.ref = "scoreboard" }
-scoreboard-packet = { group = "net.megavex", name = "scoreboard-library-modern", version.ref = "scoreboard" }
 
 cache = { group = "com.github.ben-manes.caffeine", name = "caffeine", version.ref = "cache" }
 
 [plugins]
 
-shadow = { id = "io.github.goooler.shadow", version.ref = "shadow" } # https://github.com/johnrengelman/shadow/pull/876
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" } # https://github.com/johnrengelman/shadow/pull/876
 pluginyml = { id = "net.minecrell.plugin-yml.paper", version.ref = "pluginyml" }
 paperdev = {id = "io.papermc.paperweight.userdev", version.ref = "paperdev" }
 

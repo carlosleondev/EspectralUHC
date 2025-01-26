@@ -2,6 +2,7 @@ package io.github.carlosdiamon.espectraluhc.inject.submodules;
 
 import io.github.carlosdiamon.espectraluhc.Core;
 import io.github.carlosdiamon.espectraluhc.chapter.config.ChapterConfig;
+import io.github.carlosdiamon.espectraluhc.chapter.config.DefaultChapterConfig;
 import io.github.carlosdiamon.espectraluhc.component.ColorHex;
 import io.github.carlosdiamon.espectraluhc.config.ConfigHandler;
 import io.github.carlosdiamon.espectraluhc.config.FileConfig;
@@ -10,8 +11,8 @@ import io.github.carlosdiamon.espectraluhc.config.serializer.ItemDataSerializer;
 import io.github.carlosdiamon.espectraluhc.config.serializer.ItemStackTypeSerializer;
 import io.github.carlosdiamon.espectraluhc.config.serializer.PotionEffectSerializer;
 import io.github.carlosdiamon.espectraluhc.config.serializer.SoundTypeSerializer;
-import io.github.carlosdiamon.espectraluhc.item.data.ItemData;
 import io.github.carlosdiamon.espectraluhc.item.config.CustomItemConfig;
+import io.github.carlosdiamon.espectraluhc.item.data.ItemData;
 import io.github.carlosdiamon.espectraluhc.player.config.PlayerConfig;
 import io.github.carlosdiamon.espectraluhc.scoreboard.config.BoardConfig;
 import io.github.carlosdiamon.espectraluhc.team.config.TeamConfig;
@@ -80,6 +81,29 @@ public class ConfigModule
 
 	@Provides
 	@Singleton
+	public ConfigHandler<DefaultChapterConfig> defaultChapter(
+		final Logger logger,
+		final Path path
+	) {
+		return ConfigHandler.load(
+			logger,
+			path,
+			DefaultChapterConfig.class,
+			"default-chapters.conf",
+			loader -> loader.shouldCopyDefaults(true)
+				          .serializers(builder -> {
+					          builder.register(
+						          ItemStack.class,
+						          ItemStackTypeSerializer.INSTANCE);
+										builder.register(
+											PotionEffect.class,
+											PotionEffectSerializer.INSTANCE
+										);
+				          }));
+	}
+
+	@Provides
+	@Singleton
 	public ConfigHandler<UhcConfig> uhcConfig(
 		final Logger logger,
 		final Path path
@@ -122,7 +146,9 @@ public class ConfigModule
 	) {
 		return ConfigHandler.load(logger, path, CustomItemConfig.class, "custom-items.conf",
 		                          loader -> loader.shouldCopyDefaults(true)
-			                                    .serializers(builder -> builder.register(ItemData.class, ItemDataSerializer.INSTANCE)));
+			                                    .serializers(builder -> builder.register(
+				                                    ItemData.class,
+				                                    ItemDataSerializer.INSTANCE)));
 	}
 
 	@Provides

@@ -1,6 +1,7 @@
 package io.github.carlosdiamon.espectraluhc.util;
 
 import net.kyori.adventure.key.Key;
+import net.kyori.adventure.key.KeyPattern;
 import net.kyori.adventure.sound.Sound;
 import org.jetbrains.annotations.NotNull;
 
@@ -27,11 +28,11 @@ public final class PluginUtil {
 	}
 
 	public static @NotNull Sound parseSound(
-		@NotNull final Key name,
+		@NotNull @KeyPattern final String value,
 		final float volume,
 		final float pitch
 	) {
-		return Sound.sound(name, Sound.Source.AMBIENT, volume, pitch);
+		return Sound.sound(Key.key(value), Sound.Source.AMBIENT, volume, pitch);
 	}
 
 	public static @NotNull UUID dasheUUID(@NotNull final String uuid) {

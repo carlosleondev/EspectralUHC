@@ -106,7 +106,7 @@ public class ChapterHandleImpl implements ChapterHandle {
 		final var give = HEALTH_SCALE / 2;
 		final var effect = data.effect();
 		pluginExecutor.run(() -> players.forEach(player -> {
-			final var attribute = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+			final var attribute = player.getAttribute(Attribute.MAX_HEALTH);
 			if (attribute != null) {
 				attribute.setBaseValue(HEALTH_SCALE);
 			}

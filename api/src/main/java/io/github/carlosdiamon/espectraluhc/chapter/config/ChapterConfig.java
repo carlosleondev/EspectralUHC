@@ -44,9 +44,9 @@ public class ChapterConfig {
 			return maxChapterSkip;
 		}
 
-		private Sound pvpChapterSound = PluginUtil.parseSound(org.bukkit.Sound.ENTITY_EXPERIENCE_ORB_PICKUP.key(), 100f, 0f);
+		private Sound pvpChapterSound = PluginUtil.parseSound("entity.experience_orb.pickup", 100f, 0f);
 
-		private Sound announceChapterSound = PluginUtil.parseSound(org.bukkit.Sound.ENTITY_EXPERIENCE_ORB_PICKUP.key(), 100f, 0f);
+		private Sound announceChapterSound = PluginUtil.parseSound("entity.experience_orb.pickup", 100f, 0f);
 
 		public Sound pvpChapterSound() {
 			return pvpChapterSound;

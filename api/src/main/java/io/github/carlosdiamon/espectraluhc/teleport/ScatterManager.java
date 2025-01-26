@@ -17,13 +17,6 @@ public interface ScatterManager {
 		final int radius
 	);
 
-	@NotNull CompletableFuture<Collection<Player>> scatterPlayer(
-		@NotNull final Collection<Player> players,
-		@NotNull final World world,
-		@NotNull final LocationService service,
-		final int radius
-	);
-
 	@NotNull CompletableFuture<Collection<Player>> scatterTeam(
 		@NotNull final UhcTeam team,
 		@NotNull final World world,

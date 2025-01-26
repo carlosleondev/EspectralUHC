@@ -5,19 +5,16 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
+@ConfigSerializable
 public class Chapter {
 
 	private final int id;
-	private final List<ItemStack> items;
-	private final Map<PotionEffectType, PotionEffect> effects;
+	private List<ItemStack> items;
+	private Set<PotionEffect> effects;
 	private ChapterBorder border;
 
 	public Chapter(
@@ -28,9 +25,18 @@ public class Chapter {
 	) {
 		this.id = chapterId;
 		this.items = new LinkedList<>(items);
-		this.effects = new LinkedHashMap<>();
-		effects.forEach(effect -> this.effects.put(effect.getType(), effect));
+		this.effects = new HashSet<>(effects);
 		this.border = border;
+	}
+
+	public Chapter(
+		final int chapterId,
+		final List<ItemStack> items
+	) {
+		this.id = chapterId;
+		this.items = new LinkedList<>(items);
+		this.effects = new HashSet<>();
+		this.border = null;
 	}
 
 	public Chapter(
@@ -39,14 +45,21 @@ public class Chapter {
 	) {
 		this.id = chapterId;
 		this.items = new LinkedList<>();
-		this.effects = new LinkedHashMap<>();
+		this.effects = new HashSet<>();
 		this.border = border;
 	}
 
 	public Chapter(final int chapterId) {
 		this.id = chapterId;
 		this.items = new LinkedList<>();
-		this.effects = new LinkedHashMap<>();
+		this.effects = new HashSet<>();
+		this.border = null;
+	}
+
+	public Chapter() {
+		this.id = -1;
+		this.items = new LinkedList<>();
+		this.effects = new HashSet<>();
 		this.border = null;
 	}
 
@@ -67,11 +80,24 @@ public class Chapter {
 	}
 
 	public void addEffect(@NotNull final PotionEffect effect) {
-		effects.put(effect.getType(), effect);
+		effects.add(effect);
 	}
 
 	public boolean removeEffect(@NotNull final PotionEffectType type) {
-		return effects.remove(type) != null;
+		for (final PotionEffect effect : effects) {
+			if (effect.getType() == type) {
+				return effects.remove(effect);
+			}
+		}
+		return false;
+	}
+
+	public void setItems(final List<ItemStack> items) {
+		this.items = items;
+	}
+
+	public void setEffects(final Set<PotionEffect> effects) {
+		this.effects = effects;
 	}
 
 	public void clearEffects() {
@@ -91,7 +117,7 @@ public class Chapter {
 	}
 
 	public @NotNull Collection<PotionEffect> effects() {
-		return effects.values();
+		return effects;
 	}
 
 	@Override
@@ -108,6 +134,7 @@ public class Chapter {
 		return Objects.hashCode(id);
 	}
 
+	@ConfigSerializable
 	public record ChapterBorder(
 		int size,
 		int seconds

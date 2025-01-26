@@ -1,8 +1,8 @@
 package io.github.carlosdiamon.espectraluhc.teleport.service;
 
-import ca.spottedleaf.concurrentutil.executor.standard.PrioritisedExecutor;
+import ca.spottedleaf.concurrentutil.util.Priority;
+import ca.spottedleaf.moonrise.common.util.ChunkSystem;
 import io.github.carlosdiamon.espectraluhc.teleport.LocationService;
-import io.papermc.paper.chunk.system.ChunkSystem;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.bukkit.Location;
@@ -78,7 +78,7 @@ public abstract class AbstractLocationService
 
 		final var future = new CompletableFuture<Location>();
 		ChunkSystem.scheduleChunkLoad(serverLevel, xChunk, zChunk, ChunkStatus.FULL, true,
-		                              PrioritisedExecutor.Priority.NORMAL, chunk -> {
+		                              Priority.NORMAL, chunk -> {
 			final var y = findSafeY(world, chunk, x, z);
 				if (y == -1) {
 					future.complete(null);

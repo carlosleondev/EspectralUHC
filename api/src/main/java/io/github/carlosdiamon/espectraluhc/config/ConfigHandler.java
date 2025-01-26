@@ -42,8 +42,22 @@ public class ConfigHandler<C> implements Config {
 				loader.save(node);
 				config.set(newConfig);
 				return true;
-			} catch (ConfigurateException exception) {
+			} catch (final ConfigurateException exception) {
 				logger.error("Could not reload {} configuration file", clazz.getSimpleName(), exception);
+				return false;
+			}
+		});
+	}
+
+	public @NotNull CompletableFuture<Boolean> update() {
+		return CompletableFuture.supplyAsync(() -> {
+			try {
+				final var node = loader.load();
+				node.set(clazz, config.get());
+				loader.save(node);
+				return true;
+			} catch (final ConfigurateException exception) {
+				logger.error("Could not update {} configuration file", clazz.getSimpleName(), exception);
 				return false;
 			}
 		});

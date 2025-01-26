@@ -28,11 +28,11 @@ public class ItemDataReader {
 		@NotNull final String field,
 		@Nullable final TagResolver resolver
 	) {
-		return formatter.format(field, resolver).decoration(TextDecoration.ITALIC, false);
+		return formatter.format(config.key(field), resolver).decoration(TextDecoration.ITALIC, false);
 	}
 
 	public @NotNull Component getDisplayName(@NotNull final String field) {
-		return getDisplayName(field, null);
+		return getDisplayName(config.key(field), null);
 	}
 
 	public @NotNull List<Component> getLore(

@@ -56,6 +56,7 @@ import io.github.carlosdiamon.espectraluhc.world.DefaultWorldGenerator;
 import io.github.carlosdiamon.espectraluhc.world.WorldManagerImpl;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
+import net.megavex.scoreboardlibrary.api.exception.NoPacketAdapterAvailableException;
 import net.megavex.scoreboardlibrary.api.noop.NoopScoreboardLibrary;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -108,7 +109,14 @@ public class MainModule
 	@Provides
 	@Singleton
 	public @NotNull ScoreboardLibrary scoreboardLibrary(final Logger logger) {
-		return new NoopScoreboardLibrary();
+		ScoreboardLibrary scoreboardLibrary;
+		try {
+			scoreboardLibrary = ScoreboardLibrary.loadScoreboardLibrary(core);
+		} catch (final Exception e) {
+			scoreboardLibrary = new NoopScoreboardLibrary();
+			logger.error("que paso tio: ", e);
+		}
+		return scoreboardLibrary;
 	}
 
 	@Provides
